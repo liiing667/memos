@@ -110,12 +110,30 @@ export class DrawingNotSavedError extends Error {
   }
 }
 
+/**
+ * The memo was saved again after this edit started. The save is refused so the writer can
+ * choose between the draft and the memo's current version instead of overwriting the other
+ * change. The latest memo is carried for that choice.
+ */
+export class MemoVersionConflictError extends Error {
+  readonly memo: Memo;
+
+  constructor(memo: Memo) {
+    super("The memo changed after this edit started");
+    this.name = "MemoVersionConflictError";
+    this.memo = memo;
+  }
+}
+
 /** The file replacement landed; only the memo update needs another attempt. */
 export class DrawingSavedError extends Error {
   constructor(cause: unknown) {
     super("Drawing saved; memo update needs retry", { cause });
   }
 }
+
+/** A memo's update time as the string an edit draft is stamped with. */
+const memoUpdateTimeKey = (memo: Memo): string => (memo.updateTime ? timestampDate(memo.updateTime).toISOString() : "");
 
 /** The memo operations a save runs: the memo mutation hooks, so caches follow every save. */
 export interface MemoSaveOperations {
@@ -152,6 +170,8 @@ export const memoService = {
       /** The parent's Space: a comment is filed there when it takes the Space audience. */
       parentSpace?: string;
       space?: string;
+      /** The version this edit started from. A newer memo on the server refuses the save. */
+      baseUpdateTime?: string;
       /** Runs as each local file finishes uploading, before the memo is saved. */
       onFileUploaded?: (localFile: LocalFile, attachment: Attachment) => void;
     },
@@ -189,6 +209,18 @@ export const memoService = {
     if (options.memoName) {
       const prevMemo = await operations.getMemo(options.memoName);
       const { mask, patch } = buildUpdateMask(prevMemo, state, allAttachments);
+      // The save belongs to the version the edit began on. Another member's save since then
+      // is not something to overwrite silently: the caller keeps the draft and offers the
+      // choice between it and the memo as it is now.
+      if (
+        !editsQueued &&
+        options.baseUpdateTime &&
+        prevMemo.updateTime !== undefined &&
+        memoUpdateTimeKey(prevMemo) !== options.baseUpdateTime &&
+        (mask.size > 0 || replacements.length > 0)
+      ) {
+        throw new MemoVersionConflictError(prevMemo);
+      }
 
       // A memo still in the outbox is rewritten there. It keeps each attachment's details,
       // which its card shows until the server has the memo.

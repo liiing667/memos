@@ -84,8 +84,14 @@ export function initialEditorState({
     // An edit that was not finished, because the page reloaded or the server went away, left
     // its draft behind. It is restored over the memo; a draft with no base time is not one
     // of these and is dropped.
-    const draft = cacheService.has(draftKey) ? cacheService.loadDraft(draftKey) : undefined;
-    if (draft?.baseUpdateTime === undefined) {
+    const stored = cacheService.has(draftKey);
+    // Read even when nothing active is stored: a tombstone then resets this tab's baseline,
+    // so typing the same words again is a new draft, not the abandoned one coming back.
+    const draft = cacheService.loadDraft(draftKey);
+    if (!stored) {
+      return { ...base, ...fromMemo };
+    }
+    if (draft.baseUpdateTime === undefined) {
       cacheService.clear(draftKey);
       return { ...base, ...fromMemo };
     }

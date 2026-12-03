@@ -65,6 +65,9 @@ export const useAutoSave = (key: string, enabled = true, edit?: EditDraftBase) =
   const store = useEditorStore();
   const latestDraftRef = useRef<EditorDraft>(draftFromState(store.getState()));
   const discardedDraftRef = useRef<EditorDraft | undefined>(undefined);
+  // An edit that is saved, cancelled or replaced is over. Its reset must not leave an empty
+  // draft behind. A composer keeps autosaving its next memo, so only an edit becomes final.
+  const finalDiscardRef = useRef(false);
   // Read through a ref: the base is fixed for the life of an edit, and is not a reason to re-subscribe.
   const editRef = useRef(edit);
   editRef.current = edit;
@@ -73,6 +76,7 @@ export const useAutoSave = (key: string, enabled = true, edit?: EditDraftBase) =
     if (!enabled) return;
 
     const persist = (draft: EditorDraft) => {
+      if (finalDiscardRef.current) return;
       latestDraftRef.current = draft;
       if (discardedDraftRef.current !== undefined && !sameDraft(discardedDraftRef.current, draft)) {
         discardedDraftRef.current = undefined;
@@ -105,6 +109,7 @@ export const useAutoSave = (key: string, enabled = true, edit?: EditDraftBase) =
     if (!enabled) return;
 
     const flushDraft = () => {
+      if (finalDiscardRef.current) return;
       if (discardedDraftRef.current && sameDraft(discardedDraftRef.current, latestDraftRef.current)) {
         return;
       }
@@ -131,7 +136,13 @@ export const useAutoSave = (key: string, enabled = true, edit?: EditDraftBase) =
 
   const discardDraft = useCallback(() => {
     discardedDraftRef.current = latestDraftRef.current;
+    // An edit has no next draft under the same key: the host closes or starts over. A new
+    // memo's composer can keep typing, so there the conversation continues under the key.
+    if (editRef.current) finalDiscardRef.current = true;
+    // `clear` is the cancel path every caller already knows; `discard` then writes the
+    // tombstone with the text this session actually held, which may not be flushed yet.
     cacheService.clear(key);
+    cacheService.discard(key, latestDraftRef.current);
   }, [key]);
 
   return { discardDraft };

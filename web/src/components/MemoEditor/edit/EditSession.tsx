@@ -30,7 +30,7 @@ import {
 } from "./hooks";
 import { useTagSuggestions } from "./hooks/useTagSuggestions";
 import { canChooseSpaceFor } from "./initialState";
-import { cacheService, errorService, transcriptionService } from "./services";
+import { cacheService, errorService, memoService, transcriptionService } from "./services";
 import { useEditorContext, useEditorSelector } from "./state";
 import { EditorToolbar } from "./Toolbar";
 import type { EditorViewToggles, EditSessionProps } from "./types";
@@ -126,7 +126,11 @@ export const EditSession: React.FC<EditSessionProps> = ({
     return restored?.memoChanged ? { ...base, baseUpdateTime: restored.baseUpdateTime } : base;
   });
   const keepRestoredDraft = () => {
-    if (memo) setEditDraftBase(editDraftBaseOf(memo));
+    if (memo) {
+      setEditDraftBase(editDraftBaseOf(memo));
+      // Keep the draft's text, but the version it belongs to is the memo's current one.
+      dispatch(actions.setTimestamps(memoService.fromMemo(memo).timestamps));
+    }
     dispatch(actions.setRestoredEditDraft(undefined));
   };
   const restoredDraftConflicts = useEditorSelector((s) => Boolean(s.restoredEditDraft?.memoChanged));
@@ -336,7 +340,15 @@ export const EditSession: React.FC<EditSessionProps> = ({
     defaultSpace,
     defaultVisibility,
     defaultCreateTime,
+    baseUpdateTime: editDraftBase?.baseUpdateTime,
     discardDraft,
+    onSavedRevision: (savedMemo) => {
+      // The server accepted the older snapshot. The newer text is still here, and now
+      // belongs to the version the server just wrote.
+      setEditDraftBase(editDraftBaseOf(savedMemo));
+      dispatch(actions.setTimestamps(memoService.fromMemo(savedMemo).timestamps));
+      dispatch(actions.setRestoredEditDraft(undefined));
+    },
     onConfirm,
     onCancel: onCancel ? handleCancel : undefined,
   });

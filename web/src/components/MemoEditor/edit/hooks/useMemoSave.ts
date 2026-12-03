@@ -3,7 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { useNewMemo } from "@/contexts/NewMemoContext";
 import { attachmentKeys } from "@/hooks/useAttachmentQueries";
-import { memoDetailQueryOptions, useCreateMemo, useUpdateMemo } from "@/hooks/useMemoQueries";
+import { findMemoRecord, memoDetailQueryOptions, useCreateMemo, useUpdateMemo } from "@/hooks/useMemoQueries";
 import { userKeys, userUsageQueryOptions } from "@/hooks/useUserQueries";
 import { describeQuota, handleError } from "@/lib/error";
 import { findSizeLimitRefusal } from "@/lib/offline/limits";
@@ -15,7 +15,13 @@ import type { Attachment } from "@/types/proto/api/attachment_service_pb";
 import type { Visibility } from "@/types/proto/api/memo_service_pb";
 import { useTranslate } from "@/utils/i18n";
 import { errorService, memoService, validationService } from "../services";
-import { DrawingNotSavedError, DrawingSavedError, type MemoSaveOperations, mergeUploadedAttachments } from "../services/memoService";
+import {
+  DrawingNotSavedError,
+  DrawingSavedError,
+  MemoVersionConflictError,
+  type MemoSaveOperations,
+  mergeUploadedAttachments,
+} from "../services/memoService";
 import { useEditorContext } from "../state";
 import { renameUploadedKeys } from "../utils/attachmentOrder";
 import { restampDefaultCreateTime } from "../utils/deriveDefaultCreateTime";
@@ -28,7 +34,11 @@ interface UseMemoSaveOptions {
   defaultSpace?: string;
   defaultVisibility?: Visibility;
   defaultCreateTime?: Date;
+  /** The version this edit started from, when it edits a saved memo. */
+  baseUpdateTime?: string;
   discardDraft: () => void;
+  /** Called when a save landed but newer text is still in the editor, with the saved memo. */
+  onSavedRevision?: (memo: NonNullable<ReturnType<typeof findMemoRecord>>) => void;
   onConfirm?: (memoName: string) => void;
   onCancel?: () => void;
 }
@@ -46,7 +56,9 @@ export function useMemoSave({
   defaultSpace,
   defaultVisibility,
   defaultCreateTime,
+  baseUpdateTime,
   discardDraft,
+  onSavedRevision,
   onConfirm,
   onCancel,
 }: UseMemoSaveOptions): () => Promise<void> {
@@ -146,6 +158,7 @@ export function useMemoSave({
           parentMemoName,
           parentSpace,
           space: defaultSpace,
+          ...(baseUpdateTime !== undefined ? { baseUpdateTime } : {}),
           onFileUploaded: (file, attachment) => {
             uploaded.set(file.previewUrl, attachment);
             if (file.replaces) dispatch(actions.setDrawingMemoUpdate(true));
@@ -156,8 +169,20 @@ export function useMemoSave({
       );
 
       if (!result.hasChanges) {
+        // Text typed while this save was out is newer than the request. Closing on "no
+        // changes" would throw it away, so the session stays open with it.
+        if (memoName && getState().content !== state.content) return;
         showErrorToast(t("editor.no-changes-detected"));
         onCancel?.();
+        return;
+      }
+
+      // Only the request's own version may replace the body. If the writer typed on while
+      // the save was out, the server holds the older text: keep the newer text and the draft,
+      // and stamp the next save with the version that was just accepted.
+      if (memoName && getState().content !== state.content) {
+        const savedMemo = findMemoRecord(queryClient, result.memoName);
+        if (savedMemo) onSavedRevision?.(savedMemo);
         return;
       }
 
@@ -203,6 +228,12 @@ export function useMemoSave({
         showErrorToast(t("editor.drawing.saved-without-drawing"));
         return;
       }
+      if (error instanceof MemoVersionConflictError) {
+        // Keep the draft recoverable and offer the same choice an interrupted edit does.
+        if (baseUpdateTime) dispatch(actions.setRestoredEditDraft({ memoChanged: true, baseUpdateTime }));
+        showErrorToast(t("offline.draft-changed"));
+        return;
+      }
       handleError(error, showErrorToast, {
         context: "Failed to save memo",
         fallbackMessage: errorService.getErrorMessage(error),
@@ -212,6 +243,7 @@ export function useMemoSave({
     }
   }, [
     actions,
+    baseUpdateTime,
     createMemo,
     defaultCreateTime,
     defaultSpace,
@@ -223,6 +255,7 @@ export function useMemoSave({
     memoName,
     onCancel,
     onConfirm,
+    onSavedRevision,
     parentMemoName,
     parentSpace,
     queryClient,

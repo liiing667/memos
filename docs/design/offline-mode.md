@@ -296,7 +296,10 @@ under the `edit:` key the draft store already defines, with the memo's `update_t
 
 When an edit is reopened and a draft exists, the editor restores it. If the memo's `update_time` no longer matches, the editor
 says the memo changed and lets the user keep the draft or take the current version. The draft is cleared on save and on
-discard.
+discard. A save carries the `update_time` it began on and is refused if the memo changed in between, so a stale draft can never
+overwrite another member's save silently. Giving a draft up leaves a tombstone rather than silently deleting the record: a
+tab that still holds that same text cannot write it back, while new text typed after the discard is a new draft. A recorded
+draft is the same under whatever tab reads it, and a save only clears the version it committed.
 
 This narrows one sentence of [Markup: first release](drawing-annotation-and-recovery.md). That document defers draft recovery
 for markup and rules out IndexedDB persistence for it. Both remain true for markup: an unfinished drawing is still not

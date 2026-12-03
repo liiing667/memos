@@ -47,9 +47,15 @@ export function migrateLegacyDraft(username: string, identity: MemoEditIdentity)
   const from = cacheService.key(username, legacySuffix);
   const to = cacheService.key(username, draftKeyFor(identity));
   try {
-    if (localStorage.getItem(to) !== null || localStorage.getItem(from) === null) return;
+    if (!cacheService.has(from)) return;
+    // A draft under the current key wins. The old one is still removed so storage never
+    // holds two copies of the same draft after an interruption.
+    if (localStorage.getItem(to) !== null) {
+      cacheService.remove(from);
+      return;
+    }
     cacheService.saveNow(to, cacheService.loadDraft(from));
-    cacheService.clear(from);
+    cacheService.remove(from);
   } catch {
     // Storage is unavailable; there is nothing to move.
   }
