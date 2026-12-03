@@ -6,6 +6,7 @@ import { useInstance } from "@/contexts/InstanceContext";
 import { memoKeys, useDeleteMemo, useUpdateMemo } from "@/hooks/useMemoQueries";
 import useNavigateTo from "@/hooks/useNavigateTo";
 import { userKeys } from "@/hooks/useUserQueries";
+import { copyTextToClipboard } from "@/lib/clipboard";
 import { handleError } from "@/lib/error";
 import { extractMemoIdFromName } from "@/lib/resource-names";
 import { showErrorToast, toast } from "@/lib/toast";
@@ -120,8 +121,15 @@ export const useMemoActionHandlers = ({ memo, parentPage, onEdit, setDeleteDialo
     toast.add({ title: t("message.succeed-copy-link"), type: "success" });
   }, [memo.name, memo.parent, t, profile.instanceUrl]);
 
-  const handleCopyContent = useCallback(() => {
-    copy(memo.content);
+  const handleCopyContent = useCallback(async () => {
+    // Copy the memo's saved Markdown verbatim. The clipboard helper never transforms the
+    // text and never writes it back, so a failed or permission-denied copy cannot change
+    // the memo, and the reading view and the editor copy the same plain text.
+    const copied = await copyTextToClipboard(memo.content);
+    if (!copied) {
+      showErrorToast(t("common.error-occurred"));
+      return;
+    }
     toast.add({ title: t("message.succeed-copy-content"), type: "success" });
   }, [memo.content, t]);
 
