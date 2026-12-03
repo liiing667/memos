@@ -1,13 +1,13 @@
 import { type ReactNode, Suspense, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import useCurrentUser from "@/hooks/useCurrentUser";
+import { useCanManageMemo } from "@/hooks/useMemoPermission";
 import { useMemoByName, useMemoRecord, useUpdateMemo } from "@/hooks/useMemoQueries";
 import type { MemoSuggestion } from "@/lib/memo-suggestions";
 import { cn } from "@/lib/utils";
 import type { Location, Memo } from "@/types/proto/api/memo_service_pb";
 import { lazyWithReload } from "@/utils/lazy";
 import { convertVisibilityFromString } from "@/utils/memo";
-import { canManageMemo } from "@/utils/user";
 import { draftKeyFor, type MemoEditIdentity, migrateLegacyDraft } from "./edit/draftKey";
 import { canChooseSpaceFor, defaultVisibilityFor, initialEditorState } from "./edit/initialState";
 import { cacheService } from "./edit/services/cacheService";
@@ -128,8 +128,8 @@ export const MemoEditor = (props: MemoEditorProps) => {
 
 const MemoEditorView = ({ name, compact, parentPage, className, contentClassName, onClick, onDoubleClick }: MemoEditorViewProps) => {
   const { data: memo } = useMemoByName(name);
-  const currentUser = useCurrentUser();
   const { mutate: updateMemo } = useUpdateMemo(name);
+  const canManage = useCanManageMemo(memo);
   if (!memo) return null;
 
   const handleTaskToggle = (content: string) => updateMemo({ update: { name, content }, updateMask: ["content", "update_time"] });
@@ -141,7 +141,7 @@ const MemoEditorView = ({ name, compact, parentPage, className, contentClassName
       attachments={memo.attachments}
       parentPage={parentPage}
       compact={compact}
-      onTaskToggle={canManageMemo(memo, currentUser) ? handleTaskToggle : undefined}
+      onTaskToggle={canManage ? handleTaskToggle : undefined}
       className={className}
       contentClassName={contentClassName}
       onClick={onClick}

@@ -267,6 +267,8 @@
       "bind-failed": "Tegning uploadet. Prøv at føje den til noten igen."
     },
     "no-changes-detected": "Ingen ændringer registreret",
+    "revision-conflict-title": "Edit conflict",
+    "revision-conflict": "This memo changed on the server. Review the newer version and retry your edit.",
     "save": "Spare",
     "saving": "Gemmer…",
     "updating": "Opdaterer…",

@@ -257,7 +257,7 @@ interface AttachmentGalleryProps {
   visual: Attachment[];
   onImagePreview?: (items: PreviewMediaItem[], index: number) => void;
   /** Opens drawings in the drawing viewer instead of the image viewer, with Edit when `canEdit`. */
-  drawings?: { memo: Pick<Memo, "name" | "attachments">; canEdit: boolean };
+  drawings?: { memo: Pick<Memo, "name" | "attachments" | "creator" | "space">; canEdit: boolean };
 }
 
 /** The memo's images, motion photos and videos as the bare gallery, flush with the content. */

@@ -267,6 +267,8 @@
       "bind-failed": "Цртеж је отпремљен. Покушајте поново додавање у белешку."
     },
     "no-changes-detected": "Нису откривене промене",
+    "revision-conflict-title": "Edit conflict",
+    "revision-conflict": "This memo changed on the server. Review the newer version and retry your edit.",
     "save": "Сачувај",
     "saving": "Чување…",
     "updating": "Ажурирање…",

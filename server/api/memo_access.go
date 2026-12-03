@@ -3,8 +3,10 @@ package api
 import (
 	"context"
 	stderrors "errors"
+	"strconv"
 
 	"github.com/pkg/errors"
+	"google.golang.org/genproto/googleapis/rpc/errdetails"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
@@ -46,6 +48,81 @@ func (s *APIService) checkMemoReadAccess(ctx context.Context, memo *store.Memo) 
 		return err
 	}
 	return memoAccessDecisionError(access.CheckMemoReadContext(readContext))
+}
+
+// memoManageMembership returns the actor's membership in the Space a memo is
+// placed in. It is nil for an unassigned memo, an instance administrator, or a
+// non-member. The store transaction revalidates the membership against current
+// state, so revoking an administrator between this read and the write cannot
+// smuggle the mutation past the server.
+func (s *APIService) memoManageMembership(ctx context.Context, memo *store.Memo, user *store.User) (*store.SpaceMember, error) {
+	if memo.SpaceID == nil || access.IsInstanceAdmin(user) {
+		return nil, nil
+	}
+	membership, err := s.Store.GetSpaceMember(ctx, &store.FindSpaceMember{
+		SpaceID: memo.SpaceID,
+		UserID:  &user.ID,
+	})
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "failed to resolve space membership")
+	}
+	return membership, nil
+}
+
+// authorizeMemoManagement requires author-level authority over the memo: the
+// active author, an instance administrator, or an active ADMIN of the Space
+// the memo is placed in. The store transaction revalidates every input, so a
+// role revoked between this check and the write is enforced server-side.
+func (s *APIService) authorizeMemoManagement(ctx context.Context, user *store.User, memo *store.Memo) error {
+	membership, err := s.memoManageMembership(ctx, memo, user)
+	if err != nil {
+		return err
+	}
+	if !access.CanManageSpaceMemo(user, memo, membership) {
+		return status.Error(codes.PermissionDenied, "permission denied")
+	}
+	return nil
+}
+
+// memoConflictError builds a recoverable FAILED_PRECONDITION for an
+// optimistic-concurrency miss. It carries the current memo in a
+// ResourceInfo detail, so the caller can present the newer body and retry
+// against it instead of overwriting it.
+func memoConflictError(memoName string, currentRevision int64) error {
+	st := status.Newf(codes.FailedPrecondition, "memo revision conflict: the memo changed since it was read")
+	detailed, err := st.WithDetails(
+		&errdetails.ErrorInfo{
+			Reason:   "MEMO_REVISION_CONFLICT",
+			Domain:   errorInfoDomain,
+			Metadata: map[string]string{"current_revision": strconv.FormatInt(currentRevision, 10)},
+		},
+		&errdetails.ResourceInfo{
+			ResourceType: "memos.api/Memo",
+			ResourceName: memoName,
+			Description:  "current memo revision; refetch and merge before retrying",
+		},
+	)
+	if err != nil {
+		return st.Err()
+	}
+	return detailed.Err()
+}
+
+// mapMemoWriteConflict translates a revision-miss write error into the
+// recoverable conflict status, resolving the current revision inside the
+// failed request. Every other write error passes through unchanged.
+func (s *APIService) mapMemoWriteConflict(ctx context.Context, memo *store.Memo, writeErr error) error {
+	if !stderrors.Is(writeErr, store.ErrMemoMutationConflict) {
+		return writeErr
+	}
+	current, err := s.Store.GetMemo(ctx, &store.FindMemo{ID: &memo.ID})
+	if err != nil {
+		return status.Errorf(codes.Internal, "failed to resolve current memo state")
+	}
+	if current == nil {
+		return status.Error(codes.NotFound, "memo not found")
+	}
+	return memoConflictError(buildMemoName(current.UID), current.Revision)
 }
 
 func memoAccessDecisionError(decision access.MemoReadDecision) error {

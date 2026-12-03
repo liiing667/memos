@@ -267,6 +267,8 @@
       "bind-failed": "Το σχέδιο μεταφορτώθηκε. Δοκιμάστε ξανά την προσθήκη στη σημείωση."
     },
     "no-changes-detected": "Δεν εντοπίστηκαν αλλαγές",
+    "revision-conflict-title": "Edit conflict",
+    "revision-conflict": "This memo changed on the server. Review the newer version and retry your edit.",
     "save": "Εκτός",
     "saving": "Αποθήκευση…",
     "updating": "Ενημέρωση…",

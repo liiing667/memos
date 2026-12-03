@@ -97,6 +97,12 @@ func authorizePostgresAttachmentMutation(
 			if err != nil {
 				return errors.Wrap(err, "failed to read attachment memo space state")
 			}
+			if !actorIsAdmin {
+				snapshot.ActorSpaceAdmin, err = postgresSpaceMemberAdmin(ctx, tx, *snapshot.SpaceID, actorUserID)
+				if err != nil {
+					return errors.Wrap(err, "failed to read attachment memo space role")
+				}
+			}
 		}
 		if err := store.ValidateMemoWriteSnapshot(writePolicy, nil, snapshot); err != nil {
 			return err

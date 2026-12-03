@@ -229,6 +229,8 @@
       "bind-failed": "Crtež je prenesen. Pokušajte ga ponovno dodati u bilješku."
     },
     "no-changes-detected": "Nema promjena",
+    "revision-conflict-title": "Edit conflict",
+    "revision-conflict": "This memo changed on the server. Review the newer version and retry your edit.",
     "save": "Sačuvaj",
     "saving": "Spremanje…",
     "updating": "Ažuriranje…",

@@ -1033,7 +1033,9 @@ paths:
                 - MemoService
             description: |-
                 UpdateMemo updates the memo fields listed in update_mask. Requires the memo
-                 creator or an instance administrator.
+                 creator, an instance administrator, or an active administrator of the memo's
+                 Space. Echo memo.revision for optimistic concurrency; a stale revision fails
+                 with FAILED_PRECONDITION and the current memo in details.
             operationId: MemoService_UpdateMemo
             parameters:
                 - name: memo
@@ -4917,6 +4919,15 @@ components:
                         Output only. The number of comments directly on this memo that the caller
                          can read.
                     format: int32
+                revision:
+                    type: integer
+                    description: |-
+                        Optional. Optimistic-concurrency version. Output carries the current
+                        revision; on UpdateMemo, echo the revision the edit was based on. The server
+                        rejects a stale revision with FAILED_PRECONDITION and the current memo in the
+                        error details, so the edit can be retried against the newer version instead
+                        of overwriting it. Internal callers without a cached revision may omit it.
+                    format: int64
             description: Memo is a Markdown note written by a user.
         MemoRelation:
             required:

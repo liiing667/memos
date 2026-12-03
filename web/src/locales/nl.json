@@ -229,6 +229,8 @@
       "bind-failed": "Tekening geüpload. Probeer deze opnieuw aan de memo toe te voegen."
     },
     "no-changes-detected": "Geen wijzigingen gedetecteerd",
+    "revision-conflict-title": "Edit conflict",
+    "revision-conflict": "This memo changed on the server. Review the newer version and retry your edit.",
     "save": "Opslaan",
     "saving": "Bezig met opslaan…",
     "updating": "Bezig met bijwerken…",

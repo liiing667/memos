@@ -171,6 +171,8 @@
     "focus-mode": "Chế độ tập trung",
     "markdown-mode": "Chế độ Markdown",
     "no-changes-detected": "Không phát hiện thay đổi",
+    "revision-conflict-title": "Edit conflict",
+    "revision-conflict": "This memo changed on the server. Review the newer version and retry your edit.",
     "save": "Lưu",
     "saving": "Đang lưu…",
     "updating": "Đang cập nhật…",

@@ -3,18 +3,19 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { uploadService } from "@/components/MemoEditor/edit/services/uploadService";
 import { memoServiceClient } from "@/connect";
 import useCurrentUser from "@/hooks/useCurrentUser";
+import { useCanManageMemo } from "@/hooks/useMemoPermission";
 import { useUpdateMemo } from "@/hooks/useMemoQueries";
 import { showErrorToast } from "@/lib/toast";
 import type { Attachment } from "@/types/proto/api/attachment_service_pb";
 import type { Memo } from "@/types/proto/api/memo_service_pb";
 import { useTranslate } from "@/utils/i18n";
-import { canManageAttachment, canManageMemo } from "@/utils/user";
+import { canManageAttachment } from "@/utils/user";
 import DrawingSheet from "./DrawingSheet";
 import { DrawingActionError, fetchDrawingFile, readDrawing, sceneContent } from "./drawing";
 
 export interface DrawingViewerProps {
   attachment: Attachment;
-  memo: Pick<Memo, "name" | "attachments">;
+  memo: Pick<Memo, "name" | "attachments" | "creator" | "space">;
   canEdit: boolean;
   annotate?: boolean;
   onClose: () => void;
@@ -25,6 +26,7 @@ const DrawingViewer = ({ attachment: initialAttachment, memo, canEdit, annotate 
   const t = useTranslate();
   const currentUser = useCurrentUser();
   const { mutateAsync: updateMemo } = useUpdateMemo(memo.name);
+  const canManageCurrent = useCanManageMemo(memo);
   const [attachment, setAttachment] = useState(initialAttachment);
   const [scene, setScene] = useState<Scene>();
   const [background, setBackground] = useState<Blob>();
@@ -72,7 +74,7 @@ const DrawingViewer = ({ attachment: initialAttachment, memo, canEdit, annotate 
     const current = await memoServiceClient.getMemo({ name: memo.name });
     checkAccount();
     const source = current.attachments.find((item) => item.name === attachment.name);
-    if (!canEdit || !canManageMemo(current, currentUser) || !source) throw new DrawingActionError("editor.drawing.unavailable");
+    if (!canEdit || !canManageCurrent || !source) throw new DrawingActionError("editor.drawing.unavailable");
     const replace = !background && !forceCopy && canManageAttachment(source, currentUser);
     if (replace && !receipt.current) {
       const original = await readDrawing(await fetchDrawingFile(source, { cache: "no-store" }));
@@ -95,7 +97,7 @@ const DrawingViewer = ({ attachment: initialAttachment, memo, canEdit, annotate 
       else {
         const fresh = await memoServiceClient.getMemo({ name: memo.name });
         checkAccount();
-        if (!canManageMemo(fresh, currentUser) || !fresh.attachments.some((item) => item.name === source.name))
+        if (!canManageCurrent || !fresh.attachments.some((item) => item.name === source.name))
           throw new DrawingActionError("editor.drawing.unavailable");
         const attachments = fresh.attachments.some((item) => item.name === saved.name)
           ? fresh.attachments

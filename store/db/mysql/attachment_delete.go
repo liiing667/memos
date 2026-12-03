@@ -89,6 +89,10 @@ func authorizeMySQLAttachmentMutation(
 				if err != nil {
 					return errors.Wrap(err, "failed to read attachment memo membership")
 				}
+				snapshot.ActorSpaceAdmin, err = mysqlSpaceMemberAdmin(ctx, tx, *snapshot.SpaceID, actorUserID)
+				if err != nil {
+					return errors.Wrap(err, "failed to read attachment memo space role")
+				}
 			}
 		}
 		if err := store.ValidateMemoWriteSnapshot(policy, nil, snapshot); err != nil {

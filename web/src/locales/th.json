@@ -171,6 +171,8 @@
     "focus-mode": "โหมดโฟกัส",
     "markdown-mode": "โหมด Markdown",
     "no-changes-detected": "ไม่มีการเปลี่ยนแปลง",
+    "revision-conflict-title": "Edit conflict",
+    "revision-conflict": "This memo changed on the server. Review the newer version and retry your edit.",
     "save": "บันทึก",
     "saving": "กำลังบันทึก…",
     "updating": "กำลังอัปเดต…",

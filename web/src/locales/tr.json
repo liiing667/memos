@@ -279,6 +279,8 @@
     },
     "new-memo": "Yeni not",
     "no-changes-detected": "Herhangi bir değişiklik yok",
+    "revision-conflict-title": "Edit conflict",
+    "revision-conflict": "This memo changed on the server. Review the newer version and retry your edit.",
     "save": "Kaydet",
     "saving": "Kaydediliyor…",
     "updating": "Güncelleniyor…",

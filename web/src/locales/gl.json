@@ -229,6 +229,8 @@
       "bind-failed": "Debuxo subido. Tenta engadilo á nota de novo."
     },
     "no-changes-detected": "Non se detectaron cambios",
+    "revision-conflict-title": "Edit conflict",
+    "revision-conflict": "This memo changed on the server. Review the newer version and retry your edit.",
     "save": "Gardar",
     "saving": "Gardando…",
     "updating": "Actualizando…",

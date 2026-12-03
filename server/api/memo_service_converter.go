@@ -58,6 +58,7 @@ func (s *APIService) convertMemoFromStoreWithCreators(ctx context.Context, memo 
 		Content:    memo.Content,
 		Visibility: convertVisibilityFromStore(memo.Visibility),
 		Pinned:     memo.Pinned,
+		Revision:   &memo.Revision,
 	}
 	// An assigned memo needs a read context for its placement projection; an
 	// unassigned memo needs none.

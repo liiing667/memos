@@ -229,6 +229,8 @@
       "bind-failed": "Dibujo subido. Reintenta añadirlo a la nota."
     },
     "no-changes-detected": "No se detectaron cambios",
+    "revision-conflict-title": "Edit conflict",
+    "revision-conflict": "This memo changed on the server. Review the newer version and retry your edit.",
     "save": "Guardar",
     "saving": "Guardando…",
     "updating": "Actualizando…",

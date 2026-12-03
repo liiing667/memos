@@ -28,6 +28,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useInstance } from "@/contexts/InstanceContext";
 import { useOverflowTitle } from "@/hooks";
 import useCurrentUser from "@/hooks/useCurrentUser";
+import { useCanManageMemo } from "@/hooks/useMemoPermission";
 import { MEMO_COMMENTS_ANCHOR_ID } from "@/lib/memo-comments";
 import { isMemoBlurred } from "@/lib/tag";
 import { toast } from "@/lib/toast";
@@ -114,7 +115,8 @@ const MemoDetailSidebar = ({
   const { userTagsSetting } = useAuth();
   const [sharePanelOpen, setSharePanelOpen] = useState(false);
 
-  const readonly = forceReadonly || !canManageMemo(memo, currentUser);
+  const canManage = useCanManageMemo(memo);
+  const readonly = forceReadonly || !canManage;
   const canEdit = !!onEdit && !readonly && memo.state === State.NORMAL;
   const canComment = !!onCommentCreate && !forceReadonly && !!currentUser && memo.state === State.NORMAL;
   const canManageShares =

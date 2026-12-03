@@ -3,9 +3,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { useNewMemo } from "@/contexts/NewMemoContext";
 import { attachmentKeys } from "@/hooks/useAttachmentQueries";
-import { memoDetailQueryOptions, useCreateMemo, useUpdateMemo } from "@/hooks/useMemoQueries";
+import { memoDetailQueryOptions, memoKeys, useCreateMemo, useUpdateMemo } from "@/hooks/useMemoQueries";
 import { userKeys, userUsageQueryOptions } from "@/hooks/useUserQueries";
-import { describeQuota, handleError } from "@/lib/error";
+import { describeQuota, getMemoConflictRevision, handleError, isMemoRevisionConflict } from "@/lib/error";
 import { findSizeLimitRefusal } from "@/lib/offline/limits";
 import { canQueueMemo, getOutboxUser, getPendingMemo, updateQueuedMemo } from "@/lib/offline/outbox";
 import { requestOutboxDrain } from "@/lib/offline/outbox-drain";
@@ -201,6 +201,21 @@ export function useMemoSave({
         // The rest of the memo is saved; only the drawing waits for another save.
         console.error(error);
         showErrorToast(t("editor.drawing.saved-without-drawing"));
+        return;
+      }
+      if (isMemoRevisionConflict(error)) {
+        // The server holds a newer revision and refused the overwrite. The
+        // mutation's onError already rolled the optimistic patch back and
+        // invalidated the detail query, so refreshing the cache surfaces the
+        // current body. The editor draft itself is kept open with the user's
+        // text, making the recovery explicit instead of silently dropping it.
+        if (memoName) {
+          void queryClient.invalidateQueries({ queryKey: memoKeys.detail(memoName) });
+          void queryClient.invalidateQueries({ queryKey: memoKeys.lists() });
+        }
+        const conflictRevision = getMemoConflictRevision(error);
+        console.error("memo revision conflict", { memoName, conflictRevision });
+        showErrorToast(t("editor.revision-conflict"));
         return;
       }
       handleError(error, showErrorToast, {

@@ -229,6 +229,8 @@
       "bind-failed": "Kresba nahrána. Zkuste ji znovu přidat do poznámky."
     },
     "no-changes-detected": "Nebyly zjištěny žádné změny",
+    "revision-conflict-title": "Edit conflict",
+    "revision-conflict": "This memo changed on the server. Review the newer version and retry your edit.",
     "save": "Uložit",
     "saving": "Ukládání…",
     "updating": "Aktualizace…",

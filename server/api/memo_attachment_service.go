@@ -37,8 +37,8 @@ func (s *APIService) SetMemoAttachments(ctx context.Context, request *apipb.SetM
 	if memo == nil {
 		return nil, status.Errorf(codes.NotFound, "memo not found")
 	}
-	if !access.CanManageMemo(user, memo) {
-		return nil, status.Errorf(codes.PermissionDenied, "permission denied")
+	if err := s.authorizeMemoManagement(ctx, user, memo); err != nil {
+		return nil, err
 	}
 	prepared, err := s.prepareMemoAttachments(ctx, user, memo, request.Attachments)
 	if err != nil {
@@ -203,8 +203,8 @@ func (s *APIService) applyMemoMutation(
 	if user == nil {
 		return status.Error(codes.Unauthenticated, "user not authenticated")
 	}
-	if !access.CanManageMemo(user, memo) {
-		return status.Error(codes.PermissionDenied, "permission denied")
+	if err := s.authorizeMemoManagement(ctx, user, memo); err != nil {
+		return err
 	}
 	policy := memoWritePolicy(user.ID, false)
 	if memoUpdate != nil && memoUpdate.Policy != nil {

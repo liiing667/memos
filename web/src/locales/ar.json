@@ -171,6 +171,8 @@
     "focus-mode": "وضع التركيز",
     "markdown-mode": "وضع Markdown",
     "no-changes-detected": "لم يتم الكشف عن تغييرات",
+    "revision-conflict-title": "Edit conflict",
+    "revision-conflict": "This memo changed on the server. Review the newer version and retry your edit.",
     "save": "حفظ",
     "saving": "جارٍ الحفظ…",
     "updating": "جارٍ التحديث…",

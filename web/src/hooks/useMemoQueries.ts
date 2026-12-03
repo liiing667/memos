@@ -491,9 +491,21 @@ export function useUpdateMemo(name: string | undefined) {
     mutationKey,
     mutationFn: async (variables: { update: Partial<Memo>; updateMask: string[] }) => {
       await memoUpdateTurn(queryClient, mutationKey, variables);
+      // Echo the revision the local copy was read at so the server can refuse
+      // a stale overwrite. The freshest cached copy is the one every queued
+      // mutation was rebased onto. A memo no query holds (or an outbox-only
+      // memo) sends no revision, preserving the internal-caller path.
+      let expectedRevision: bigint | undefined;
+      if (variables.update.name) {
+        const current = findMemoRecord(queryClient, variables.update.name);
+        if (current && current.revision !== undefined) {
+          expectedRevision = current.revision;
+        }
+      }
       const memo = await memoServiceClient.updateMemo({
         memo: create(MemoSchema, variables.update as Record<string, unknown>),
         updateMask: create(FieldMaskSchema, { paths: variables.updateMask }),
+        ...(expectedRevision !== undefined ? { expectedRevision } : {}),
       });
       return memo;
     },

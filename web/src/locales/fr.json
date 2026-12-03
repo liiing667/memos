@@ -229,6 +229,8 @@
       "bind-failed": "Dessin téléversé. Réessayez de l’ajouter au mémo."
     },
     "no-changes-detected": "Aucun changement détecté",
+    "revision-conflict-title": "Edit conflict",
+    "revision-conflict": "This memo changed on the server. Review the newer version and retry your edit.",
     "save": "Enregistrer",
     "saving": "Enregistrement en cours…",
     "updating": "Mise à jour en cours…",

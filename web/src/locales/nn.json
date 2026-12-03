@@ -338,6 +338,8 @@
     },
     "new-memo": "Nytt notat",
     "no-changes-detected": "Ingen endringar funne",
+    "revision-conflict-title": "Edit conflict",
+    "revision-conflict": "This memo changed on the server. Review the newer version and retry your edit.",
     "save": "Lagre",
     "saving": "Lagrar…",
     "updating": "Oppdaterer…",

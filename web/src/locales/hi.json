@@ -171,6 +171,8 @@
     "focus-mode": "फोकस मोड",
     "markdown-mode": "Markdown मोड",
     "no-changes-detected": "कोई बदलाव नहीं पाया गया",
+    "revision-conflict-title": "Edit conflict",
+    "revision-conflict": "This memo changed on the server. Review the newer version and retry your edit.",
     "save": "सहेजें",
     "saving": "सहेजा जा रहा है…",
     "updating": "अपडेट हो रहा है…",

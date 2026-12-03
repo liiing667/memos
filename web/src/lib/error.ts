@@ -96,6 +96,28 @@ export function hasErrorReason(error: unknown, reason: string): boolean {
   return getErrorInfo(error)?.reason === reason;
 }
 
+/** Reason the server returns when an edit's base revision is no longer current. */
+export const ERROR_REASON_MEMO_REVISION_CONFLICT = "MEMO_REVISION_CONFLICT";
+
+/** Whether a refusal is a recoverable memo revision conflict. */
+export function isMemoRevisionConflict(error: unknown): boolean {
+  return hasErrorReason(error, ERROR_REASON_MEMO_REVISION_CONFLICT);
+}
+
+/** The current revision reported with a conflict, or undefined when absent. */
+export function getMemoConflictRevision(error: unknown): bigint | undefined {
+  const info = getErrorInfo(error);
+  if (info?.reason !== ERROR_REASON_MEMO_REVISION_CONFLICT) return undefined;
+  const raw = info.metadata.current_revision;
+  if (raw === undefined) return undefined;
+  try {
+    const revision = BigInt(raw);
+    return Number.isFinite(Number(revision)) ? revision : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /** Seconds to wait before retrying a rate-limited request, or undefined. */
 export function getRetryAfterSeconds(error: unknown): number | undefined {
   const info = getErrorInfo(error);

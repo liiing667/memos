@@ -267,6 +267,8 @@
       "bind-failed": "Рисунката е качена. Опитайте отново да я добавите към бележката."
     },
     "no-changes-detected": "Не са открити промени",
+    "revision-conflict-title": "Edit conflict",
+    "revision-conflict": "This memo changed on the server. Review the newer version and retry your edit.",
     "save": "Запазване",
     "saving": "Запазване…",
     "updating": "Обновяване…",

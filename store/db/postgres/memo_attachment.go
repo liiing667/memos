@@ -231,9 +231,29 @@ func applyMemoUpdate(ctx context.Context, executor memoUpdateExecer, update *sto
 	if len(set) == 0 {
 		return nil
 	}
+	// Every mutation advances the optimistic-concurrency version by exactly
+	// one, so every committed write is detectable by clients.
+	set = append(set, "revision = revision + 1")
 	args = append(args, update.ID)
-	if _, err := executor.ExecContext(ctx, "UPDATE memo SET "+strings.Join(set, ", ")+" WHERE id = "+placeholder(len(args)), args...); err != nil {
+	stmt := "UPDATE memo SET " + strings.Join(set, ", ") + " WHERE id = " + placeholder(len(args))
+	if update.ExpectedRevision != nil {
+		args = append(args, *update.ExpectedRevision)
+		stmt += " AND revision = " + placeholder(len(args))
+	}
+	result, err := executor.ExecContext(ctx, stmt, args...)
+	if err != nil {
 		return errors.Wrap(err, "failed to update memo")
+	}
+	if update.ExpectedRevision != nil {
+		affected, err := result.RowsAffected()
+		if err != nil {
+			return errors.Wrap(err, "failed to read memo update result")
+		}
+		if affected == 0 {
+			// The write policy already authorized the row, so a zero-row update
+			// means the revision advanced between the check and the write.
+			return store.ErrMemoMutationConflict
+		}
 	}
 	return nil
 }

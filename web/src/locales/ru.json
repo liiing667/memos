@@ -229,6 +229,8 @@
       "bind-failed": "Рисунок загружен. Повторите добавление в заметку."
     },
     "no-changes-detected": "Изменений не обнаружено",
+    "revision-conflict-title": "Edit conflict",
+    "revision-conflict": "This memo changed on the server. Review the newer version and retry your edit.",
     "save": "Сохранить",
     "saving": "Сохранение…",
     "updating": "Обновление…",

@@ -267,6 +267,8 @@
       "bind-failed": "Zīmējums augšupielādēts. Mēģiniet vēlreiz pievienot piezīmei."
     },
     "no-changes-detected": "Izmaiņas nav konstatētas",
+    "revision-conflict-title": "Edit conflict",
+    "revision-conflict": "This memo changed on the server. Review the newer version and retry your edit.",
     "save": "Saglabāt",
     "saving": "Notiek saglabāšana…",
     "updating": "Notiek atjaunināšana…",

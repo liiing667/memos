@@ -49,8 +49,8 @@ func validateMySQLMemoWritePolicy(ctx context.Context, tx *sql.Tx, memoID int32,
 
 	snapshot := &store.MemoWriteSnapshot{ActorIsAdmin: actor.Admin}
 	var spaceID sql.NullInt64
-	if err := tx.QueryRowContext(ctx, `SELECT creator_id, row_status, space_id, visibility FROM memo WHERE id = ?`, memoID).Scan(
-		&snapshot.CreatorID, &snapshot.RowStatus, &spaceID, &snapshot.Visibility,
+	if err := tx.QueryRowContext(ctx, `SELECT creator_id, row_status, space_id, visibility, revision FROM memo WHERE id = ?`, memoID).Scan(
+		&snapshot.CreatorID, &snapshot.RowStatus, &spaceID, &snapshot.Visibility, &snapshot.Revision,
 	); err != nil {
 		if stderrors.Is(err, sql.ErrNoRows) {
 			return nil, store.ErrMemoMutationConflict
@@ -58,6 +58,13 @@ func validateMySQLMemoWritePolicy(ctx context.Context, tx *sql.Tx, memoID int32,
 		return nil, err
 	}
 	snapshot.SpaceID = store.NullInt32Pointer(spaceID)
+	if snapshot.SpaceID != nil && !actor.Admin {
+		spaceAdmin, err := mysqlSpaceMemberAdmin(ctx, tx, *snapshot.SpaceID, policy.ActorUserID)
+		if err != nil {
+			return nil, err
+		}
+		snapshot.ActorSpaceAdmin = spaceAdmin
+	}
 	if snapshot.SpaceID != nil {
 		var err error
 		snapshot.SourceSpaceExists, snapshot.SourceMemberActive, err = mysqlMemoPolicySpaceState(ctx, tx, *snapshot.SpaceID, policy.ActorUserID, actor)
@@ -107,4 +114,19 @@ func mysqlSpaceExists(ctx context.Context, tx *sql.Tx, spaceID int32) (bool, err
 		return false, err
 	}
 	return exists, nil
+}
+
+// mysqlSpaceMemberAdmin reports whether the actor is an active ADMIN member
+// of the Space. A missing, invited, or USER membership returns false.
+func mysqlSpaceMemberAdmin(ctx context.Context, tx *sql.Tx, spaceID, actorUserID int32) (bool, error) {
+	var role store.SpaceMemberRole
+	err := tx.QueryRowContext(ctx, `SELECT role FROM space_member
+		WHERE space_id = ? AND user_id = ? AND status = 'ACTIVE' AND role = 'ADMIN'`, spaceID, actorUserID).Scan(&role)
+	if stderrors.Is(err, sql.ErrNoRows) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	return role == store.SpaceMemberRoleAdmin, nil
 }

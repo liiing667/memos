@@ -229,6 +229,8 @@
       "bind-failed": "Tegningen er lastet opp. Prøv å legge den til i notatet igjen."
     },
     "no-changes-detected": "Ingen endringer oppdaget",
+    "revision-conflict-title": "Edit conflict",
+    "revision-conflict": "This memo changed on the server. Review the newer version and retry your edit.",
     "save": "Lagre",
     "saving": "Lagrer…",
     "updating": "Oppdaterer…",

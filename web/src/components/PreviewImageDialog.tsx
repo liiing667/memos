@@ -18,7 +18,7 @@ interface Props {
   imgUrls?: string[];
   items?: PreviewMediaItem[];
   initialIndex?: number;
-  drawingContext?: { memo: Pick<Memo, "name" | "attachments">; canEdit: boolean };
+  drawingContext?: { memo: Pick<Memo, "name" | "attachments" | "creator" | "space">; canEdit: boolean };
 }
 
 const MIN_ZOOM = 1;

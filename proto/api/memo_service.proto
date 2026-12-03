@@ -44,7 +44,9 @@ service MemoService {
   }
 
   // UpdateMemo updates the memo fields listed in update_mask. Requires the memo
-  // creator or an instance administrator.
+  // creator, an instance administrator, or an active administrator of the
+  // memo's Space. Echo memo.revision for optimistic concurrency; a stale
+  // revision fails with FAILED_PRECONDITION and the current memo in details.
   rpc UpdateMemo(UpdateMemoRequest) returns (Memo) {
     option (google.api.http) = {
       patch: "/api/{memo.name=memos/*}"
@@ -278,6 +280,14 @@ message Memo {
   // can read.
   int32 comment_count = 18 [(google.api.field_behavior) = OUTPUT_ONLY];
 
+  // Optional. Optimistic-concurrency version. Output carries the current
+  // revision; on UpdateMemo, echo the revision the edit was based on. The
+  // server rejects a stale revision with FAILED_PRECONDITION and the current
+  // memo in the error details, so the edit can be retried against the newer
+  // version instead of overwriting it. Internal callers without a cached
+  // revision may omit it.
+  optional int64 revision = 19 [(google.api.field_behavior) = OPTIONAL];
+
   // Property holds properties computed from the memo content.
   message Property {
     // The text of the H1 heading when it is the first block of the content.
@@ -394,6 +404,12 @@ message UpdateMemoRequest {
   // space, pinned, state, create_time, update_time, location, attachments,
   // relations.
   google.protobuf.FieldMask update_mask = 2 [(google.api.field_behavior) = REQUIRED];
+
+  // Optional. The revision the caller read before editing. When set, the
+  // update fails with FAILED_PRECONDITION if another mutation advanced the
+  // revision in the meantime; the failure details carry the current memo so
+  // the caller can merge and retry without losing the newer content.
+  optional int64 expected_revision = 3 [(google.api.field_behavior) = OPTIONAL];
 }
 
 // Request message for MemoService.DeleteMemo.

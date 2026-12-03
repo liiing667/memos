@@ -229,6 +229,8 @@
       "bind-failed": "Zeichnung hochgeladen. Hinzufügen zur Notiz erneut versuchen."
     },
     "no-changes-detected": "Keine Änderungen erkannt",
+    "revision-conflict-title": "Edit conflict",
+    "revision-conflict": "This memo changed on the server. Review the newer version and retry your edit.",
     "save": "Speichern",
     "saving": "Wird gespeichert…",
     "updating": "Wird aktualisiert…",

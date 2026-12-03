@@ -324,6 +324,8 @@
     },
     "new-memo": "新增備忘錄",
     "no-changes-detected": "未發現變更",
+    "revision-conflict-title": "Edit conflict",
+    "revision-conflict": "This memo changed on the server. Review the newer version and retry your edit.",
     "save": "儲存",
     "saving": "正在儲存…",
     "updating": "正在更新…",

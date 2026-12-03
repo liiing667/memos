@@ -74,6 +74,23 @@ func CanManageMemo(actor *store.User, memo *store.Memo) bool {
 	return memo != nil && ownsOrAdministers(actor, memo.CreatorID)
 }
 
+// CanManageSpaceMemo reports whether the actor may perform author-level
+// operations on a memo placed in a Space: the memo author, an instance
+// administrator, or an active ADMIN of the memo's Space. A Space
+// administrator's authority ends at the Space boundary: an unassigned memo or
+// a memo placed in another Space is not manageable.
+func CanManageSpaceMemo(actor *store.User, memo *store.Memo, spaceMember *store.SpaceMember) bool {
+	if CanManageMemo(actor, memo) {
+		return true
+	}
+	if !IsActiveUser(actor) || memo == nil || memo.SpaceID == nil || spaceMember == nil {
+		return false
+	}
+	return spaceMember.SpaceID == *memo.SpaceID &&
+		spaceMember.UserID == actor.ID &&
+		spaceMember.Role == store.SpaceMemberRoleAdmin
+}
+
 // CanManageAttachment reports whether the actor may mutate an attachment row
 // directly: the active owner, or an instance administrator.
 func CanManageAttachment(actor *store.User, attachment *store.Attachment) bool {

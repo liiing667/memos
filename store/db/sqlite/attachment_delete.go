@@ -104,6 +104,11 @@ func authorizeSQLiteAttachmentMutation(
 					return errors.Wrap(err, "failed to read attachment memo membership")
 				}
 				snapshot.SourceMemberActive = active
+				spaceAdmin, err := sqliteSpaceMemberAdmin(ctx, tx, *snapshot.SpaceID, actorUserID)
+				if err != nil {
+					return errors.Wrap(err, "failed to read attachment memo space role")
+				}
+				snapshot.ActorSpaceAdmin = spaceAdmin
 			}
 		}
 		if err := store.ValidateMemoWriteSnapshot(&store.MemoWritePolicy{ActorUserID: actorUserID}, nil, snapshot); err != nil {

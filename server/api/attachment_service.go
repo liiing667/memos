@@ -147,8 +147,8 @@ func (s *APIService) prepareAttachment(ctx context.Context, request *apipb.Creat
 		if memo == nil {
 			return nil, status.Errorf(codes.NotFound, "memo not found: %s", *request.Attachment.Memo)
 		}
-		if !access.CanManageMemo(user, memo) {
-			return nil, status.Errorf(codes.PermissionDenied, "permission denied")
+		if err := s.authorizeMemoManagement(ctx, user, memo); err != nil {
+			return nil, err
 		}
 		if err := s.requireAssignedMemoWritable(ctx, memo, user); err != nil {
 			return nil, err
@@ -543,8 +543,8 @@ func (s *APIService) validateAttachmentDeletionPreflight(ctx context.Context, us
 			}
 			memos[memo.ID] = memo
 		}
-		if !access.CanManageMemo(user, memo) {
-			return nil, status.Error(codes.PermissionDenied, "permission denied")
+		if err := s.authorizeMemoManagement(ctx, user, memo); err != nil {
+			return nil, err
 		}
 	}
 	expectedMemoContents := make(map[int32]string, len(memos))

@@ -10,7 +10,7 @@ Existing domain language: [Memos context](../../CONTEXT.md)
 
 Multi-Spaces adds shared collaboration contexts inside one Memos instance. A Space groups members and memos, but it is not a tenant or workspace boundary.
 
-Every memo remains an author-owned, independent resource. Placement, audience, authorship, distribution, and relation context are separate. Memo authors control placement through the existing memo update API. Space governance controls the Space, its membership, and the aggregate deletion of directly assigned memos; it does not transfer authorship or grant collaborative editing rights.
+Every memo remains an author-owned, independent resource. Placement, audience, authorship, distribution, and relation context are separate. Memo authors control placement through the existing memo update API. Space governance controls the Space, its membership, and the aggregate deletion of directly assigned memos. Authorship is never transferred; an active Space `ADMIN` additionally holds author-level editing rights over memos placed in that Space, without becoming their creator.
 
 ## Goals
 
@@ -28,8 +28,8 @@ Every memo remains an author-owned, independent resource. Placement, audience, a
 
 - Tenant isolation, per-Space authentication, or per-Space instance settings.
 - Multiple or nested Space placement, folders, or replacement of tags and saved views.
-- Space ownership of memos, shared authorship, or collaborative editing.
-- Space-admin mutation or moderation of an individual memo, including changing its placement.
+- Space ownership of memos or shared authorship: a Space admin may edit a placed memo but never becomes its creator.
+- Space-admin moderation outside the Space boundary: moving or deleting an individual memo, or editing unassigned memos and memos placed in other Spaces.
 - Thread ownership, inherited placement or audience, or relation-based cascading deletion.
 - Mutable or re-parentable `COMMENT` relations.
 - Space archival or restoration.
@@ -114,7 +114,8 @@ Reading and participation are separate. A caller may read an assigned `PUBLIC` o
 | Leave a Space | The member; leaving must preserve an active `ADMIN`. |
 | Create or assign a memo in a Space | The author is an active member of the target Space. |
 | Comment on or react to an assigned memo | The caller can read the memo and is an active member of its Space. The new comment is authorized independently as a new memo. |
-| Edit content or audience; manage attachments, references, or shares | Memo author; if assigned, the author is also an active member of its Space. |
+| Edit content or audience; manage attachments or references | Memo author, an application `ADMIN`, or an active `ADMIN` of the memo's Space; if assigned, the author is also an active member of its Space. Space-admin authority ends at the Space boundary and never reaches shares, deletion, or unassigned memos. |
+| Manage shares | Memo author or an application `ADMIN`. |
 | Delete one memo | Memo author. This does not delete another memo. |
 | Withdraw or move a memo | Memo author. Source membership is unnecessary; target membership is required. |
 | Any named memo operation above, on any memo | Application `ADMIN`, as superuser. Membership is not required; the placement and any target Space must still exist. An attachment a superuser adds stays owned by the administrator; because removal deletes the file, only its owner or an administrator removes it, and memo deletion still removes it. |

@@ -8,7 +8,6 @@ import (
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/emptypb"
 
-	"github.com/usememos/memos/core/access"
 	apipb "github.com/usememos/memos/proto/gen/api"
 	"github.com/usememos/memos/store"
 )
@@ -32,8 +31,8 @@ func (s *APIService) SetMemoRelations(ctx context.Context, request *apipb.SetMem
 	if memo == nil {
 		return nil, status.Errorf(codes.NotFound, "memo not found")
 	}
-	if !access.CanManageMemo(user, memo) {
-		return nil, status.Errorf(codes.PermissionDenied, "permission denied")
+	if err := s.authorizeMemoManagement(ctx, user, memo); err != nil {
+		return nil, err
 	}
 	relations, err := s.prepareMemoRelations(ctx, memo, request.Relations)
 	if err != nil {

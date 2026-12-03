@@ -171,6 +171,8 @@
     "focus-mode": "フォーカスモード",
     "markdown-mode": "Markdown モード",
     "no-changes-detected": "変更はありません",
+    "revision-conflict-title": "Edit conflict",
+    "revision-conflict": "This memo changed on the server. Review the newer version and retry your edit.",
     "save": "保存",
     "saving": "保存しています…",
     "updating": "更新しています…",

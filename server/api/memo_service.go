@@ -356,12 +356,16 @@ func (s *APIService) UpdateMemo(ctx context.Context, request *apipb.UpdateMemoRe
 	if user == nil {
 		return nil, status.Errorf(codes.Unauthenticated, "user not authenticated")
 	}
-	if !access.CanManageMemo(user, memo) {
-		return nil, status.Errorf(codes.PermissionDenied, "permission denied")
+	if err := s.authorizeMemoManagement(ctx, user, memo); err != nil {
+		return nil, err
 	}
 
 	update := &store.UpdateMemo{
 		ID: memo.ID,
+	}
+	if request.ExpectedRevision != nil {
+		revision := *request.ExpectedRevision
+		update.ExpectedRevision = &revision
 	}
 	updatePaths := make(map[string]bool, len(request.UpdateMask.Paths))
 	for _, path := range request.UpdateMask.Paths {
@@ -513,9 +517,12 @@ func (s *APIService) UpdateMemo(ctx context.Context, request *apipb.UpdateMemoRe
 			relations = &preparedRelations
 		}
 		if err := s.applyMemoMutation(ctx, memo, preparedAttachments, update, requiredAttachmentIDs, relations); err != nil {
-			return nil, err
+			return nil, s.mapMemoWriteConflict(ctx, memo, err)
 		}
 	} else if err = s.Store.UpdateMemo(ctx, update); err != nil {
+		if conflict := s.mapMemoWriteConflict(ctx, memo, err); conflict != err {
+			return nil, conflict
+		}
 		return nil, mapMemoWriteError(err, "failed to update memo")
 	}
 

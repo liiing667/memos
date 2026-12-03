@@ -171,6 +171,8 @@
     "focus-mode": "حالت تمرکز",
     "markdown-mode": "حالت Markdown",
     "no-changes-detected": "تغییری شناسایی نشد",
+    "revision-conflict-title": "Edit conflict",
+    "revision-conflict": "This memo changed on the server. Review the newer version and retry your edit.",
     "save": "ذخیره",
     "saving": "در حال ذخیره…",
     "updating": "در حال به‌روزرسانی…",

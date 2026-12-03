@@ -267,6 +267,8 @@
       "bind-failed": "Piešinys įkeltas. Bandykite dar kartą pridėti prie užrašo."
     },
     "no-changes-detected": "Pakeitimų neaptikta",
+    "revision-conflict-title": "Edit conflict",
+    "revision-conflict": "This memo changed on the server. Review the newer version and retry your edit.",
     "save": "Išsaugoti",
     "saving": "Išsaugoma…",
     "updating": "Atnaujinama…",

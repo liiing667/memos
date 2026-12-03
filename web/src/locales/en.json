@@ -350,6 +350,8 @@
     },
     "new-memo": "New memo",
     "no-changes-detected": "No changes detected",
+    "revision-conflict": "This memo changed on the server. Review the newer version and retry your edit.",
+    "revision-conflict-title": "Edit conflict",
     "save": "Save",
     "saving": "Saving…",
     "updating": "Updating…",

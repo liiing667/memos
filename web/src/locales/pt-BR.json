@@ -171,6 +171,8 @@
     "focus-mode": "Modo Foco",
     "markdown-mode": "Modo Markdown",
     "no-changes-detected": "Nenhuma alteração detectada",
+    "revision-conflict-title": "Edit conflict",
+    "revision-conflict": "This memo changed on the server. Review the newer version and retry your edit.",
     "save": "Salvar",
     "saving": "Salvando…",
     "updating": "Atualizando…",

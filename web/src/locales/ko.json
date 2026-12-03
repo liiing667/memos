@@ -171,6 +171,8 @@
     "focus-mode": "집중 모드",
     "markdown-mode": "Markdown 모드",
     "no-changes-detected": "변경사항이 없습니다",
+    "revision-conflict-title": "Edit conflict",
+    "revision-conflict": "This memo changed on the server. Review the newer version and retry your edit.",
     "save": "저장",
     "saving": "저장 중…",
     "updating": "업데이트 중…",

@@ -267,6 +267,8 @@
       "bind-failed": "Joonistus üles laaditud. Proovi seda uuesti märkmesse lisada."
     },
     "no-changes-detected": "Muudatusi ei tuvastatud",
+    "revision-conflict-title": "Edit conflict",
+    "revision-conflict": "This memo changed on the server. Review the newer version and retry your edit.",
     "save": "Salvesta",
     "saving": "Salvestamine…",
     "updating": "Uuendamine…",

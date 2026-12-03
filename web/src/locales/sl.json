@@ -229,6 +229,8 @@
       "bind-failed": "Risba je naložena. Poskusite jo znova dodati v beležko."
     },
     "no-changes-detected": "Ni zaznanih sprememb",
+    "revision-conflict-title": "Edit conflict",
+    "revision-conflict": "This memo changed on the server. Review the newer version and retry your edit.",
     "save": "Shrani",
     "saving": "Shranjevanje…",
     "updating": "Posodabljanje…",

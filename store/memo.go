@@ -57,6 +57,9 @@ type Memo struct {
 	CreatorID int32
 	CreatedTs int64
 	UpdatedTs int64
+	// Revision is the optimistic-concurrency version. Every successful content
+	// or metadata mutation increments it by one.
+	Revision int64
 
 	// Domain specific fields
 	Content    string
@@ -151,6 +154,12 @@ type UpdateMemo struct {
 	Payload    *storepb.MemoPayload
 	SpaceID    *int32
 	ClearSpace bool
+	// ExpectedRevision, when set together with Policy, requires the current
+	// revision to match; a mismatch fails with ErrMemoMutationConflict so a
+	// stale client can never overwrite a newer revision. Every successful
+	// update advances the revision by exactly one. Nil preserves trusted
+	// internal and migration callers, which take no client version.
+	ExpectedRevision *int64
 	// Policy is set by transport-facing author mutations. Drivers revalidate it
 	// in the same transaction as the update; nil preserves trusted internal and
 	// migration callers.
@@ -192,11 +201,16 @@ func NewMemoActorState(rowStatus RowStatus, role Role) MemoActorState {
 type MemoWriteSnapshot struct {
 	// ActorIsAdmin is true when the policy actor is an active instance
 	// administrator. It bypasses authorship and membership checks only.
-	ActorIsAdmin       bool
+	ActorIsAdmin bool
+	// ActorSpaceAdmin is true when the policy actor is an active ADMIN of the
+	// memo's source Space. It grants author-level mutations on memos placed in
+	// that Space, and nothing outside it.
+	ActorSpaceAdmin    bool
 	CreatorID          int32
 	RowStatus          RowStatus
 	SpaceID            *int32
 	Visibility         Visibility
+	Revision           int64
 	SourceSpaceExists  bool
 	SourceMemberActive bool
 	TargetSpaceExists  bool
@@ -345,10 +359,17 @@ func ValidateMemoWriteSnapshot(policy *MemoWritePolicy, update *UpdateMemo, snap
 	// An instance administrator is the superuser for named memo operations and
 	// is not held to authorship or Space membership. Structural validity below
 	// still applies to every actor.
-	if !snapshot.ActorIsAdmin && snapshot.CreatorID != policy.ActorUserID {
+	// An active ADMIN of the memo's source Space holds author-level authority
+	// over memos placed in that Space only.
+	if !snapshot.ActorIsAdmin && !snapshot.ActorSpaceAdmin && snapshot.CreatorID != policy.ActorUserID {
 		return ErrMemoPermissionDenied
 	}
 	if snapshot.RowStatus != Normal && snapshot.RowStatus != Archived {
+		return ErrMemoMutationConflict
+	}
+	if update != nil && update.ExpectedRevision != nil && *update.ExpectedRevision != snapshot.Revision {
+		// The caller edited a version another mutation already superseded.
+		// Nothing is written; the transport layer returns the current version.
 		return ErrMemoMutationConflict
 	}
 	if policy.CreatingShare && snapshot.RowStatus != Normal {
@@ -367,7 +388,7 @@ func ValidateMemoWriteSnapshot(policy *MemoWritePolicy, update *UpdateMemo, snap
 		if !snapshot.SourceSpaceExists {
 			return ErrMemoSpaceNotWritable
 		}
-		if !policy.LifecycleOnly && !snapshot.ActorIsAdmin && !snapshot.SourceMemberActive {
+		if !policy.LifecycleOnly && !snapshot.ActorIsAdmin && !snapshot.ActorSpaceAdmin && !snapshot.SourceMemberActive {
 			return ErrMemoSpaceMembershipRequired
 		}
 	}

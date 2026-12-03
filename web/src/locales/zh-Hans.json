@@ -223,6 +223,8 @@
     },
     "new-memo": "新建备忘录",
     "no-changes-detected": "未检测到更改",
+    "revision-conflict-title": "Edit conflict",
+    "revision-conflict": "This memo changed on the server. Review the newer version and retry your edit.",
     "save": "保存",
     "saving": "正在保存…",
     "updating": "正在更新…",
