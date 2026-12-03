@@ -15,6 +15,7 @@ import (
 	"github.com/pkg/errors"
 	"golang.org/x/sync/semaphore"
 
+	"github.com/usememos/memos/core/emailoutbox"
 	"github.com/usememos/memos/core/memoembedding"
 	"github.com/usememos/memos/core/notification"
 	"github.com/usememos/memos/internal/httphandler"
@@ -74,6 +75,9 @@ type APIService struct {
 	MarkdownService         markdown.Service
 	SSEHub                  *SSEHub
 	NotificationEmailSender notification.EmailSender
+	// EmailOutbox persists notification emails and retries failed ones. When
+	// nil, notifications use the bounded in-memory sender.
+	EmailOutbox *emailoutbox.Runner
 	// MemoEmbedding indexes memos for semantic search and ranks them. The
 	// server runs it in the background.
 	MemoEmbedding *memoembedding.Runner
@@ -113,6 +117,7 @@ func NewAPIService(secret string, profile *profile.Profile, store *store.Store) 
 		MarkdownService:          markdownService,
 		SSEHub:                   NewSSEHub(),
 		NotificationEmailSender:  nil,
+		EmailOutbox:              emailoutbox.NewRunner(store),
 		MemoEmbedding:            memoembedding.NewRunner(store),
 		RateLimiter:              newProfileRateLimiter(profile),
 		thumbnailSemaphore:       semaphore.NewWeighted(3), // Limit to 3 concurrent thumbnail generations

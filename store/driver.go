@@ -131,6 +131,18 @@ type Driver interface {
 	UpdateInbox(ctx context.Context, update *UpdateInbox) (*Inbox, error)
 	DeleteInbox(ctx context.Context, delete *DeleteInbox) error
 
+	// Email outbox model related methods.
+	CreateEmailOutbox(ctx context.Context, create *CreateEmailOutbox) (*EmailOutbox, error)
+	ListEmailOutboxes(ctx context.Context, find *FindEmailOutbox) ([]*EmailOutbox, error)
+	UpdateEmailOutbox(ctx context.Context, update *UpdateEmailOutbox) error
+	// ClaimDueEmailOutbox atomically transitions one PENDING, due row to
+	// SENDING and increments its attempt counter. It returns nil when no row
+	// is claimable, which prevents concurrent workers from double-sending.
+	ClaimDueEmailOutbox(ctx context.Context) (*EmailOutbox, error)
+	// ReclaimStuckSendingEmails moves rows left in SENDING by a crashed
+	// worker back to PENDING and reports how many were reclaimed.
+	ReclaimStuckSendingEmails(ctx context.Context) (int64, error)
+
 	// Reaction model related methods.
 	UpsertReaction(ctx context.Context, create *Reaction) (*Reaction, error)
 	ListReactions(ctx context.Context, find *FindReaction) ([]*Reaction, error)

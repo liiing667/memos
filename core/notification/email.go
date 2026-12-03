@@ -8,6 +8,7 @@ import (
 
 	"github.com/pkg/errors"
 
+	"github.com/usememos/memos/core/emailoutbox"
 	"github.com/usememos/memos/internal/email"
 	"github.com/usememos/memos/internal/profile"
 	storepb "github.com/usememos/memos/proto/gen/store"
@@ -22,6 +23,10 @@ type EmailDispatcher struct {
 	profile *profile.Profile
 	store   *store.Store
 	sender  EmailSender
+	// outbox, when set, persists every email for reliable retry and replay.
+	// When nil the dispatcher falls back to the bounded in-memory sender,
+	// which keeps unit tests and callers without a runner working unchanged.
+	outbox *emailoutbox.Runner
 }
 
 // NewEmailDispatcher creates a notification email dispatcher.
@@ -33,6 +38,17 @@ func NewEmailDispatcher(profile *profile.Profile, store *store.Store, sender Ema
 		profile: profile,
 		store:   store,
 		sender:  sender,
+	}
+}
+
+// NewEmailDispatcherWithOutbox creates a dispatcher that enqueues every
+// notification email into the persistent outbox instead of the in-memory
+// channel, so failures survive restarts and can be retried.
+func NewEmailDispatcherWithOutbox(profile *profile.Profile, store *store.Store, outbox *emailoutbox.Runner) *EmailDispatcher {
+	return &EmailDispatcher{
+		profile: profile,
+		store:   store,
+		outbox:  outbox,
 	}
 }
 
@@ -92,8 +108,30 @@ func (d *EmailDispatcher) DispatchInboxEmail(ctx context.Context, inbox *store.I
 		return errors.Wrap(err, "invalid notification email setting")
 	}
 
+	if d.outbox != nil {
+		kind := inboxMessageKind(inbox.Message.Type)
+		if _, err := d.outbox.Enqueue(ctx, kind, config, message); err != nil {
+			return errors.Wrap(err, "failed to enqueue notification email")
+		}
+		return nil
+	}
 	d.sender(config, message)
 	return nil
+}
+
+// inboxMessageKind maps an inbox message type to the outbox subject category
+// that must be retained through every retry and queue replay.
+func inboxMessageKind(messageType storepb.InboxMessage_Type) store.EmailOutboxKind {
+	switch messageType {
+	case storepb.InboxMessage_MEMO_COMMENT:
+		return store.EmailOutboxKindMemoComment
+	case storepb.InboxMessage_MEMO_MENTION:
+		return store.EmailOutboxKindMemoMention
+	case storepb.InboxMessage_SPACE_INVITATION:
+		return store.EmailOutboxKindSpaceInvitation
+	default:
+		return store.EmailOutboxKindOther
+	}
 }
 
 // EmailConfigFromInstanceSetting converts persisted notification settings into SMTP config.

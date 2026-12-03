@@ -173,6 +173,11 @@ func (s *Server) startBackgroundJobs() {
 	s.backgroundJobs.Go(func() {
 		s.apiService.MemoEmbedding.Run(ctx)
 	})
+	// Drain persisted notification emails. On startup it reclaims rows a
+	// previous process left mid-send, so no email is lost or duplicated.
+	s.backgroundJobs.Go(func() {
+		s.apiService.EmailOutbox.Run(ctx)
+	})
 	runner := memopayload.NewRunner(s.Store, s.apiService.MarkdownService)
 	s.backgroundJobs.Go(func() {
 		if err := runner.Backfill(ctx); err != nil && ctx.Err() == nil {
