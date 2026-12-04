@@ -917,6 +917,9 @@ message UserNotification {
 
     // Output only. Details of a SPACE_INVITATION notification.
     SpaceInvitationPayload space_invitation = 7 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+    // Output only. Details of a SPACE_HANDOVER notification.
+    SpaceHandoverPayload space_handover = 10 [(google.api.field_behavior) = OUTPUT_ONLY];
   }
 
   // Optional. The status of the notification.
@@ -943,6 +946,9 @@ message UserNotification {
     MEMO_MENTION = 2;
     // Someone invited the receiver to a space.
     SPACE_INVITATION = 3;
+    // Someone opened a Space admin handover addressed to the receiver, or the
+    // receiver's handover reached a terminal state.
+    SPACE_HANDOVER = 4;
   }
 
   // MemoCommentPayload holds the details of a MEMO_COMMENT notification.
@@ -1003,6 +1009,35 @@ message UserNotification {
       // The receiver accepted the invitation and is an active member.
       ACCEPTED = 2;
     }
+  }
+
+  // SpaceHandoverPayload holds the details of a SPACE_HANDOVER notification.
+  // The handover state is resolved from the persisted handover record at read
+  // time so every surface reports the same outcome.
+  message SpaceHandoverPayload {
+    // The handover.
+    // Format: spaces/{space}/handovers/{handover}
+    string space_handover = 1 [(google.api.resource_reference) = {type: "memos.api/SpaceHandover"}];
+
+    // The read-only Space summary carried by the handover.
+    Space space = 2;
+
+    // The current state of the handover for the viewer.
+    SpaceHandover.Status state = 3;
+
+    // The administrator who opened the handover.
+    // Format: users/{user}
+    string from_user = 4;
+
+    // The intended successor.
+    // Format: users/{user}
+    string to_user = 5;
+
+    // Creation timestamp of the handover.
+    google.protobuf.Timestamp create_time = 6;
+
+    // Timestamp at which the handover reached a terminal state.
+    google.protobuf.Timestamp resolve_time = 7;
   }
 }
 

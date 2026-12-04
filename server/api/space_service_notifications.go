@@ -3,10 +3,12 @@ package api
 import (
 	"context"
 	"log/slog"
+	"time"
 
 	apipb "github.com/usememos/memos/proto/gen/api"
 	storepb "github.com/usememos/memos/proto/gen/store"
 	"github.com/usememos/memos/store"
+	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 // createSpaceInvitationNotification records the invitation in the invitee's
@@ -83,9 +85,11 @@ func (s *APIService) forEachSpaceInvitationNotification(ctx context.Context, rec
 // the spaces referenced by a batch of inbox items. An invitation notification
 // is only readable while the viewer holds the pending offer or accepted it.
 type spaceInvitationNotificationContext struct {
-	spacesByID       map[int32]*store.Space
-	pendingBySpaceID map[int32]store.SpaceMemberRole
-	memberBySpaceID  map[int32]store.SpaceMemberRole
+	spacesByID        map[int32]*store.Space
+	pendingBySpaceID  map[int32]store.SpaceMemberRole
+	memberBySpaceID   map[int32]store.SpaceMemberRole
+	handoversByID     map[int32]*store.SpaceHandover
+	handoverUsersByID map[int32]*store.User
 }
 
 func (c *spaceInvitationNotificationContext) resolve(spaceID int32) (*store.Space, store.SpaceMemberRole, apipb.UserNotification_SpaceInvitationPayload_InvitationState) {
@@ -125,23 +129,56 @@ func collectInboxSpaceIDs(inboxes []*store.Inbox) []int32 {
 	return spaceIDs
 }
 
+// collectInboxHandoverRefs returns the handover ids and their space ids
+// referenced by SPACE_HANDOVER inbox items.
+func collectInboxHandoverRefs(inboxes []*store.Inbox) (handoverIDs []int32, spaceIDs []int32) {
+	seenHandovers := make(map[int32]struct{})
+	seenSpaces := make(map[int32]struct{})
+	for _, inbox := range inboxes {
+		if inbox == nil || inbox.Message == nil || inbox.Message.Type != storepb.InboxMessage_SPACE_HANDOVER {
+			continue
+		}
+		payload := inbox.Message.GetSpaceHandover()
+		if payload == nil {
+			continue
+		}
+		if payload.GetHandoverId() > 0 {
+			if _, ok := seenHandovers[payload.HandoverId]; !ok {
+				seenHandovers[payload.HandoverId] = struct{}{}
+				handoverIDs = append(handoverIDs, payload.HandoverId)
+			}
+		}
+		if payload.GetSpaceId() > 0 {
+			if _, ok := seenSpaces[payload.SpaceId]; !ok {
+				seenSpaces[payload.SpaceId] = struct{}{}
+				spaceIDs = append(spaceIDs, payload.SpaceId)
+			}
+		}
+	}
+	return handoverIDs, spaceIDs
+}
+
 func (s *APIService) loadSpaceInvitationNotificationContext(ctx context.Context, viewer *store.User, inboxes []*store.Inbox) (*spaceInvitationNotificationContext, error) {
 	result := &spaceInvitationNotificationContext{
-		spacesByID:       map[int32]*store.Space{},
-		pendingBySpaceID: map[int32]store.SpaceMemberRole{},
-		memberBySpaceID:  map[int32]store.SpaceMemberRole{},
+		spacesByID:        map[int32]*store.Space{},
+		pendingBySpaceID:  map[int32]store.SpaceMemberRole{},
+		memberBySpaceID:   map[int32]store.SpaceMemberRole{},
+		handoversByID:     map[int32]*store.SpaceHandover{},
+		handoverUsersByID: map[int32]*store.User{},
 	}
 	spaceIDs := collectInboxSpaceIDs(inboxes)
-	if viewer == nil || len(spaceIDs) == 0 {
+	if viewer == nil {
 		return result, nil
 	}
 
-	spaces, err := s.Store.ListSpaces(ctx, &store.FindSpace{IDList: spaceIDs})
-	if err != nil {
-		return nil, err
-	}
-	for _, space := range spaces {
-		result.spacesByID[space.ID] = space
+	if len(spaceIDs) > 0 {
+		spaces, err := s.Store.ListSpaces(ctx, &store.FindSpace{IDList: spaceIDs})
+		if err != nil {
+			return nil, err
+		}
+		for _, space := range spaces {
+			result.spacesByID[space.ID] = space
+		}
 	}
 	invitations, err := s.Store.ListSpaceInvitations(ctx, &store.FindSpaceInvitation{UserID: &viewer.ID, ViewerUserID: &viewer.ID})
 	if err != nil {
@@ -156,6 +193,53 @@ func (s *APIService) loadSpaceInvitationNotificationContext(ctx context.Context,
 	}
 	for _, member := range members {
 		result.memberBySpaceID[member.SpaceID] = member.Role
+	}
+
+	handoverIDs, handoverSpaceIDs := collectInboxHandoverRefs(inboxes)
+	if len(handoverIDs) > 0 {
+		handovers, err := s.Store.ListSpaceHandovers(ctx, &store.FindSpaceHandover{IDList: handoverIDs})
+		if err != nil {
+			return nil, err
+		}
+		partyIDs := map[int32]struct{}{}
+		for _, handover := range handovers {
+			result.handoversByID[handover.ID] = handover
+			partyIDs[handover.FromUserID] = struct{}{}
+			partyIDs[handover.ToUserID] = struct{}{}
+			if _, ok := result.spacesByID[handover.SpaceID]; !ok {
+				handoverSpaceIDs = append(handoverSpaceIDs, handover.SpaceID)
+			}
+		}
+		partyIDList := make([]int32, 0, len(partyIDs))
+		for id := range partyIDs {
+			partyIDList = append(partyIDList, id)
+		}
+		partyUsers, err := s.Store.ListUsers(ctx, &store.FindUser{IDList: partyIDList})
+		if err != nil {
+			return nil, err
+		}
+		for _, user := range partyUsers {
+			result.handoverUsersByID[user.ID] = user
+		}
+	}
+	if len(handoverSpaceIDs) > 0 {
+		// Deduplicate space ids before loading.
+		seen := map[int32]struct{}{}
+		ids := make([]int32, 0, len(handoverSpaceIDs))
+		for _, id := range handoverSpaceIDs {
+			if _, ok := seen[id]; ok {
+				continue
+			}
+			seen[id] = struct{}{}
+			ids = append(ids, id)
+		}
+		spaces, err := s.Store.ListSpaces(ctx, &store.FindSpace{IDList: ids})
+		if err != nil {
+			return nil, err
+		}
+		for _, space := range spaces {
+			result.spacesByID[space.ID] = space
+		}
 	}
 	return result, nil
 }
@@ -181,4 +265,67 @@ func convertSpaceInvitationNotificationPayload(inbox *store.Inbox, viewer *store
 		Role:            convertedRole,
 		State:           state,
 	}
+}
+
+// convertSpaceHandoverNotificationPayload builds the API payload for a
+// SPACE_HANDOVER inbox item. The state is resolved from the persisted
+// handover record at read time, so the inbox always agrees with the members
+// page and the authorization checks. It returns nil when the viewer may not
+// see the handover or the referenced record is gone, failing closed.
+func convertSpaceHandoverNotificationPayload(inbox *store.Inbox, viewer *store.User, spaceContext *spaceInvitationNotificationContext) *apipb.UserNotification_SpaceHandoverPayload {
+	if inbox == nil || inbox.Message == nil || viewer == nil || spaceContext == nil {
+		return nil
+	}
+	ref := inbox.Message.GetSpaceHandover()
+	if ref == nil {
+		return nil
+	}
+	handover := spaceContext.handoversByID[ref.GetHandoverId()]
+	if handover == nil {
+		return nil
+	}
+	space := spaceContext.spacesByID[handover.SpaceID]
+	if space == nil {
+		return nil
+	}
+	isParty := handover.FromUserID == viewer.ID || handover.ToUserID == viewer.ID
+	isAdministrator := spaceContext.memberBySpaceID[handover.SpaceID] == store.SpaceMemberRoleAdmin
+	if !isParty && !isAdministrator {
+		return nil
+	}
+	payload := &apipb.UserNotification_SpaceHandoverPayload{
+		SpaceHandover: buildSpaceHandoverName(space.UID, handover.UID),
+		Space:         convertSpaceMetadataFromStore(space),
+		State:         convertSpaceHandoverStatusFromStore(handover.Status),
+		CreateTime:    timestamppb.New(time.Unix(handover.CreatedTs, 0)),
+	}
+	if user := spaceContext.handoverUsersByID[handover.FromUserID]; user != nil {
+		payload.FromUser = BuildUserName(user.Username)
+	}
+	if user := spaceContext.handoverUsersByID[handover.ToUserID]; user != nil {
+		payload.ToUser = BuildUserName(user.Username)
+	}
+	if handover.ResolvedTs > 0 {
+		payload.ResolveTime = timestamppb.New(time.Unix(handover.ResolvedTs, 0))
+	}
+	return payload
+}
+
+// handoverNotificationAccessible reports whether the viewer may read the
+// handover referenced by an inbox item.
+func (c *spaceInvitationNotificationContext) handoverNotificationAccessible(inbox *store.Inbox, viewer *store.User) bool {
+	if c == nil || inbox == nil || inbox.Message == nil || viewer == nil {
+		return false
+	}
+	ref := inbox.Message.GetSpaceHandover()
+	if ref == nil {
+		return false
+	}
+	handover := c.handoversByID[ref.GetHandoverId()]
+	if handover == nil || c.spacesByID[handover.SpaceID] == nil {
+		return false
+	}
+	isParty := handover.FromUserID == viewer.ID || handover.ToUserID == viewer.ID
+	isAdministrator := c.memberBySpaceID[handover.SpaceID] == store.SpaceMemberRoleAdmin
+	return isParty || isAdministrator
 }

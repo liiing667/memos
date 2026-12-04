@@ -36,6 +36,13 @@ const (
 	SpaceService_DeleteSpaceInvitation_FullMethodName    = "/memos.api.SpaceService/DeleteSpaceInvitation"
 	SpaceService_AcceptSpaceInvitation_FullMethodName    = "/memos.api.SpaceService/AcceptSpaceInvitation"
 	SpaceService_DeclineSpaceInvitation_FullMethodName   = "/memos.api.SpaceService/DeclineSpaceInvitation"
+	SpaceService_CreateSpaceHandover_FullMethodName      = "/memos.api.SpaceService/CreateSpaceHandover"
+	SpaceService_GetSpaceHandover_FullMethodName         = "/memos.api.SpaceService/GetSpaceHandover"
+	SpaceService_ListSpaceHandovers_FullMethodName       = "/memos.api.SpaceService/ListSpaceHandovers"
+	SpaceService_ListUserSpaceHandovers_FullMethodName   = "/memos.api.SpaceService/ListUserSpaceHandovers"
+	SpaceService_AcceptSpaceHandover_FullMethodName      = "/memos.api.SpaceService/AcceptSpaceHandover"
+	SpaceService_RejectSpaceHandover_FullMethodName      = "/memos.api.SpaceService/RejectSpaceHandover"
+	SpaceService_CancelSpaceHandover_FullMethodName      = "/memos.api.SpaceService/CancelSpaceHandover"
 )
 
 // SpaceServiceClient is the client API for SpaceService service.
@@ -94,6 +101,13 @@ type SpaceServiceClient interface {
 	// DeclineSpaceInvitation declines a pending invitation without creating a
 	// membership. Only the invitee can decline it.
 	DeclineSpaceInvitation(ctx context.Context, in *DeclineSpaceInvitationRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	CreateSpaceHandover(ctx context.Context, in *CreateSpaceHandoverRequest, opts ...grpc.CallOption) (*SpaceHandover, error)
+	GetSpaceHandover(ctx context.Context, in *GetSpaceHandoverRequest, opts ...grpc.CallOption) (*SpaceHandover, error)
+	ListSpaceHandovers(ctx context.Context, in *ListSpaceHandoversRequest, opts ...grpc.CallOption) (*ListSpaceHandoversResponse, error)
+	ListUserSpaceHandovers(ctx context.Context, in *ListUserSpaceHandoversRequest, opts ...grpc.CallOption) (*ListUserSpaceHandoversResponse, error)
+	AcceptSpaceHandover(ctx context.Context, in *AcceptSpaceHandoverRequest, opts ...grpc.CallOption) (*SpaceMember, error)
+	RejectSpaceHandover(ctx context.Context, in *RejectSpaceHandoverRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	CancelSpaceHandover(ctx context.Context, in *CancelSpaceHandoverRequest, opts ...grpc.CallOption) (*SpaceHandover, error)
 }
 
 type spaceServiceClient struct {
@@ -264,6 +278,76 @@ func (c *spaceServiceClient) DeclineSpaceInvitation(ctx context.Context, in *Dec
 	return out, nil
 }
 
+func (c *spaceServiceClient) CreateSpaceHandover(ctx context.Context, in *CreateSpaceHandoverRequest, opts ...grpc.CallOption) (*SpaceHandover, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SpaceHandover)
+	err := c.cc.Invoke(ctx, SpaceService_CreateSpaceHandover_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *spaceServiceClient) GetSpaceHandover(ctx context.Context, in *GetSpaceHandoverRequest, opts ...grpc.CallOption) (*SpaceHandover, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SpaceHandover)
+	err := c.cc.Invoke(ctx, SpaceService_GetSpaceHandover_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *spaceServiceClient) ListSpaceHandovers(ctx context.Context, in *ListSpaceHandoversRequest, opts ...grpc.CallOption) (*ListSpaceHandoversResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListSpaceHandoversResponse)
+	err := c.cc.Invoke(ctx, SpaceService_ListSpaceHandovers_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *spaceServiceClient) ListUserSpaceHandovers(ctx context.Context, in *ListUserSpaceHandoversRequest, opts ...grpc.CallOption) (*ListUserSpaceHandoversResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListUserSpaceHandoversResponse)
+	err := c.cc.Invoke(ctx, SpaceService_ListUserSpaceHandovers_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *spaceServiceClient) AcceptSpaceHandover(ctx context.Context, in *AcceptSpaceHandoverRequest, opts ...grpc.CallOption) (*SpaceMember, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SpaceMember)
+	err := c.cc.Invoke(ctx, SpaceService_AcceptSpaceHandover_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *spaceServiceClient) RejectSpaceHandover(ctx context.Context, in *RejectSpaceHandoverRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, SpaceService_RejectSpaceHandover_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *spaceServiceClient) CancelSpaceHandover(ctx context.Context, in *CancelSpaceHandoverRequest, opts ...grpc.CallOption) (*SpaceHandover, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SpaceHandover)
+	err := c.cc.Invoke(ctx, SpaceService_CancelSpaceHandover_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // SpaceServiceServer is the server API for SpaceService service.
 // All implementations must embed UnimplementedSpaceServiceServer
 // for forward compatibility.
@@ -320,6 +404,13 @@ type SpaceServiceServer interface {
 	// DeclineSpaceInvitation declines a pending invitation without creating a
 	// membership. Only the invitee can decline it.
 	DeclineSpaceInvitation(context.Context, *DeclineSpaceInvitationRequest) (*emptypb.Empty, error)
+	CreateSpaceHandover(context.Context, *CreateSpaceHandoverRequest) (*SpaceHandover, error)
+	GetSpaceHandover(context.Context, *GetSpaceHandoverRequest) (*SpaceHandover, error)
+	ListSpaceHandovers(context.Context, *ListSpaceHandoversRequest) (*ListSpaceHandoversResponse, error)
+	ListUserSpaceHandovers(context.Context, *ListUserSpaceHandoversRequest) (*ListUserSpaceHandoversResponse, error)
+	AcceptSpaceHandover(context.Context, *AcceptSpaceHandoverRequest) (*SpaceMember, error)
+	RejectSpaceHandover(context.Context, *RejectSpaceHandoverRequest) (*emptypb.Empty, error)
+	CancelSpaceHandover(context.Context, *CancelSpaceHandoverRequest) (*SpaceHandover, error)
 	mustEmbedUnimplementedSpaceServiceServer()
 }
 
@@ -377,6 +468,27 @@ func (UnimplementedSpaceServiceServer) AcceptSpaceInvitation(context.Context, *A
 }
 func (UnimplementedSpaceServiceServer) DeclineSpaceInvitation(context.Context, *DeclineSpaceInvitationRequest) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeclineSpaceInvitation not implemented")
+}
+func (UnimplementedSpaceServiceServer) CreateSpaceHandover(context.Context, *CreateSpaceHandoverRequest) (*SpaceHandover, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateSpaceHandover not implemented")
+}
+func (UnimplementedSpaceServiceServer) GetSpaceHandover(context.Context, *GetSpaceHandoverRequest) (*SpaceHandover, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetSpaceHandover not implemented")
+}
+func (UnimplementedSpaceServiceServer) ListSpaceHandovers(context.Context, *ListSpaceHandoversRequest) (*ListSpaceHandoversResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListSpaceHandovers not implemented")
+}
+func (UnimplementedSpaceServiceServer) ListUserSpaceHandovers(context.Context, *ListUserSpaceHandoversRequest) (*ListUserSpaceHandoversResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListUserSpaceHandovers not implemented")
+}
+func (UnimplementedSpaceServiceServer) AcceptSpaceHandover(context.Context, *AcceptSpaceHandoverRequest) (*SpaceMember, error) {
+	return nil, status.Error(codes.Unimplemented, "method AcceptSpaceHandover not implemented")
+}
+func (UnimplementedSpaceServiceServer) RejectSpaceHandover(context.Context, *RejectSpaceHandoverRequest) (*emptypb.Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method RejectSpaceHandover not implemented")
+}
+func (UnimplementedSpaceServiceServer) CancelSpaceHandover(context.Context, *CancelSpaceHandoverRequest) (*SpaceHandover, error) {
+	return nil, status.Error(codes.Unimplemented, "method CancelSpaceHandover not implemented")
 }
 func (UnimplementedSpaceServiceServer) mustEmbedUnimplementedSpaceServiceServer() {}
 func (UnimplementedSpaceServiceServer) testEmbeddedByValue()                      {}
@@ -687,6 +799,132 @@ func _SpaceService_DeclineSpaceInvitation_Handler(srv interface{}, ctx context.C
 	return interceptor(ctx, in, info, handler)
 }
 
+func _SpaceService_CreateSpaceHandover_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateSpaceHandoverRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SpaceServiceServer).CreateSpaceHandover(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SpaceService_CreateSpaceHandover_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SpaceServiceServer).CreateSpaceHandover(ctx, req.(*CreateSpaceHandoverRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SpaceService_GetSpaceHandover_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetSpaceHandoverRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SpaceServiceServer).GetSpaceHandover(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SpaceService_GetSpaceHandover_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SpaceServiceServer).GetSpaceHandover(ctx, req.(*GetSpaceHandoverRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SpaceService_ListSpaceHandovers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListSpaceHandoversRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SpaceServiceServer).ListSpaceHandovers(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SpaceService_ListSpaceHandovers_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SpaceServiceServer).ListSpaceHandovers(ctx, req.(*ListSpaceHandoversRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SpaceService_ListUserSpaceHandovers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListUserSpaceHandoversRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SpaceServiceServer).ListUserSpaceHandovers(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SpaceService_ListUserSpaceHandovers_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SpaceServiceServer).ListUserSpaceHandovers(ctx, req.(*ListUserSpaceHandoversRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SpaceService_AcceptSpaceHandover_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AcceptSpaceHandoverRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SpaceServiceServer).AcceptSpaceHandover(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SpaceService_AcceptSpaceHandover_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SpaceServiceServer).AcceptSpaceHandover(ctx, req.(*AcceptSpaceHandoverRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SpaceService_RejectSpaceHandover_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RejectSpaceHandoverRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SpaceServiceServer).RejectSpaceHandover(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SpaceService_RejectSpaceHandover_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SpaceServiceServer).RejectSpaceHandover(ctx, req.(*RejectSpaceHandoverRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SpaceService_CancelSpaceHandover_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CancelSpaceHandoverRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SpaceServiceServer).CancelSpaceHandover(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SpaceService_CancelSpaceHandover_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SpaceServiceServer).CancelSpaceHandover(ctx, req.(*CancelSpaceHandoverRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // SpaceService_ServiceDesc is the grpc.ServiceDesc for SpaceService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -757,6 +995,34 @@ var SpaceService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DeclineSpaceInvitation",
 			Handler:    _SpaceService_DeclineSpaceInvitation_Handler,
+		},
+		{
+			MethodName: "CreateSpaceHandover",
+			Handler:    _SpaceService_CreateSpaceHandover_Handler,
+		},
+		{
+			MethodName: "GetSpaceHandover",
+			Handler:    _SpaceService_GetSpaceHandover_Handler,
+		},
+		{
+			MethodName: "ListSpaceHandovers",
+			Handler:    _SpaceService_ListSpaceHandovers_Handler,
+		},
+		{
+			MethodName: "ListUserSpaceHandovers",
+			Handler:    _SpaceService_ListUserSpaceHandovers_Handler,
+		},
+		{
+			MethodName: "AcceptSpaceHandover",
+			Handler:    _SpaceService_AcceptSpaceHandover_Handler,
+		},
+		{
+			MethodName: "RejectSpaceHandover",
+			Handler:    _SpaceService_RejectSpaceHandover_Handler,
+		},
+		{
+			MethodName: "CancelSpaceHandover",
+			Handler:    _SpaceService_CancelSpaceHandover_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

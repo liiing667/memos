@@ -4,7 +4,9 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import CreateSpaceDialog from "@/components/CreateSpaceDialog";
+import HandoverSpaceDialog from "@/components/Settings/HandoverSpaceDialog";
 import InviteSpaceMemberDialog from "@/components/Settings/InviteSpaceMemberDialog";
+import ReceivedSpaceHandovers from "@/components/Settings/ReceivedSpaceHandovers";
 import SettingSection from "@/components/Settings/SettingSection";
 import SpaceIconPicker from "@/components/SpaceIconPicker";
 import SpaceMark from "@/components/SpaceMark";
@@ -19,9 +21,11 @@ import {
   useDeleteSpaceMember,
   useSpaceInvitations,
   useSpaceMembers,
+  useSpaceHandovers,
   useSpaces,
   useUpdateSpace,
   useUpdateSpaceMember,
+  useCancelSpaceHandover,
   useUserSpaceInvitations,
 } from "@/hooks/useSpaceQueries";
 import { useUsersByUsernames } from "@/hooks/useUserQueries";
@@ -32,7 +36,7 @@ import { extractSpaceUidFromName } from "@/lib/space-display";
 import { showErrorToast, toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { ROUTES } from "@/router/routes";
-import { type Space, type SpaceInvitation, type SpaceMember, SpaceMember_Role } from "@/types/proto/api/space_service_pb";
+import { type Space, type SpaceHandover, type SpaceInvitation, type SpaceMember, SpaceHandover_Status, SpaceMember_Role } from "@/types/proto/api/space_service_pb";
 import type { User } from "@/types/proto/api/user_service_pb";
 import { useTranslate } from "@/utils/i18n";
 
@@ -240,6 +244,8 @@ const SpacesSection = () => {
             </section>
           ) : null}
 
+          <ReceivedSpaceHandovers viewerName={viewerName} />
+
           <section aria-labelledby="your-spaces-heading" className="space-y-2.5">
             <div className="flex items-center justify-between">
               <h4 id="your-spaces-heading" className="mu-label">
@@ -362,10 +368,25 @@ const SpaceDetail = ({ space, viewerName, onBack }: SpaceDetailProps) => {
   const updateMember = useUpdateSpaceMember(viewerName);
   const deleteMember = useDeleteSpaceMember(viewerName);
   const deleteInvitation = useDeleteSpaceInvitation(viewerName);
+  const handoversQuery = useSpaceHandovers(viewerName, space.name, { enabled: isAdmin });
+  const cancelHandover = useCancelSpaceHandover(viewerName);
+  const [handoverOpen, setHandoverOpen] = useState(false);
+  const [cancelHandoverTarget, setCancelHandoverTarget] = useState<SpaceHandover>();
   const activeAdminCount = members.filter((member) => member.role === SpaceMember_Role.ADMIN).length;
   const isLastAdmin = currentRole === SpaceMember_Role.ADMIN && activeAdminCount === 1;
   const memberUserNames = useMemo(() => new Set(members.map((member) => member.user)), [members]);
   const pendingInviteeNames = useMemo(() => new Set(invitations.map((invitation) => invitation.invitee)), [invitations]);
+  const pendingHandover = handoversQuery.data?.find((handover) => handover.status === SpaceHandover_Status.PENDING);
+  const handoverCandidates = useMemo(
+    () =>
+      members
+        .filter((member) => member.role === SpaceMember_Role.USER)
+        .map((member) => ({ member, user: usersByUsername.get(extractUsernameFromName(member.user)) })),
+    [members, usersByUsername],
+  );
+  const pendingHandoverTargetUser = pendingHandover
+    ? usersByUsername.get(extractUsernameFromName(pendingHandover.toUser))
+    : undefined;
   const roleOptions = [
     { value: String(SpaceMember_Role.USER), label: t("setting.spaces.space-user") },
     { value: String(SpaceMember_Role.ADMIN), label: t("setting.spaces.space-admin") },
@@ -425,6 +446,18 @@ const SpaceDetail = ({ space, viewerName, onBack }: SpaceDetailProps) => {
       setCancelInvitationTarget(undefined);
     } catch (error) {
       handleError(error, showErrorToast, { context: "Cancel space invitation" });
+      throw error;
+    }
+  };
+
+  const handleCancelHandover = async () => {
+    if (!cancelHandoverTarget) return;
+    try {
+      await cancelHandover.mutateAsync({ name: cancelHandoverTarget.name });
+      toast.add({ title: t("setting.spaces.handover-cancel-success"), type: "success" });
+      setCancelHandoverTarget(undefined);
+    } catch (error) {
+      handleError(error, showErrorToast, { context: "Cancel space handover" });
       throw error;
     }
   };
@@ -668,6 +701,50 @@ const SpaceDetail = ({ space, viewerName, onBack }: SpaceDetailProps) => {
           </section>
 
           {isAdmin ? (
+            <section aria-labelledby="space-handover-heading" className="space-y-2.5">
+              <div className="flex flex-col gap-3 rounded-mu-lg border border-mu-line/70 bg-mu-well/20 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                  <h4 id="space-handover-heading" className="mu-label inline-flex items-center gap-1.5">
+                    <ShieldCheckIcon className="mu-icon-sm text-mu-primary" />
+                    {t("setting.spaces.handover")}
+                  </h4>
+                  {pendingHandover ? (
+                    <p className="mt-1 mu-caption text-mu-text-secondary">
+                      {t("setting.spaces.handover-pending-description", {
+                        username: pendingHandoverTargetUser?.username || extractUsernameFromName(pendingHandover.toUser),
+                      })}
+                    </p>
+                  ) : (
+                    <p className="mt-1 mu-caption text-mu-text-secondary">{t("setting.spaces.handover-description")}</p>
+                  )}
+                </div>
+                <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+                  {pendingHandover ? (
+                    <>
+                      <Badge tone="warning" icon={<Clock3Icon />}>
+                        {t("setting.spaces.handover-pending")}
+                      </Badge>
+                      <Button variant="ghost" size="sm" onClick={() => setCancelHandoverTarget(pendingHandover)}>
+                        {t("setting.spaces.handover-cancel")}
+                      </Button>
+                    </>
+                  ) : (
+                    <Button
+                      variant="neutral"
+                      onClick={() => setHandoverOpen(true)}
+                      icon={<ShieldCheckIcon />}
+                      disabled={handoverCandidates.length === 0}
+                      title={handoverCandidates.length === 0 ? t("setting.spaces.handover-no-eligible-members") : undefined}
+                    >
+                      {t("setting.spaces.handover")}
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </section>
+          ) : null}
+
+          {isAdmin ? (
             <section className="space-y-2.5">
               <div className="flex items-center justify-between">
                 <h4 id="space-pending-invitations-heading" className="mu-label">
@@ -710,6 +787,27 @@ const SpaceDetail = ({ space, viewerName, onBack }: SpaceDetailProps) => {
         viewerName={viewerName}
         memberUserNames={memberUserNames}
         pendingInviteeNames={pendingInviteeNames}
+      />
+
+      <HandoverSpaceDialog
+        open={handoverOpen}
+        onOpenChange={setHandoverOpen}
+        space={space}
+        viewerName={viewerName}
+        candidates={handoverCandidates}
+      />
+
+      <ConfirmDialog
+        open={Boolean(cancelHandoverTarget)}
+        onOpenChange={(open) => !open && setCancelHandoverTarget(undefined)}
+        title={t("setting.spaces.handover-cancel-confirm-title", {
+          username: extractUsernameFromName(cancelHandoverTarget?.toUser ?? ""),
+        })}
+        description={t("setting.spaces.handover-cancel-confirm-description")}
+        confirmLabel={t("setting.spaces.handover-cancel")}
+        cancelLabel={t("common.cancel")}
+        onConfirm={handleCancelHandover}
+        confirmVariant="danger"
       />
 
       <ConfirmDialog

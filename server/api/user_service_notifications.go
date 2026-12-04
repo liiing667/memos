@@ -350,6 +350,17 @@ func (s *APIService) convertInboxToUserNotificationWithUsersAndMemos(ctx context
 			notification.Payload = &apipb.UserNotification_SpaceInvitation{
 				SpaceInvitation: payload,
 			}
+		case storepb.InboxMessage_SPACE_HANDOVER:
+			payload := convertSpaceHandoverNotificationPayload(inbox, viewer, spaceContext)
+			if payload == nil {
+				// The access check authorized the handover; a missing payload
+				// means the record or space disappeared in between. Fail closed.
+				return nil, nil
+			}
+			notification.Type = apipb.UserNotification_SPACE_HANDOVER
+			notification.Payload = &apipb.UserNotification_SpaceHandover{
+				SpaceHandover: payload,
+			}
 		default:
 			notification.Type = apipb.UserNotification_TYPE_UNSPECIFIED
 		}
@@ -411,6 +422,8 @@ func (s *APIService) canAccessNotification(ctx context.Context, viewer *store.Us
 	case storepb.InboxMessage_SPACE_INVITATION:
 		space, _, state := spaceContext.resolve(inbox.Message.GetSpaceInvitation().GetSpaceId())
 		return space != nil && state != apipb.UserNotification_SpaceInvitationPayload_STATE_UNSPECIFIED, nil
+	case storepb.InboxMessage_SPACE_HANDOVER:
+		return spaceContext.handoverNotificationAccessible(inbox, viewer), nil
 	default:
 		return true, nil
 	}

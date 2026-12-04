@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import SpacesSection from "@/components/Settings/SpacesSection";
-import type { Space, SpaceInvitation, SpaceMember } from "@/types/proto/api/space_service_pb";
+import type { Space, SpaceHandover, SpaceInvitation, SpaceMember } from "@/types/proto/api/space_service_pb";
 
 const state = vi.hoisted(() => ({
   viewerName: "users/alice",
@@ -41,6 +41,12 @@ vi.mock("@/hooks/useSpaceQueries", () => ({
   useUpdateSpaceMember: () => ({ isPending: false, mutateAsync: state.updateMember }),
   useDeleteSpaceMember: () => ({ isPending: false, mutateAsync: state.deleteMember }),
   useDeleteSpaceInvitation: () => ({ isPending: false, mutateAsync: state.deleteInvitation }),
+  useSpaceHandovers: () => ({ data: [] as SpaceHandover[], isLoading: false }),
+  useUserSpaceHandovers: () => ({ data: [] as SpaceHandover[], isLoading: false }),
+  useCancelSpaceHandover: () => ({ isPending: false, mutateAsync: vi.fn() }),
+  useCreateSpaceHandover: () => ({ isPending: false, mutateAsync: vi.fn() }),
+  useAcceptSpaceHandover: () => ({ isPending: false, mutateAsync: vi.fn() }),
+  useRejectSpaceHandover: () => ({ isPending: false, mutateAsync: vi.fn() }),
 }));
 
 vi.mock("@/hooks/useUserQueries", () => ({
@@ -86,6 +92,14 @@ vi.mock("@/components/CreateSpaceDialog", () => ({
 
 vi.mock("@/components/Settings/InviteSpaceMemberDialog", () => ({
   default: ({ open }: { open: boolean }) => (open ? <div role="dialog">invite-member-dialog</div> : null),
+}));
+
+vi.mock("@/components/Settings/HandoverSpaceDialog", () => ({
+  default: () => null,
+}));
+
+vi.mock("@/components/Settings/ReceivedSpaceHandovers", () => ({
+  default: () => null,
 }));
 
 vi.mock("@/components/ConfirmDialog", () => ({

@@ -631,6 +631,62 @@ func (s *ConnectServiceHandler) DeclineSpaceInvitation(ctx context.Context, req 
 	return connect.NewResponse(resp), nil
 }
 
+func (s *ConnectServiceHandler) CreateSpaceHandover(ctx context.Context, req *connect.Request[apipb.CreateSpaceHandoverRequest]) (*connect.Response[apipb.SpaceHandover], error) {
+	resp, err := s.APIService.CreateSpaceHandover(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) GetSpaceHandover(ctx context.Context, req *connect.Request[apipb.GetSpaceHandoverRequest]) (*connect.Response[apipb.SpaceHandover], error) {
+	resp, err := s.APIService.GetSpaceHandover(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) ListSpaceHandovers(ctx context.Context, req *connect.Request[apipb.ListSpaceHandoversRequest]) (*connect.Response[apipb.ListSpaceHandoversResponse], error) {
+	resp, err := s.APIService.ListSpaceHandovers(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) ListUserSpaceHandovers(ctx context.Context, req *connect.Request[apipb.ListUserSpaceHandoversRequest]) (*connect.Response[apipb.ListUserSpaceHandoversResponse], error) {
+	resp, err := s.APIService.ListUserSpaceHandovers(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) AcceptSpaceHandover(ctx context.Context, req *connect.Request[apipb.AcceptSpaceHandoverRequest]) (*connect.Response[apipb.SpaceMember], error) {
+	resp, err := s.APIService.AcceptSpaceHandover(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) RejectSpaceHandover(ctx context.Context, req *connect.Request[apipb.RejectSpaceHandoverRequest]) (*connect.Response[emptypb.Empty], error) {
+	resp, err := s.APIService.RejectSpaceHandover(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) CancelSpaceHandover(ctx context.Context, req *connect.Request[apipb.CancelSpaceHandoverRequest]) (*connect.Response[apipb.SpaceHandover], error) {
+	resp, err := s.APIService.CancelSpaceHandover(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
 func (s *ConnectServiceHandler) ListSpaceMembers(ctx context.Context, req *connect.Request[apipb.ListSpaceMembersRequest]) (*connect.Response[apipb.ListSpaceMembersResponse], error) {
 	resp, err := s.APIService.ListSpaceMembers(ctx, req.Msg)
 	if err != nil {

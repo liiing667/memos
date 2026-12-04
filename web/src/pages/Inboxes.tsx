@@ -3,6 +3,7 @@ import { sortBy } from "lodash-es";
 import { BellIcon } from "lucide-react";
 import MemoCommentMessage from "@/components/Inbox/MemoCommentMessage";
 import MemoMentionMessage from "@/components/Inbox/MemoMentionMessage";
+import SpaceHandoverMessage from "@/components/Inbox/SpaceHandoverMessage";
 import SpaceInvitationMessage from "@/components/Inbox/SpaceInvitationMessage";
 import Placeholder from "@/components/Placeholder";
 import { useAppSidebar } from "@/contexts/AppSidebarContext";
@@ -63,6 +64,9 @@ const Inboxes = () => {
                   }
                   if (notification.type === UserNotification_Type.SPACE_INVITATION) {
                     return <SpaceInvitationMessage key={notification.name} notification={notification} />;
+                  }
+                  if (notification.type === UserNotification_Type.SPACE_HANDOVER) {
+                    return <SpaceHandoverMessage key={notification.name} notification={notification} />;
                   }
                   return null;
                 })}

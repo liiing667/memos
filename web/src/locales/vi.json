@@ -354,7 +354,13 @@
     "comment-heading": "Bình luận",
     "memo-heading": "Ghi chú",
     "empty-memo": "Ghi chú trống",
-    "empty-comment": "Bình luận trống"
+    "empty-comment": "Bình luận trống",
+    "space-handover": "admin handover request",
+    "space-handover-accepted-successor": "You are now an administrator of this Space.",
+    "space-handover-accepted-admin": "The handover was accepted. The successor is now the Space administrator.",
+    "space-handover-rejected-successor": "You declined the handover.",
+    "space-handover-rejected-admin": "The successor declined the handover.",
+    "space-handover-cancelled": "The handover was cancelled by a Space administrator."
   },
   "memo": {
     "no-memos-yet": "Chưa có ghi chú nào",
@@ -1178,7 +1184,26 @@
       "user-role-description": "Có thể xem và đóng góp vào không gian này.",
       "you": "Bạn",
       "your-access": "Quyền truy cập của bạn",
-      "your-spaces": "Không gian của bạn"
+      "your-spaces": "Không gian của bạn",
+      "handover": "Hand over admin",
+      "handover-badge": "Admin handover",
+      "handover-target-label": "Successor",
+      "handover-target-hint": "@{{username}} will become the Space administrator when they accept.",
+      "handover-description": "Transfer Space administration to an active member. You keep the ADMIN role until the successor accepts.",
+      "handover-dialog-title": "Hand over admin of {{space}}",
+      "handover-submit": "Send handover",
+      "handover-success": "Handover request sent to @{{username}}.",
+      "handover-pending": "Pending handover",
+      "handover-pending-description": "Waiting for @{{username}} to accept. You remain the Space administrator until they accept.",
+      "handover-cancel": "Cancel handover",
+      "handover-cancel-confirm-title": "Cancel the handover to @{{username}}?",
+      "handover-cancel-confirm-description": "The successor will no longer be able to accept this handover. You can start a new handover later.",
+      "handover-cancel-success": "Handover cancelled.",
+      "handover-accept-success": "You are now an administrator of {{space}}.",
+      "handover-reject-success": "Handover declined.",
+      "handover-no-eligible-members": "There are no regular members who can receive the handover.",
+      "received-handovers": "Admin handovers",
+      "received-handover-description": "You have been asked to take over Space administration."
     },
     "notification": {
       "requirement-optional": "Tùy chọn",

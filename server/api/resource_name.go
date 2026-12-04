@@ -30,6 +30,7 @@ const (
 	SpaceNamePrefix            = "spaces/"
 	SpaceMemberNamePrefix      = "members/"
 	SpaceInvitationNamePrefix  = "invitations/"
+	SpaceHandoverNamePrefix    = "handovers/"
 )
 
 // GetNameParentTokens returns the tokens from a resource name.
@@ -122,6 +123,16 @@ func ExtractSpaceMemberTokensFromName(name string) (string, string, error) {
 // username from a SpaceInvitation resource name.
 func ExtractSpaceInvitationTokensFromName(name string) (string, string, error) {
 	tokens, err := GetNameParentTokens(name, SpaceNamePrefix, SpaceInvitationNamePrefix)
+	if err != nil {
+		return "", "", err
+	}
+	return tokens[0], tokens[1], nil
+}
+
+// ExtractSpaceHandoverTokensFromName returns the Space UID and handover UID
+// from a SpaceHandover resource name.
+func ExtractSpaceHandoverTokensFromName(name string) (string, string, error) {
+	tokens, err := GetNameParentTokens(name, SpaceNamePrefix, SpaceHandoverNamePrefix)
 	if err != nil {
 		return "", "", err
 	}

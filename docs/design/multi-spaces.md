@@ -273,3 +273,48 @@ and the account are now two things in two places:
 - **The account is the sidebar's last row.** One row with the user's avatar and name opens the account menu (Inbox, Archived, Settings,
   theme and language, About, Sign out). The row shows an Inbox mark with the unread count only while something is unread, so an
   invitation to a Space is visible without opening a menu. Guests get a sign-in row whose menu holds the preferences and About.
+
+### 2026-12-04 (Unreleased) — tracked Space admin handover keeps an administrator at every step
+
+The last administrator of a Space could previously only promote a successor
+through the ordinary role editor and then demote or leave themselves, which
+briefly made the Space admin-less and left no record of the transfer. A new
+`SpaceHandover` resource (`spaces/{space}/handovers/{handover}`) models the
+transfer as a stateful request with `PENDING`, `ACCEPTED`, `REJECTED`, and
+`CANCELLED` states.
+
+- **The outgoing admin identity is frozen on the record.** `CreateSpaceHandover`
+  records the caller as `from_user` and targets an active `USER`-role member of
+  the same Space (`to_user`). The caller keeps the `ADMIN` role while the
+  handover is `PENDING`; the existing last-admin guards therefore keep working
+  and a sole admin cannot demote or leave while a handover is open. A Space has
+  at most one `PENDING` handover, enforced by a unique index on
+  `(space_id, pending_slot)` where the generated `pending_slot` is `1` for
+  pending rows and `NULL` for terminal rows (NULLs are distinct in SQLite,
+  MySQL/MariaDB, and PostgreSQL).
+- **Acceptance is an atomic role swap in one transaction.** Only the named
+  successor can call `AcceptSpaceHandover` from their own session. The
+  transaction compare-and-sets the handover `PENDING -> ACCEPTED`, promotes
+  the successor to `ADMIN`, and only then demotes the outgoing admin to `USER`
+  while they still hold `ADMIN`. The successor is promoted before the outgoing
+  admin is demoted, so the committed state always contains at least one admin;
+  concurrent accept/reject/cancel races have exactly one winner via the
+  conditional update and row locks where the driver supports them. Reject and
+  cancel never change roles.
+- **No cross-Space escalation.** The target must be an active `ACTIVE` member
+  with role `USER` of the handover's own Space inside the create transaction;
+  a user who only belongs to another Space (or is already an admin) is
+  rejected with `FailedPrecondition`. All role writes are scoped to the
+  handover's `space_id`, and resource resolution fails closed as `NotFound`
+  for anyone who is not a party or an active admin of the Space.
+- **Persistence and inbox agree.** The handover row lives in the new
+  `space_handover` table with migrations for SQLite, MySQL/MariaDB, and
+  PostgreSQL plus `LATEST.sql`; restart leaves a `PENDING` handover actionable.
+  Creating a handover writes a `SPACE_HANDOVER` inbox item for the successor;
+  accept/reject additionally writes a result item for the outgoing admin.
+  Notification payloads resolve the handover state, Space summary, and party
+  names from the persisted record at read time and fail closed, so the Inbox,
+  the members page, and permission checks always report the same outcome.
+  The Settings Spaces page shows pending received handovers with accept/decline
+  alongside the Inbox message, and the Space members tab shows the open
+  handover with a cancel action for administrators.

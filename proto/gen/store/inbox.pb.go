@@ -25,12 +25,10 @@ type InboxMessage_Type int32
 
 const (
 	InboxMessage_TYPE_UNSPECIFIED InboxMessage_Type = 0
-	// Memo comment notification.
-	InboxMessage_MEMO_COMMENT InboxMessage_Type = 1
-	// Memo mention notification.
-	InboxMessage_MEMO_MENTION InboxMessage_Type = 2
-	// Space invitation notification.
+	InboxMessage_MEMO_COMMENT     InboxMessage_Type = 1
+	InboxMessage_MEMO_MENTION     InboxMessage_Type = 2
 	InboxMessage_SPACE_INVITATION InboxMessage_Type = 3
+	InboxMessage_SPACE_HANDOVER   InboxMessage_Type = 4
 )
 
 // Enum value maps for InboxMessage_Type.
@@ -40,12 +38,14 @@ var (
 		1: "MEMO_COMMENT",
 		2: "MEMO_MENTION",
 		3: "SPACE_INVITATION",
+		4: "SPACE_HANDOVER",
 	}
 	InboxMessage_Type_value = map[string]int32{
 		"TYPE_UNSPECIFIED": 0,
 		"MEMO_COMMENT":     1,
 		"MEMO_MENTION":     2,
 		"SPACE_INVITATION": 3,
+		"SPACE_HANDOVER":   4,
 	}
 )
 
@@ -78,13 +78,13 @@ func (InboxMessage_Type) EnumDescriptor() ([]byte, []int) {
 
 type InboxMessage struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The type of the inbox message.
-	Type InboxMessage_Type `protobuf:"varint,1,opt,name=type,proto3,enum=memos.store.InboxMessage_Type" json:"type,omitempty"`
+	Type  InboxMessage_Type      `protobuf:"varint,1,opt,name=type,proto3,enum=memos.store.InboxMessage_Type" json:"type,omitempty"`
 	// Types that are valid to be assigned to Payload:
 	//
 	//	*InboxMessage_MemoComment
 	//	*InboxMessage_MemoMention
 	//	*InboxMessage_SpaceInvitation
+	//	*InboxMessage_SpaceHandover
 	Payload       isInboxMessage_Payload `protobuf_oneof:"payload"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -161,6 +161,15 @@ func (x *InboxMessage) GetSpaceInvitation() *InboxMessage_SpaceInvitationPayload
 	return nil
 }
 
+func (x *InboxMessage) GetSpaceHandover() *InboxMessage_SpaceHandoverPayload {
+	if x != nil {
+		if x, ok := x.Payload.(*InboxMessage_SpaceHandover); ok {
+			return x.SpaceHandover
+		}
+	}
+	return nil
+}
+
 type isInboxMessage_Payload interface {
 	isInboxMessage_Payload()
 }
@@ -177,11 +186,17 @@ type InboxMessage_SpaceInvitation struct {
 	SpaceInvitation *InboxMessage_SpaceInvitationPayload `protobuf:"bytes,4,opt,name=space_invitation,json=spaceInvitation,proto3,oneof"`
 }
 
+type InboxMessage_SpaceHandover struct {
+	SpaceHandover *InboxMessage_SpaceHandoverPayload `protobuf:"bytes,5,opt,name=space_handover,json=spaceHandover,proto3,oneof"`
+}
+
 func (*InboxMessage_MemoComment) isInboxMessage_Payload() {}
 
 func (*InboxMessage_MemoMention) isInboxMessage_Payload() {}
 
 func (*InboxMessage_SpaceInvitation) isInboxMessage_Payload() {}
+
+func (*InboxMessage_SpaceHandover) isInboxMessage_Payload() {}
 
 type InboxMessage_MemoCommentPayload struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -288,10 +303,8 @@ func (x *InboxMessage_MemoMentionPayload) GetRelatedMemoId() int32 {
 }
 
 type InboxMessage_SpaceInvitationPayload struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The space the receiver was invited to join. The offered role and the
-	// invitation state are resolved from the space membership at read time.
-	SpaceId       int32 `protobuf:"varint,1,opt,name=space_id,json=spaceId,proto3" json:"space_id,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SpaceId       int32                  `protobuf:"varint,1,opt,name=space_id,json=spaceId,proto3" json:"space_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -333,16 +346,69 @@ func (x *InboxMessage_SpaceInvitationPayload) GetSpaceId() int32 {
 	return 0
 }
 
+type InboxMessage_SpaceHandoverPayload struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SpaceId       int32                  `protobuf:"varint,1,opt,name=space_id,json=spaceId,proto3" json:"space_id,omitempty"`
+	HandoverId    int32                  `protobuf:"varint,2,opt,name=handover_id,json=handoverId,proto3" json:"handover_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *InboxMessage_SpaceHandoverPayload) Reset() {
+	*x = InboxMessage_SpaceHandoverPayload{}
+	mi := &file_store_inbox_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *InboxMessage_SpaceHandoverPayload) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*InboxMessage_SpaceHandoverPayload) ProtoMessage() {}
+
+func (x *InboxMessage_SpaceHandoverPayload) ProtoReflect() protoreflect.Message {
+	mi := &file_store_inbox_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use InboxMessage_SpaceHandoverPayload.ProtoReflect.Descriptor instead.
+func (*InboxMessage_SpaceHandoverPayload) Descriptor() ([]byte, []int) {
+	return file_store_inbox_proto_rawDescGZIP(), []int{0, 3}
+}
+
+func (x *InboxMessage_SpaceHandoverPayload) GetSpaceId() int32 {
+	if x != nil {
+		return x.SpaceId
+	}
+	return 0
+}
+
+func (x *InboxMessage_SpaceHandoverPayload) GetHandoverId() int32 {
+	if x != nil {
+		return x.HandoverId
+	}
+	return 0
+}
+
 var File_store_inbox_proto protoreflect.FileDescriptor
 
 const file_store_inbox_proto_rawDesc = "" +
 	"\n" +
-	"\x11store/inbox.proto\x12\vmemos.store\"\x8d\x05\n" +
+	"\x11store/inbox.proto\x12\vmemos.store\"\xce\x06\n" +
 	"\fInboxMessage\x122\n" +
 	"\x04type\x18\x01 \x01(\x0e2\x1e.memos.store.InboxMessage.TypeR\x04type\x12Q\n" +
 	"\fmemo_comment\x18\x02 \x01(\v2,.memos.store.InboxMessage.MemoCommentPayloadH\x00R\vmemoComment\x12Q\n" +
 	"\fmemo_mention\x18\x03 \x01(\v2,.memos.store.InboxMessage.MemoMentionPayloadH\x00R\vmemoMention\x12]\n" +
-	"\x10space_invitation\x18\x04 \x01(\v20.memos.store.InboxMessage.SpaceInvitationPayloadH\x00R\x0fspaceInvitation\x1aU\n" +
+	"\x10space_invitation\x18\x04 \x01(\v20.memos.store.InboxMessage.SpaceInvitationPayloadH\x00R\x0fspaceInvitation\x12W\n" +
+	"\x0espace_handover\x18\x05 \x01(\v2..memos.store.InboxMessage.SpaceHandoverPayloadH\x00R\rspaceHandover\x1aU\n" +
 	"\x12MemoCommentPayload\x12\x17\n" +
 	"\amemo_id\x18\x01 \x01(\x05R\x06memoId\x12&\n" +
 	"\x0frelated_memo_id\x18\x02 \x01(\x05R\rrelatedMemoId\x1aU\n" +
@@ -350,12 +416,17 @@ const file_store_inbox_proto_rawDesc = "" +
 	"\amemo_id\x18\x01 \x01(\x05R\x06memoId\x12&\n" +
 	"\x0frelated_memo_id\x18\x02 \x01(\x05R\rrelatedMemoId\x1a3\n" +
 	"\x16SpaceInvitationPayload\x12\x19\n" +
-	"\bspace_id\x18\x01 \x01(\x05R\aspaceId\"V\n" +
+	"\bspace_id\x18\x01 \x01(\x05R\aspaceId\x1aR\n" +
+	"\x14SpaceHandoverPayload\x12\x19\n" +
+	"\bspace_id\x18\x01 \x01(\x05R\aspaceId\x12\x1f\n" +
+	"\vhandover_id\x18\x02 \x01(\x05R\n" +
+	"handoverId\"j\n" +
 	"\x04Type\x12\x14\n" +
 	"\x10TYPE_UNSPECIFIED\x10\x00\x12\x10\n" +
 	"\fMEMO_COMMENT\x10\x01\x12\x10\n" +
 	"\fMEMO_MENTION\x10\x02\x12\x14\n" +
-	"\x10SPACE_INVITATION\x10\x03B\t\n" +
+	"\x10SPACE_INVITATION\x10\x03\x12\x12\n" +
+	"\x0eSPACE_HANDOVER\x10\x04B\t\n" +
 	"\apayloadB\x95\x01\n" +
 	"\x0fcom.memos.storeB\n" +
 	"InboxProtoP\x01Z)github.com/usememos/memos/proto/gen/store\xa2\x02\x03MSX\xaa\x02\vMemos.Store\xca\x02\vMemos\\Store\xe2\x02\x17Memos\\Store\\GPBMetadata\xea\x02\fMemos::Storeb\x06proto3"
@@ -373,24 +444,26 @@ func file_store_inbox_proto_rawDescGZIP() []byte {
 }
 
 var file_store_inbox_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_store_inbox_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_store_inbox_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_store_inbox_proto_goTypes = []any{
 	(InboxMessage_Type)(0),                      // 0: memos.store.InboxMessage.Type
 	(*InboxMessage)(nil),                        // 1: memos.store.InboxMessage
 	(*InboxMessage_MemoCommentPayload)(nil),     // 2: memos.store.InboxMessage.MemoCommentPayload
 	(*InboxMessage_MemoMentionPayload)(nil),     // 3: memos.store.InboxMessage.MemoMentionPayload
 	(*InboxMessage_SpaceInvitationPayload)(nil), // 4: memos.store.InboxMessage.SpaceInvitationPayload
+	(*InboxMessage_SpaceHandoverPayload)(nil),   // 5: memos.store.InboxMessage.SpaceHandoverPayload
 }
 var file_store_inbox_proto_depIdxs = []int32{
 	0, // 0: memos.store.InboxMessage.type:type_name -> memos.store.InboxMessage.Type
 	2, // 1: memos.store.InboxMessage.memo_comment:type_name -> memos.store.InboxMessage.MemoCommentPayload
 	3, // 2: memos.store.InboxMessage.memo_mention:type_name -> memos.store.InboxMessage.MemoMentionPayload
 	4, // 3: memos.store.InboxMessage.space_invitation:type_name -> memos.store.InboxMessage.SpaceInvitationPayload
-	4, // [4:4] is the sub-list for method output_type
-	4, // [4:4] is the sub-list for method input_type
-	4, // [4:4] is the sub-list for extension type_name
-	4, // [4:4] is the sub-list for extension extendee
-	0, // [0:4] is the sub-list for field type_name
+	5, // 4: memos.store.InboxMessage.space_handover:type_name -> memos.store.InboxMessage.SpaceHandoverPayload
+	5, // [5:5] is the sub-list for method output_type
+	5, // [5:5] is the sub-list for method input_type
+	5, // [5:5] is the sub-list for extension type_name
+	5, // [5:5] is the sub-list for extension extendee
+	0, // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_store_inbox_proto_init() }
@@ -402,6 +475,7 @@ func file_store_inbox_proto_init() {
 		(*InboxMessage_MemoComment)(nil),
 		(*InboxMessage_MemoMention)(nil),
 		(*InboxMessage_SpaceInvitation)(nil),
+		(*InboxMessage_SpaceHandover)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
@@ -409,7 +483,7 @@ func file_store_inbox_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_store_inbox_proto_rawDesc), len(file_store_inbox_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   4,
+			NumMessages:   5,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

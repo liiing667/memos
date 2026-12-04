@@ -9,6 +9,8 @@ import { userKeys } from "@/hooks/useUserQueries";
 import { hasConnectCode } from "@/lib/error";
 import {
   type Space,
+  type SpaceHandover,
+  SpaceHandoverSchema,
   type SpaceInvitation,
   SpaceInvitationSchema,
   type SpaceMember,
@@ -58,6 +60,8 @@ export const spaceKeys = {
   members: (viewerName: string, spaceName: string) => [...spaceKeys.space(viewerName, spaceName), "members"] as const,
   spaceInvitations: (viewerName: string, spaceName: string) => [...spaceKeys.space(viewerName, spaceName), "invitations"] as const,
   userInvitations: (viewerName: string) => [...spaceKeys.all, "user-invitations", viewerName] as const,
+  spaceHandovers: (viewerName: string, spaceName: string) => [...spaceKeys.space(viewerName, spaceName), "handovers"] as const,
+  userHandovers: (viewerName: string) => [...spaceKeys.all, "user-handovers", viewerName] as const,
 };
 
 const queryEnabled = (viewerName: string | undefined, resourceName: string | undefined, options?: SpaceQueryOptions) =>
@@ -398,6 +402,115 @@ export function useDeleteSpaceMember(viewerName: string) {
       // Membership counts (and, for self-removal, membership-derived fields) are
       // authoritative list output. Refresh them without relying on those fields here.
       void queryClient.invalidateQueries({ queryKey: spaceKeys.list(viewerName), exact: true });
+    },
+  });
+}
+
+export type CreateSpaceHandoverVariables = {
+  parent: string;
+  toUser: string;
+};
+
+export type SpaceHandoverNameVariables = {
+  name: string;
+};
+
+export function useSpaceHandovers(viewerName: string | undefined, spaceName: string | undefined, options?: SpaceQueryOptions) {
+  return useQuery({
+    queryKey: spaceKeys.spaceHandovers(viewerName ?? "", spaceName ?? ""),
+    queryFn: async () => {
+      const handovers: SpaceHandover[] = [];
+      let pageToken = "";
+      do {
+        const response = await spaceServiceClient.listSpaceHandovers({
+          parent: spaceName!,
+          pageSize: SPACE_LIST_PAGE_SIZE,
+          pageToken,
+        });
+        handovers.push(...response.spaceHandovers);
+        pageToken = response.nextPageToken;
+      } while (pageToken);
+      return handovers;
+    },
+    enabled: queryEnabled(viewerName, spaceName, options),
+  });
+}
+
+export function useUserSpaceHandovers(viewerName: string | undefined, options?: SpaceQueryOptions) {
+  return useQuery({
+    queryKey: spaceKeys.userHandovers(viewerName ?? ""),
+    queryFn: async () => {
+      const handovers: SpaceHandover[] = [];
+      let pageToken = "";
+      do {
+        const response = await spaceServiceClient.listUserSpaceHandovers({
+          parent: viewerName!,
+          pageSize: SPACE_LIST_PAGE_SIZE,
+          pageToken,
+        });
+        handovers.push(...response.spaceHandovers);
+        pageToken = response.nextPageToken;
+      } while (pageToken);
+      return handovers;
+    },
+    enabled: Boolean(viewerName) && (options?.enabled ?? true),
+  });
+}
+
+function invalidateHandoverSensitiveQueries(queryClient: QueryClient) {
+  void queryClient.invalidateQueries({ queryKey: spaceKeys.all });
+  void queryClient.invalidateQueries({ queryKey: userKeys.notifications() });
+  invalidateMembershipSensitiveQueries(queryClient);
+}
+
+export function useCreateSpaceHandover(viewerName: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ parent, toUser }: CreateSpaceHandoverVariables) =>
+      spaceServiceClient.createSpaceHandover({
+        parent,
+        spaceHandover: create(SpaceHandoverSchema, { toUser }),
+      }),
+    onSuccess: () => {
+      invalidateHandoverSensitiveQueries(queryClient);
+    },
+  });
+}
+
+export function useAcceptSpaceHandover(viewerName: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ name }: SpaceHandoverNameVariables) => spaceServiceClient.acceptSpaceHandover({ name }),
+    onSuccess: (member, { name }) => {
+      const spaceName = spaceNameFromChildResource(member.name) ?? spaceNameFromChildResource(name);
+      if (spaceName) {
+        updateCachedList<SpaceMember>(queryClient, spaceKeys.members(viewerName, spaceName), (members) => upsertByName(members, member));
+      }
+      invalidateHandoverSensitiveQueries(queryClient);
+    },
+  });
+}
+
+export function useRejectSpaceHandover(viewerName: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ name }: SpaceHandoverNameVariables) => spaceServiceClient.rejectSpaceHandover({ name }),
+    onSuccess: () => {
+      invalidateHandoverSensitiveQueries(queryClient);
+    },
+  });
+}
+
+export function useCancelSpaceHandover(viewerName: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ name }: SpaceHandoverNameVariables) => spaceServiceClient.cancelSpaceHandover({ name }),
+    onSuccess: () => {
+      invalidateHandoverSensitiveQueries(queryClient);
     },
   });
 }

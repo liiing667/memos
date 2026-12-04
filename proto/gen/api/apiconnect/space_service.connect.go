@@ -80,60 +80,54 @@ const (
 	// SpaceServiceDeclineSpaceInvitationProcedure is the fully-qualified name of the SpaceService's
 	// DeclineSpaceInvitation RPC.
 	SpaceServiceDeclineSpaceInvitationProcedure = "/memos.api.SpaceService/DeclineSpaceInvitation"
+	// SpaceServiceCreateSpaceHandoverProcedure is the fully-qualified name of the SpaceService's
+	// CreateSpaceHandover RPC.
+	SpaceServiceCreateSpaceHandoverProcedure = "/memos.api.SpaceService/CreateSpaceHandover"
+	// SpaceServiceGetSpaceHandoverProcedure is the fully-qualified name of the SpaceService's
+	// GetSpaceHandover RPC.
+	SpaceServiceGetSpaceHandoverProcedure = "/memos.api.SpaceService/GetSpaceHandover"
+	// SpaceServiceListSpaceHandoversProcedure is the fully-qualified name of the SpaceService's
+	// ListSpaceHandovers RPC.
+	SpaceServiceListSpaceHandoversProcedure = "/memos.api.SpaceService/ListSpaceHandovers"
+	// SpaceServiceListUserSpaceHandoversProcedure is the fully-qualified name of the SpaceService's
+	// ListUserSpaceHandovers RPC.
+	SpaceServiceListUserSpaceHandoversProcedure = "/memos.api.SpaceService/ListUserSpaceHandovers"
+	// SpaceServiceAcceptSpaceHandoverProcedure is the fully-qualified name of the SpaceService's
+	// AcceptSpaceHandover RPC.
+	SpaceServiceAcceptSpaceHandoverProcedure = "/memos.api.SpaceService/AcceptSpaceHandover"
+	// SpaceServiceRejectSpaceHandoverProcedure is the fully-qualified name of the SpaceService's
+	// RejectSpaceHandover RPC.
+	SpaceServiceRejectSpaceHandoverProcedure = "/memos.api.SpaceService/RejectSpaceHandover"
+	// SpaceServiceCancelSpaceHandoverProcedure is the fully-qualified name of the SpaceService's
+	// CancelSpaceHandover RPC.
+	SpaceServiceCancelSpaceHandoverProcedure = "/memos.api.SpaceService/CancelSpaceHandover"
 )
 
 // SpaceServiceClient is a client for the memos.api.SpaceService service.
 type SpaceServiceClient interface {
-	// ListSpaces lists the spaces of which the authenticated caller is a member.
 	ListSpaces(context.Context, *connect.Request[api.ListSpacesRequest]) (*connect.Response[api.ListSpacesResponse], error)
-	// GetSpace gets a space of which the authenticated caller is a member.
-	// Spaces the caller is not a member of are reported as not found.
 	GetSpace(context.Context, *connect.Request[api.GetSpaceRequest]) (*connect.Response[api.Space], error)
-	// CreateSpace creates a space and makes the authenticated caller its first
-	// administrator.
 	CreateSpace(context.Context, *connect.Request[api.CreateSpaceRequest]) (*connect.Response[api.Space], error)
-	// UpdateSpace updates space metadata. Only a space administrator can update
-	// a space.
 	UpdateSpace(context.Context, *connect.Request[api.UpdateSpaceRequest]) (*connect.Response[api.Space], error)
-	// DeleteSpace permanently deletes a space and every memo currently placed
-	// in it. It never follows memo relations to other memos. Only a space
-	// administrator can delete a space.
 	DeleteSpace(context.Context, *connect.Request[api.DeleteSpaceRequest]) (*connect.Response[emptypb.Empty], error)
-	// ListSpaceMembers lists the members of a space. The caller must be a member
-	// of the space.
 	ListSpaceMembers(context.Context, *connect.Request[api.ListSpaceMembersRequest]) (*connect.Response[api.ListSpaceMembersResponse], error)
-	// GetSpaceMember gets one membership in a space. The caller must be a member
-	// of the space.
 	GetSpaceMember(context.Context, *connect.Request[api.GetSpaceMemberRequest]) (*connect.Response[api.SpaceMember], error)
-	// UpdateSpaceMember changes a member's space role. Only a space administrator
-	// can change roles, and a space must keep at least one administrator.
 	UpdateSpaceMember(context.Context, *connect.Request[api.UpdateSpaceMemberRequest]) (*connect.Response[api.SpaceMember], error)
-	// DeleteSpaceMember removes a member. A space administrator can remove any
-	// member, and a member may delete their own membership to leave the space.
-	// A space must keep at least one administrator.
 	DeleteSpaceMember(context.Context, *connect.Request[api.DeleteSpaceMemberRequest]) (*connect.Response[emptypb.Empty], error)
-	// ListSpaceInvitations lists the pending invitations for a space. Only a
-	// space administrator can list them.
 	ListSpaceInvitations(context.Context, *connect.Request[api.ListSpaceInvitationsRequest]) (*connect.Response[api.ListSpaceInvitationsResponse], error)
-	// ListUserSpaceInvitations lists the authenticated user's pending space
-	// invitations. A user cannot list another user's invitations.
 	ListUserSpaceInvitations(context.Context, *connect.Request[api.ListUserSpaceInvitationsRequest]) (*connect.Response[api.ListUserSpaceInvitationsResponse], error)
-	// GetSpaceInvitation gets one pending invitation. Only the invitee or a
-	// space administrator can get it.
 	GetSpaceInvitation(context.Context, *connect.Request[api.GetSpaceInvitationRequest]) (*connect.Response[api.SpaceInvitation], error)
-	// CreateSpaceInvitation invites an existing active user to a space. Only a
-	// space administrator can invite. The invitee gets no space access until
-	// they accept.
 	CreateSpaceInvitation(context.Context, *connect.Request[api.CreateSpaceInvitationRequest]) (*connect.Response[api.SpaceInvitation], error)
-	// DeleteSpaceInvitation revokes a pending invitation. Only a space
-	// administrator can revoke it.
 	DeleteSpaceInvitation(context.Context, *connect.Request[api.DeleteSpaceInvitationRequest]) (*connect.Response[emptypb.Empty], error)
-	// AcceptSpaceInvitation accepts a pending invitation and creates a
-	// membership with the invited role. Only the invitee can accept it.
 	AcceptSpaceInvitation(context.Context, *connect.Request[api.AcceptSpaceInvitationRequest]) (*connect.Response[api.SpaceMember], error)
-	// DeclineSpaceInvitation declines a pending invitation without creating a
-	// membership. Only the invitee can decline it.
 	DeclineSpaceInvitation(context.Context, *connect.Request[api.DeclineSpaceInvitationRequest]) (*connect.Response[emptypb.Empty], error)
+	CreateSpaceHandover(context.Context, *connect.Request[api.CreateSpaceHandoverRequest]) (*connect.Response[api.SpaceHandover], error)
+	GetSpaceHandover(context.Context, *connect.Request[api.GetSpaceHandoverRequest]) (*connect.Response[api.SpaceHandover], error)
+	ListSpaceHandovers(context.Context, *connect.Request[api.ListSpaceHandoversRequest]) (*connect.Response[api.ListSpaceHandoversResponse], error)
+	ListUserSpaceHandovers(context.Context, *connect.Request[api.ListUserSpaceHandoversRequest]) (*connect.Response[api.ListUserSpaceHandoversResponse], error)
+	AcceptSpaceHandover(context.Context, *connect.Request[api.AcceptSpaceHandoverRequest]) (*connect.Response[api.SpaceMember], error)
+	RejectSpaceHandover(context.Context, *connect.Request[api.RejectSpaceHandoverRequest]) (*connect.Response[emptypb.Empty], error)
+	CancelSpaceHandover(context.Context, *connect.Request[api.CancelSpaceHandoverRequest]) (*connect.Response[api.SpaceHandover], error)
 }
 
 // NewSpaceServiceClient constructs a client for the memos.api.SpaceService service. By default, it
@@ -243,6 +237,48 @@ func NewSpaceServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 			connect.WithSchema(spaceServiceMethods.ByName("DeclineSpaceInvitation")),
 			connect.WithClientOptions(opts...),
 		),
+		createSpaceHandover: connect.NewClient[api.CreateSpaceHandoverRequest, api.SpaceHandover](
+			httpClient,
+			baseURL+SpaceServiceCreateSpaceHandoverProcedure,
+			connect.WithSchema(spaceServiceMethods.ByName("CreateSpaceHandover")),
+			connect.WithClientOptions(opts...),
+		),
+		getSpaceHandover: connect.NewClient[api.GetSpaceHandoverRequest, api.SpaceHandover](
+			httpClient,
+			baseURL+SpaceServiceGetSpaceHandoverProcedure,
+			connect.WithSchema(spaceServiceMethods.ByName("GetSpaceHandover")),
+			connect.WithClientOptions(opts...),
+		),
+		listSpaceHandovers: connect.NewClient[api.ListSpaceHandoversRequest, api.ListSpaceHandoversResponse](
+			httpClient,
+			baseURL+SpaceServiceListSpaceHandoversProcedure,
+			connect.WithSchema(spaceServiceMethods.ByName("ListSpaceHandovers")),
+			connect.WithClientOptions(opts...),
+		),
+		listUserSpaceHandovers: connect.NewClient[api.ListUserSpaceHandoversRequest, api.ListUserSpaceHandoversResponse](
+			httpClient,
+			baseURL+SpaceServiceListUserSpaceHandoversProcedure,
+			connect.WithSchema(spaceServiceMethods.ByName("ListUserSpaceHandovers")),
+			connect.WithClientOptions(opts...),
+		),
+		acceptSpaceHandover: connect.NewClient[api.AcceptSpaceHandoverRequest, api.SpaceMember](
+			httpClient,
+			baseURL+SpaceServiceAcceptSpaceHandoverProcedure,
+			connect.WithSchema(spaceServiceMethods.ByName("AcceptSpaceHandover")),
+			connect.WithClientOptions(opts...),
+		),
+		rejectSpaceHandover: connect.NewClient[api.RejectSpaceHandoverRequest, emptypb.Empty](
+			httpClient,
+			baseURL+SpaceServiceRejectSpaceHandoverProcedure,
+			connect.WithSchema(spaceServiceMethods.ByName("RejectSpaceHandover")),
+			connect.WithClientOptions(opts...),
+		),
+		cancelSpaceHandover: connect.NewClient[api.CancelSpaceHandoverRequest, api.SpaceHandover](
+			httpClient,
+			baseURL+SpaceServiceCancelSpaceHandoverProcedure,
+			connect.WithSchema(spaceServiceMethods.ByName("CancelSpaceHandover")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -264,6 +300,13 @@ type spaceServiceClient struct {
 	deleteSpaceInvitation    *connect.Client[api.DeleteSpaceInvitationRequest, emptypb.Empty]
 	acceptSpaceInvitation    *connect.Client[api.AcceptSpaceInvitationRequest, api.SpaceMember]
 	declineSpaceInvitation   *connect.Client[api.DeclineSpaceInvitationRequest, emptypb.Empty]
+	createSpaceHandover      *connect.Client[api.CreateSpaceHandoverRequest, api.SpaceHandover]
+	getSpaceHandover         *connect.Client[api.GetSpaceHandoverRequest, api.SpaceHandover]
+	listSpaceHandovers       *connect.Client[api.ListSpaceHandoversRequest, api.ListSpaceHandoversResponse]
+	listUserSpaceHandovers   *connect.Client[api.ListUserSpaceHandoversRequest, api.ListUserSpaceHandoversResponse]
+	acceptSpaceHandover      *connect.Client[api.AcceptSpaceHandoverRequest, api.SpaceMember]
+	rejectSpaceHandover      *connect.Client[api.RejectSpaceHandoverRequest, emptypb.Empty]
+	cancelSpaceHandover      *connect.Client[api.CancelSpaceHandoverRequest, api.SpaceHandover]
 }
 
 // ListSpaces calls memos.api.SpaceService.ListSpaces.
@@ -346,58 +389,66 @@ func (c *spaceServiceClient) DeclineSpaceInvitation(ctx context.Context, req *co
 	return c.declineSpaceInvitation.CallUnary(ctx, req)
 }
 
+// CreateSpaceHandover calls memos.api.SpaceService.CreateSpaceHandover.
+func (c *spaceServiceClient) CreateSpaceHandover(ctx context.Context, req *connect.Request[api.CreateSpaceHandoverRequest]) (*connect.Response[api.SpaceHandover], error) {
+	return c.createSpaceHandover.CallUnary(ctx, req)
+}
+
+// GetSpaceHandover calls memos.api.SpaceService.GetSpaceHandover.
+func (c *spaceServiceClient) GetSpaceHandover(ctx context.Context, req *connect.Request[api.GetSpaceHandoverRequest]) (*connect.Response[api.SpaceHandover], error) {
+	return c.getSpaceHandover.CallUnary(ctx, req)
+}
+
+// ListSpaceHandovers calls memos.api.SpaceService.ListSpaceHandovers.
+func (c *spaceServiceClient) ListSpaceHandovers(ctx context.Context, req *connect.Request[api.ListSpaceHandoversRequest]) (*connect.Response[api.ListSpaceHandoversResponse], error) {
+	return c.listSpaceHandovers.CallUnary(ctx, req)
+}
+
+// ListUserSpaceHandovers calls memos.api.SpaceService.ListUserSpaceHandovers.
+func (c *spaceServiceClient) ListUserSpaceHandovers(ctx context.Context, req *connect.Request[api.ListUserSpaceHandoversRequest]) (*connect.Response[api.ListUserSpaceHandoversResponse], error) {
+	return c.listUserSpaceHandovers.CallUnary(ctx, req)
+}
+
+// AcceptSpaceHandover calls memos.api.SpaceService.AcceptSpaceHandover.
+func (c *spaceServiceClient) AcceptSpaceHandover(ctx context.Context, req *connect.Request[api.AcceptSpaceHandoverRequest]) (*connect.Response[api.SpaceMember], error) {
+	return c.acceptSpaceHandover.CallUnary(ctx, req)
+}
+
+// RejectSpaceHandover calls memos.api.SpaceService.RejectSpaceHandover.
+func (c *spaceServiceClient) RejectSpaceHandover(ctx context.Context, req *connect.Request[api.RejectSpaceHandoverRequest]) (*connect.Response[emptypb.Empty], error) {
+	return c.rejectSpaceHandover.CallUnary(ctx, req)
+}
+
+// CancelSpaceHandover calls memos.api.SpaceService.CancelSpaceHandover.
+func (c *spaceServiceClient) CancelSpaceHandover(ctx context.Context, req *connect.Request[api.CancelSpaceHandoverRequest]) (*connect.Response[api.SpaceHandover], error) {
+	return c.cancelSpaceHandover.CallUnary(ctx, req)
+}
+
 // SpaceServiceHandler is an implementation of the memos.api.SpaceService service.
 type SpaceServiceHandler interface {
-	// ListSpaces lists the spaces of which the authenticated caller is a member.
 	ListSpaces(context.Context, *connect.Request[api.ListSpacesRequest]) (*connect.Response[api.ListSpacesResponse], error)
-	// GetSpace gets a space of which the authenticated caller is a member.
-	// Spaces the caller is not a member of are reported as not found.
 	GetSpace(context.Context, *connect.Request[api.GetSpaceRequest]) (*connect.Response[api.Space], error)
-	// CreateSpace creates a space and makes the authenticated caller its first
-	// administrator.
 	CreateSpace(context.Context, *connect.Request[api.CreateSpaceRequest]) (*connect.Response[api.Space], error)
-	// UpdateSpace updates space metadata. Only a space administrator can update
-	// a space.
 	UpdateSpace(context.Context, *connect.Request[api.UpdateSpaceRequest]) (*connect.Response[api.Space], error)
-	// DeleteSpace permanently deletes a space and every memo currently placed
-	// in it. It never follows memo relations to other memos. Only a space
-	// administrator can delete a space.
 	DeleteSpace(context.Context, *connect.Request[api.DeleteSpaceRequest]) (*connect.Response[emptypb.Empty], error)
-	// ListSpaceMembers lists the members of a space. The caller must be a member
-	// of the space.
 	ListSpaceMembers(context.Context, *connect.Request[api.ListSpaceMembersRequest]) (*connect.Response[api.ListSpaceMembersResponse], error)
-	// GetSpaceMember gets one membership in a space. The caller must be a member
-	// of the space.
 	GetSpaceMember(context.Context, *connect.Request[api.GetSpaceMemberRequest]) (*connect.Response[api.SpaceMember], error)
-	// UpdateSpaceMember changes a member's space role. Only a space administrator
-	// can change roles, and a space must keep at least one administrator.
 	UpdateSpaceMember(context.Context, *connect.Request[api.UpdateSpaceMemberRequest]) (*connect.Response[api.SpaceMember], error)
-	// DeleteSpaceMember removes a member. A space administrator can remove any
-	// member, and a member may delete their own membership to leave the space.
-	// A space must keep at least one administrator.
 	DeleteSpaceMember(context.Context, *connect.Request[api.DeleteSpaceMemberRequest]) (*connect.Response[emptypb.Empty], error)
-	// ListSpaceInvitations lists the pending invitations for a space. Only a
-	// space administrator can list them.
 	ListSpaceInvitations(context.Context, *connect.Request[api.ListSpaceInvitationsRequest]) (*connect.Response[api.ListSpaceInvitationsResponse], error)
-	// ListUserSpaceInvitations lists the authenticated user's pending space
-	// invitations. A user cannot list another user's invitations.
 	ListUserSpaceInvitations(context.Context, *connect.Request[api.ListUserSpaceInvitationsRequest]) (*connect.Response[api.ListUserSpaceInvitationsResponse], error)
-	// GetSpaceInvitation gets one pending invitation. Only the invitee or a
-	// space administrator can get it.
 	GetSpaceInvitation(context.Context, *connect.Request[api.GetSpaceInvitationRequest]) (*connect.Response[api.SpaceInvitation], error)
-	// CreateSpaceInvitation invites an existing active user to a space. Only a
-	// space administrator can invite. The invitee gets no space access until
-	// they accept.
 	CreateSpaceInvitation(context.Context, *connect.Request[api.CreateSpaceInvitationRequest]) (*connect.Response[api.SpaceInvitation], error)
-	// DeleteSpaceInvitation revokes a pending invitation. Only a space
-	// administrator can revoke it.
 	DeleteSpaceInvitation(context.Context, *connect.Request[api.DeleteSpaceInvitationRequest]) (*connect.Response[emptypb.Empty], error)
-	// AcceptSpaceInvitation accepts a pending invitation and creates a
-	// membership with the invited role. Only the invitee can accept it.
 	AcceptSpaceInvitation(context.Context, *connect.Request[api.AcceptSpaceInvitationRequest]) (*connect.Response[api.SpaceMember], error)
-	// DeclineSpaceInvitation declines a pending invitation without creating a
-	// membership. Only the invitee can decline it.
 	DeclineSpaceInvitation(context.Context, *connect.Request[api.DeclineSpaceInvitationRequest]) (*connect.Response[emptypb.Empty], error)
+	CreateSpaceHandover(context.Context, *connect.Request[api.CreateSpaceHandoverRequest]) (*connect.Response[api.SpaceHandover], error)
+	GetSpaceHandover(context.Context, *connect.Request[api.GetSpaceHandoverRequest]) (*connect.Response[api.SpaceHandover], error)
+	ListSpaceHandovers(context.Context, *connect.Request[api.ListSpaceHandoversRequest]) (*connect.Response[api.ListSpaceHandoversResponse], error)
+	ListUserSpaceHandovers(context.Context, *connect.Request[api.ListUserSpaceHandoversRequest]) (*connect.Response[api.ListUserSpaceHandoversResponse], error)
+	AcceptSpaceHandover(context.Context, *connect.Request[api.AcceptSpaceHandoverRequest]) (*connect.Response[api.SpaceMember], error)
+	RejectSpaceHandover(context.Context, *connect.Request[api.RejectSpaceHandoverRequest]) (*connect.Response[emptypb.Empty], error)
+	CancelSpaceHandover(context.Context, *connect.Request[api.CancelSpaceHandoverRequest]) (*connect.Response[api.SpaceHandover], error)
 }
 
 // NewSpaceServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -503,6 +554,48 @@ func NewSpaceServiceHandler(svc SpaceServiceHandler, opts ...connect.HandlerOpti
 		connect.WithSchema(spaceServiceMethods.ByName("DeclineSpaceInvitation")),
 		connect.WithHandlerOptions(opts...),
 	)
+	spaceServiceCreateSpaceHandoverHandler := connect.NewUnaryHandler(
+		SpaceServiceCreateSpaceHandoverProcedure,
+		svc.CreateSpaceHandover,
+		connect.WithSchema(spaceServiceMethods.ByName("CreateSpaceHandover")),
+		connect.WithHandlerOptions(opts...),
+	)
+	spaceServiceGetSpaceHandoverHandler := connect.NewUnaryHandler(
+		SpaceServiceGetSpaceHandoverProcedure,
+		svc.GetSpaceHandover,
+		connect.WithSchema(spaceServiceMethods.ByName("GetSpaceHandover")),
+		connect.WithHandlerOptions(opts...),
+	)
+	spaceServiceListSpaceHandoversHandler := connect.NewUnaryHandler(
+		SpaceServiceListSpaceHandoversProcedure,
+		svc.ListSpaceHandovers,
+		connect.WithSchema(spaceServiceMethods.ByName("ListSpaceHandovers")),
+		connect.WithHandlerOptions(opts...),
+	)
+	spaceServiceListUserSpaceHandoversHandler := connect.NewUnaryHandler(
+		SpaceServiceListUserSpaceHandoversProcedure,
+		svc.ListUserSpaceHandovers,
+		connect.WithSchema(spaceServiceMethods.ByName("ListUserSpaceHandovers")),
+		connect.WithHandlerOptions(opts...),
+	)
+	spaceServiceAcceptSpaceHandoverHandler := connect.NewUnaryHandler(
+		SpaceServiceAcceptSpaceHandoverProcedure,
+		svc.AcceptSpaceHandover,
+		connect.WithSchema(spaceServiceMethods.ByName("AcceptSpaceHandover")),
+		connect.WithHandlerOptions(opts...),
+	)
+	spaceServiceRejectSpaceHandoverHandler := connect.NewUnaryHandler(
+		SpaceServiceRejectSpaceHandoverProcedure,
+		svc.RejectSpaceHandover,
+		connect.WithSchema(spaceServiceMethods.ByName("RejectSpaceHandover")),
+		connect.WithHandlerOptions(opts...),
+	)
+	spaceServiceCancelSpaceHandoverHandler := connect.NewUnaryHandler(
+		SpaceServiceCancelSpaceHandoverProcedure,
+		svc.CancelSpaceHandover,
+		connect.WithSchema(spaceServiceMethods.ByName("CancelSpaceHandover")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/memos.api.SpaceService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case SpaceServiceListSpacesProcedure:
@@ -537,6 +630,20 @@ func NewSpaceServiceHandler(svc SpaceServiceHandler, opts ...connect.HandlerOpti
 			spaceServiceAcceptSpaceInvitationHandler.ServeHTTP(w, r)
 		case SpaceServiceDeclineSpaceInvitationProcedure:
 			spaceServiceDeclineSpaceInvitationHandler.ServeHTTP(w, r)
+		case SpaceServiceCreateSpaceHandoverProcedure:
+			spaceServiceCreateSpaceHandoverHandler.ServeHTTP(w, r)
+		case SpaceServiceGetSpaceHandoverProcedure:
+			spaceServiceGetSpaceHandoverHandler.ServeHTTP(w, r)
+		case SpaceServiceListSpaceHandoversProcedure:
+			spaceServiceListSpaceHandoversHandler.ServeHTTP(w, r)
+		case SpaceServiceListUserSpaceHandoversProcedure:
+			spaceServiceListUserSpaceHandoversHandler.ServeHTTP(w, r)
+		case SpaceServiceAcceptSpaceHandoverProcedure:
+			spaceServiceAcceptSpaceHandoverHandler.ServeHTTP(w, r)
+		case SpaceServiceRejectSpaceHandoverProcedure:
+			spaceServiceRejectSpaceHandoverHandler.ServeHTTP(w, r)
+		case SpaceServiceCancelSpaceHandoverProcedure:
+			spaceServiceCancelSpaceHandoverHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -608,4 +715,32 @@ func (UnimplementedSpaceServiceHandler) AcceptSpaceInvitation(context.Context, *
 
 func (UnimplementedSpaceServiceHandler) DeclineSpaceInvitation(context.Context, *connect.Request[api.DeclineSpaceInvitationRequest]) (*connect.Response[emptypb.Empty], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.SpaceService.DeclineSpaceInvitation is not implemented"))
+}
+
+func (UnimplementedSpaceServiceHandler) CreateSpaceHandover(context.Context, *connect.Request[api.CreateSpaceHandoverRequest]) (*connect.Response[api.SpaceHandover], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.SpaceService.CreateSpaceHandover is not implemented"))
+}
+
+func (UnimplementedSpaceServiceHandler) GetSpaceHandover(context.Context, *connect.Request[api.GetSpaceHandoverRequest]) (*connect.Response[api.SpaceHandover], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.SpaceService.GetSpaceHandover is not implemented"))
+}
+
+func (UnimplementedSpaceServiceHandler) ListSpaceHandovers(context.Context, *connect.Request[api.ListSpaceHandoversRequest]) (*connect.Response[api.ListSpaceHandoversResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.SpaceService.ListSpaceHandovers is not implemented"))
+}
+
+func (UnimplementedSpaceServiceHandler) ListUserSpaceHandovers(context.Context, *connect.Request[api.ListUserSpaceHandoversRequest]) (*connect.Response[api.ListUserSpaceHandoversResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.SpaceService.ListUserSpaceHandovers is not implemented"))
+}
+
+func (UnimplementedSpaceServiceHandler) AcceptSpaceHandover(context.Context, *connect.Request[api.AcceptSpaceHandoverRequest]) (*connect.Response[api.SpaceMember], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.SpaceService.AcceptSpaceHandover is not implemented"))
+}
+
+func (UnimplementedSpaceServiceHandler) RejectSpaceHandover(context.Context, *connect.Request[api.RejectSpaceHandoverRequest]) (*connect.Response[emptypb.Empty], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.SpaceService.RejectSpaceHandover is not implemented"))
+}
+
+func (UnimplementedSpaceServiceHandler) CancelSpaceHandover(context.Context, *connect.Request[api.CancelSpaceHandoverRequest]) (*connect.Response[api.SpaceHandover], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.SpaceService.CancelSpaceHandover is not implemented"))
 }

@@ -26,15 +26,12 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// Role is the instance-wide role of a user.
 type User_Role int32
 
 const (
 	User_ROLE_UNSPECIFIED User_Role = 0
-	// An administrator of the instance.
-	User_ADMIN User_Role = 1
-	// A regular user.
-	User_USER User_Role = 2
+	User_ADMIN            User_Role = 1
+	User_USER             User_Role = 2
 )
 
 // Enum value maps for User_Role.
@@ -78,19 +75,14 @@ func (User_Role) EnumDescriptor() ([]byte, []int) {
 	return file_api_user_service_proto_rawDescGZIP(), []int{0, 0}
 }
 
-// Key identifies a user setting.
 type UserSetting_Key int32
 
 const (
 	UserSetting_KEY_UNSPECIFIED UserSetting_Key = 0
-	// General user preferences.
-	UserSetting_GENERAL UserSetting_Key = 1
-	// The user's webhooks.
-	UserSetting_WEBHOOKS UserSetting_Key = 2
-	// Per-user tag metadata.
-	UserSetting_TAGS UserSetting_Key = 3
-	// Memo editor preferences.
-	UserSetting_EDITOR UserSetting_Key = 4
+	UserSetting_GENERAL         UserSetting_Key = 1
+	UserSetting_WEBHOOKS        UserSetting_Key = 2
+	UserSetting_TAGS            UserSetting_Key = 3
+	UserSetting_EDITOR          UserSetting_Key = 4
 )
 
 // Enum value maps for UserSetting_Key.
@@ -138,15 +130,12 @@ func (UserSetting_Key) EnumDescriptor() ([]byte, []int) {
 	return file_api_user_service_proto_rawDescGZIP(), []int{9, 0}
 }
 
-// Status is the receiver's handling state of a notification.
 type UserNotification_Status int32
 
 const (
 	UserNotification_STATUS_UNSPECIFIED UserNotification_Status = 0
-	// The receiver has not handled the notification yet.
-	UserNotification_UNREAD UserNotification_Status = 1
-	// The receiver has archived the notification.
-	UserNotification_ARCHIVED UserNotification_Status = 2
+	UserNotification_UNREAD             UserNotification_Status = 1
+	UserNotification_ARCHIVED           UserNotification_Status = 2
 )
 
 // Enum value maps for UserNotification_Status.
@@ -190,17 +179,14 @@ func (UserNotification_Status) EnumDescriptor() ([]byte, []int) {
 	return file_api_user_service_proto_rawDescGZIP(), []int{29, 0}
 }
 
-// Type is the kind of event a notification reports.
 type UserNotification_Type int32
 
 const (
 	UserNotification_TYPE_UNSPECIFIED UserNotification_Type = 0
-	// Someone commented on a memo.
-	UserNotification_MEMO_COMMENT UserNotification_Type = 1
-	// Someone mentioned the receiver in a memo.
-	UserNotification_MEMO_MENTION UserNotification_Type = 2
-	// Someone invited the receiver to a space.
+	UserNotification_MEMO_COMMENT     UserNotification_Type = 1
+	UserNotification_MEMO_MENTION     UserNotification_Type = 2
 	UserNotification_SPACE_INVITATION UserNotification_Type = 3
+	UserNotification_SPACE_HANDOVER   UserNotification_Type = 4
 )
 
 // Enum value maps for UserNotification_Type.
@@ -210,12 +196,14 @@ var (
 		1: "MEMO_COMMENT",
 		2: "MEMO_MENTION",
 		3: "SPACE_INVITATION",
+		4: "SPACE_HANDOVER",
 	}
 	UserNotification_Type_value = map[string]int32{
 		"TYPE_UNSPECIFIED": 0,
 		"MEMO_COMMENT":     1,
 		"MEMO_MENTION":     2,
 		"SPACE_INVITATION": 3,
+		"SPACE_HANDOVER":   4,
 	}
 )
 
@@ -246,15 +234,12 @@ func (UserNotification_Type) EnumDescriptor() ([]byte, []int) {
 	return file_api_user_service_proto_rawDescGZIP(), []int{29, 1}
 }
 
-// InvitationState is the receiver's progress on the invitation.
 type UserNotification_SpaceInvitationPayload_InvitationState int32
 
 const (
 	UserNotification_SpaceInvitationPayload_STATE_UNSPECIFIED UserNotification_SpaceInvitationPayload_InvitationState = 0
-	// The receiver has not yet accepted or declined the invitation.
-	UserNotification_SpaceInvitationPayload_PENDING UserNotification_SpaceInvitationPayload_InvitationState = 1
-	// The receiver accepted the invitation and is an active member.
-	UserNotification_SpaceInvitationPayload_ACCEPTED UserNotification_SpaceInvitationPayload_InvitationState = 2
+	UserNotification_SpaceInvitationPayload_PENDING           UserNotification_SpaceInvitationPayload_InvitationState = 1
+	UserNotification_SpaceInvitationPayload_ACCEPTED          UserNotification_SpaceInvitationPayload_InvitationState = 2
 )
 
 // Enum value maps for UserNotification_SpaceInvitationPayload_InvitationState.
@@ -298,18 +283,13 @@ func (UserNotification_SpaceInvitationPayload_InvitationState) EnumDescriptor() 
 	return file_api_user_service_proto_rawDescGZIP(), []int{29, 2, 0}
 }
 
-// ConflictPolicy says what the importer does with a memo whose UID the user
-// already holds.
 type ImportMemosRequest_ConflictPolicy int32
 
 const (
 	ImportMemosRequest_CONFLICT_POLICY_UNSPECIFIED ImportMemosRequest_ConflictPolicy = 0
-	// Leave the existing memo untouched. This is the default.
-	ImportMemosRequest_SKIP ImportMemosRequest_ConflictPolicy = 1
-	// Update the existing memo's content and metadata from the archive.
-	ImportMemosRequest_REPLACE ImportMemosRequest_ConflictPolicy = 2
-	// Keep the existing memo and create the archive version under a fresh UID.
-	ImportMemosRequest_DUPLICATE ImportMemosRequest_ConflictPolicy = 3
+	ImportMemosRequest_SKIP                        ImportMemosRequest_ConflictPolicy = 1
+	ImportMemosRequest_REPLACE                     ImportMemosRequest_ConflictPolicy = 2
+	ImportMemosRequest_DUPLICATE                   ImportMemosRequest_ConflictPolicy = 3
 )
 
 // Enum value maps for ImportMemosRequest_ConflictPolicy.
@@ -355,35 +335,18 @@ func (ImportMemosRequest_ConflictPolicy) EnumDescriptor() ([]byte, []int) {
 	return file_api_user_service_proto_rawDescGZIP(), []int{54, 0}
 }
 
-// User is an account on the instance.
 type User struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Identifier. The resource name of the user. {user} is the username.
-	// Format: users/{user}
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// Required. The unique username, used to sign in.
-	Username string `protobuf:"bytes,2,opt,name=username,proto3" json:"username,omitempty"`
-	// Optional. The display name of the user.
-	DisplayName string `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
-	// Optional. The email address of the user. Stored trimmed and lowercased;
-	// empty means no address. An address belongs to at most one user on the
-	// instance, so writes that would reuse one fail with ALREADY_EXISTS.
-	// Returned only to the user and to admins.
-	Email string `protobuf:"bytes,4,opt,name=email,proto3" json:"email,omitempty"`
-	// Optional. The avatar URL of the user. An avatar set as a data URI (PNG,
-	// JPEG, GIF or WebP, at most 2 MiB) is returned as a file server URL.
-	AvatarUrl string `protobuf:"bytes,5,opt,name=avatar_url,json=avatarUrl,proto3" json:"avatar_url,omitempty"`
-	// Optional. The description of the user.
-	Description string `protobuf:"bytes,6,opt,name=description,proto3" json:"description,omitempty"`
-	// Input only. The password of the user. Never returned.
-	Password string `protobuf:"bytes,7,opt,name=password,proto3" json:"password,omitempty"`
-	// Required. The role of the user. Only admins can change it.
-	Role User_Role `protobuf:"varint,8,opt,name=role,proto3,enum=memos.api.User_Role" json:"role,omitempty"`
-	// Required. The state of the user. Only admins can change it.
-	State State `protobuf:"varint,9,opt,name=state,proto3,enum=memos.api.State" json:"state,omitempty"`
-	// Output only. The creation timestamp.
-	CreateTime *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
-	// Output only. The last update timestamp.
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Username      string                 `protobuf:"bytes,2,opt,name=username,proto3" json:"username,omitempty"`
+	DisplayName   string                 `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	Email         string                 `protobuf:"bytes,4,opt,name=email,proto3" json:"email,omitempty"`
+	AvatarUrl     string                 `protobuf:"bytes,5,opt,name=avatar_url,json=avatarUrl,proto3" json:"avatar_url,omitempty"`
+	Description   string                 `protobuf:"bytes,6,opt,name=description,proto3" json:"description,omitempty"`
+	Password      string                 `protobuf:"bytes,7,opt,name=password,proto3" json:"password,omitempty"`
+	Role          User_Role              `protobuf:"varint,8,opt,name=role,proto3,enum=memos.api.User_Role" json:"role,omitempty"`
+	State         State                  `protobuf:"varint,9,opt,name=state,proto3,enum=memos.api.State" json:"state,omitempty"`
+	CreateTime    *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
 	UpdateTime    *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -496,22 +459,12 @@ func (x *User) GetUpdateTime() *timestamppb.Timestamp {
 	return nil
 }
 
-// Request message for UserService.ListUsers.
 type ListUsersRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Optional. The maximum number of users to return. The service may return
-	// fewer. If unspecified, at most 50 users are returned. The maximum value is
-	// 1000; values above 1000 are coerced to 1000.
-	PageSize int32 `protobuf:"varint,1,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	// Optional. A page token from a previous call. Provide it to retrieve the
-	// next page.
-	PageToken string `protobuf:"bytes,2,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
-	// Optional. A CEL filter on the users. Only `username == '<username>'` is
-	// supported.
-	// Example: "username == 'steven'"
-	Filter string `protobuf:"bytes,3,opt,name=filter,proto3" json:"filter,omitempty"`
-	// Optional. Currently ignored; the list includes users in every state.
-	ShowDeleted   bool `protobuf:"varint,4,opt,name=show_deleted,json=showDeleted,proto3" json:"show_deleted,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PageSize      int32                  `protobuf:"varint,1,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken     string                 `protobuf:"bytes,2,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	Filter        string                 `protobuf:"bytes,3,opt,name=filter,proto3" json:"filter,omitempty"`
+	ShowDeleted   bool                   `protobuf:"varint,4,opt,name=show_deleted,json=showDeleted,proto3" json:"show_deleted,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -574,13 +527,10 @@ func (x *ListUsersRequest) GetShowDeleted() bool {
 	return false
 }
 
-// Response message for UserService.ListUsers.
 type ListUsersResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The users.
-	Users []*User `protobuf:"bytes,1,rep,name=users,proto3" json:"users,omitempty"`
-	// A token to retrieve the next page. Empty when there are no more pages.
-	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Users         []*User                `protobuf:"bytes,1,rep,name=users,proto3" json:"users,omitempty"`
+	NextPageToken string                 `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -629,13 +579,9 @@ func (x *ListUsersResponse) GetNextPageToken() string {
 	return ""
 }
 
-// Request message for UserService.GetUser.
 type GetUserRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The resource name of the user.
-	// Format: users/{user}
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// Optional. Currently ignored; all fields are returned.
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	ReadMask      *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=read_mask,json=readMask,proto3" json:"read_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -685,13 +631,9 @@ func (x *GetUserRequest) GetReadMask() *fieldmaskpb.FieldMask {
 	return nil
 }
 
-// Request message for UserService.BatchGetUsers.
 type BatchGetUsersRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The resource names of the users to get. Empty and duplicate
-	// entries are ignored. At most 100 non-empty names are allowed.
-	// Format: users/{user}
-	Names         []string `protobuf:"bytes,1,rep,name=names,proto3" json:"names,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Names         []string               `protobuf:"bytes,1,rep,name=names,proto3" json:"names,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -733,11 +675,9 @@ func (x *BatchGetUsersRequest) GetNames() []string {
 	return nil
 }
 
-// Response message for UserService.BatchGetUsers.
 type BatchGetUsersResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The active users that match the requested names.
-	Users         []*User `protobuf:"bytes,1,rep,name=users,proto3" json:"users,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Users         []*User                `protobuf:"bytes,1,rep,name=users,proto3" json:"users,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -779,20 +719,12 @@ func (x *BatchGetUsersResponse) GetUsers() []*User {
 	return nil
 }
 
-// Request message for UserService.CreateUser.
 type CreateUserRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The user to create. username and password are required; role
-	// is honored only when an admin calls the method.
-	User *User `protobuf:"bytes,1,opt,name=user,proto3" json:"user,omitempty"`
-	// Optional. The resource ID to use for this user. If set, it must equal
-	// user.username and follow the username format.
-	// Format: ^[a-zA-Z0-9]([a-zA-Z0-9-]{0,34}[a-zA-Z0-9])?$
-	UserId string `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	// Optional. If set, validate the request but do not create the user.
-	ValidateOnly bool `protobuf:"varint,3,opt,name=validate_only,json=validateOnly,proto3" json:"validate_only,omitempty"`
-	// Optional. An idempotency token. Currently ignored.
-	RequestId     string `protobuf:"bytes,4,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	User          *User                  `protobuf:"bytes,1,opt,name=user,proto3" json:"user,omitempty"`
+	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	ValidateOnly  bool                   `protobuf:"varint,3,opt,name=validate_only,json=validateOnly,proto3" json:"validate_only,omitempty"`
+	RequestId     string                 `protobuf:"bytes,4,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -855,17 +787,11 @@ func (x *CreateUserRequest) GetRequestId() string {
 	return ""
 }
 
-// Request message for UserService.UpdateUser.
 type UpdateUserRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The user to update. Its name identifies the user.
-	User *User `protobuf:"bytes,1,opt,name=user,proto3" json:"user,omitempty"`
-	// Required. The fields to update. Supported paths: username, display_name,
-	// email, avatar_url, description, password, role, state. role and state
-	// require an admin.
-	UpdateMask *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
-	// Optional. Currently ignored; updating a missing user fails with NOT_FOUND.
-	AllowMissing  bool `protobuf:"varint,3,opt,name=allow_missing,json=allowMissing,proto3" json:"allow_missing,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	User          *User                  `protobuf:"bytes,1,opt,name=user,proto3" json:"user,omitempty"`
+	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
+	AllowMissing  bool                   `protobuf:"varint,3,opt,name=allow_missing,json=allowMissing,proto3" json:"allow_missing,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -921,15 +847,10 @@ func (x *UpdateUserRequest) GetAllowMissing() bool {
 	return false
 }
 
-// Request message for UserService.DeleteUser.
 type DeleteUserRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The resource name of the user to delete.
-	// Format: users/{user}
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// Optional. Currently ignored; deleting a user who belongs to any space
-	// fails with FAILED_PRECONDITION.
-	Force         bool `protobuf:"varint,2,opt,name=force,proto3" json:"force,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Force         bool                   `protobuf:"varint,2,opt,name=force,proto3" json:"force,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -978,15 +899,9 @@ func (x *DeleteUserRequest) GetForce() bool {
 	return false
 }
 
-// UserSetting is one group of a user's preferences, identified by its key.
 type UserSetting struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Identifier. The resource name of the user setting. {setting} is the
-	// setting key, such as GENERAL.
-	// Format: users/{user}/settings/{setting}
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// The setting value. The set field matches the setting key.
-	//
+	Name  string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Types that are valid to be assigned to Value:
 	//
 	//	*UserSetting_GeneralSetting_
@@ -1083,22 +998,18 @@ type isUserSetting_Value interface {
 }
 
 type UserSetting_GeneralSetting_ struct {
-	// The value of the GENERAL setting.
 	GeneralSetting *UserSetting_GeneralSetting `protobuf:"bytes,2,opt,name=general_setting,json=generalSetting,proto3,oneof"`
 }
 
 type UserSetting_WebhooksSetting_ struct {
-	// The value of the WEBHOOKS setting.
 	WebhooksSetting *UserSetting_WebhooksSetting `protobuf:"bytes,3,opt,name=webhooks_setting,json=webhooksSetting,proto3,oneof"`
 }
 
 type UserSetting_TagsSetting_ struct {
-	// The value of the TAGS setting.
 	TagsSetting *UserSetting_TagsSetting `protobuf:"bytes,4,opt,name=tags_setting,json=tagsSetting,proto3,oneof"`
 }
 
 type UserSetting_EditorSetting_ struct {
-	// The value of the EDITOR setting.
 	EditorSetting *UserSetting_EditorSetting `protobuf:"bytes,5,opt,name=editor_setting,json=editorSetting,proto3,oneof"`
 }
 
@@ -1110,18 +1021,11 @@ func (*UserSetting_TagsSetting_) isUserSetting_Value() {}
 
 func (*UserSetting_EditorSetting_) isUserSetting_Value() {}
 
-// Request message for UserService.ListUserSettings.
 type ListUserSettingsRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The user whose settings are listed.
-	// Format: users/{user}
-	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
-	// Optional. The maximum number of settings to return. The service may return
-	// fewer. Currently ignored; all settings are returned in one page.
-	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	// Optional. A page token from a previous call. Provide it to retrieve the
-	// next page.
-	PageToken     string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Parent        string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	PageSize      int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken     string                 `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1177,13 +1081,10 @@ func (x *ListUserSettingsRequest) GetPageToken() string {
 	return ""
 }
 
-// Response message for UserService.ListUserSettings.
 type ListUserSettingsResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The user settings.
-	UserSettings []*UserSetting `protobuf:"bytes,1,rep,name=user_settings,json=userSettings,proto3" json:"user_settings,omitempty"`
-	// A token to retrieve the next page. Empty when there are no more pages.
-	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserSettings  []*UserSetting         `protobuf:"bytes,1,rep,name=user_settings,json=userSettings,proto3" json:"user_settings,omitempty"`
+	NextPageToken string                 `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1232,12 +1133,9 @@ func (x *ListUserSettingsResponse) GetNextPageToken() string {
 	return ""
 }
 
-// Request message for UserService.GetUserSetting.
 type GetUserSettingRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The resource name of the user setting.
-	// Format: users/{user}/settings/{setting}
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1279,14 +1177,9 @@ func (x *GetUserSettingRequest) GetName() string {
 	return ""
 }
 
-// Request message for UserService.UpdateUserSetting.
 type UpdateUserSettingRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The user setting to update. Its name identifies the setting.
-	UserSetting *UserSetting `protobuf:"bytes,1,opt,name=user_setting,json=userSetting,proto3" json:"user_setting,omitempty"`
-	// Required. The fields to update, relative to the setting value. GENERAL
-	// supports locale, memo_visibility, theme and save_media_metadata; TAGS
-	// supports tags.
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserSetting   *UserSetting           `protobuf:"bytes,1,opt,name=user_setting,json=userSetting,proto3" json:"user_setting,omitempty"`
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1336,33 +1229,16 @@ func (x *UpdateUserSettingRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
 	return nil
 }
 
-// UserStats is a summary of a user's memos. Comments are counted unless the
-// filter excludes them with `parent == null`.
 type UserStats struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Identifier. The resource name of the user statistics singleton.
-	// Format: users/{user}/stats
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// The number of counted memos.
-	TotalMemoCount int32 `protobuf:"varint,2,opt,name=total_memo_count,json=totalMemoCount,proto3" json:"total_memo_count,omitempty"`
-	// The number of counted memos by content type.
-	MemoTypeStats *UserStats_MemoTypeStats `protobuf:"bytes,3,opt,name=memo_type_stats,json=memoTypeStats,proto3" json:"memo_type_stats,omitempty"`
-	// The number of counted memos per tag.
-	TagCounts map[string]int32 `protobuf:"bytes,4,rep,name=tag_counts,json=tagCounts,proto3" json:"tag_counts,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"`
-	// The pinned memos among the counted memos.
-	// Format: memos/{memo}
-	PinnedMemos []string `protobuf:"bytes,5,rep,name=pinned_memos,json=pinnedMemos,proto3" json:"pinned_memos,omitempty"`
-	// The creation timestamps of the counted memos, one per memo.
-	MemoCreatedTimestamps []*timestamppb.Timestamp `protobuf:"bytes,6,rep,name=memo_created_timestamps,json=memoCreatedTimestamps,proto3" json:"memo_created_timestamps,omitempty"`
-	// The latest update timestamps of the counted memos (one per memo, mirrors
-	// memo_created_timestamps). Used by the activity heatmap when the client's
-	// view is set to update_time basis.
-	MemoUpdatedTimestamps []*timestamppb.Timestamp `protobuf:"bytes,7,rep,name=memo_updated_timestamps,json=memoUpdatedTimestamps,proto3" json:"memo_updated_timestamps,omitempty"`
-	// Output only. Total persisted attachment size in bytes, including unlinked
-	// uploads and attachments in all spaces. Excludes temporary uploads and
-	// derived files. Returned only by GetUserStats for the authenticated user's
-	// own stats, independently of the request's memo filter.
-	AttachmentStorageBytes *int64 `protobuf:"varint,8,opt,name=attachment_storage_bytes,json=attachmentStorageBytes,proto3,oneof" json:"attachment_storage_bytes,omitempty"`
+	state                  protoimpl.MessageState   `protogen:"open.v1"`
+	Name                   string                   `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	TotalMemoCount         int32                    `protobuf:"varint,2,opt,name=total_memo_count,json=totalMemoCount,proto3" json:"total_memo_count,omitempty"`
+	MemoTypeStats          *UserStats_MemoTypeStats `protobuf:"bytes,3,opt,name=memo_type_stats,json=memoTypeStats,proto3" json:"memo_type_stats,omitempty"`
+	TagCounts              map[string]int32         `protobuf:"bytes,4,rep,name=tag_counts,json=tagCounts,proto3" json:"tag_counts,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"`
+	PinnedMemos            []string                 `protobuf:"bytes,5,rep,name=pinned_memos,json=pinnedMemos,proto3" json:"pinned_memos,omitempty"`
+	MemoCreatedTimestamps  []*timestamppb.Timestamp `protobuf:"bytes,6,rep,name=memo_created_timestamps,json=memoCreatedTimestamps,proto3" json:"memo_created_timestamps,omitempty"`
+	MemoUpdatedTimestamps  []*timestamppb.Timestamp `protobuf:"bytes,7,rep,name=memo_updated_timestamps,json=memoUpdatedTimestamps,proto3" json:"memo_updated_timestamps,omitempty"`
+	AttachmentStorageBytes *int64                   `protobuf:"varint,8,opt,name=attachment_storage_bytes,json=attachmentStorageBytes,proto3,oneof" json:"attachment_storage_bytes,omitempty"`
 	unknownFields          protoimpl.UnknownFields
 	sizeCache              protoimpl.SizeCache
 }
@@ -1453,19 +1329,11 @@ func (x *UserStats) GetAttachmentStorageBytes() int64 {
 	return 0
 }
 
-// Request message for UserService.ListUserStats.
 type ListUserStatsRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The users to list statistics for: users/- for all users, or
-	// users/{user} for one user.
-	// Format: users/{user}
-	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
-	// Optional. A CEL expression selecting the memos to count. Uses the same
-	// filter syntax as ListMemos.
-	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
-	// Optional. The state of the memos to count. Defaults to NORMAL. ARCHIVED
-	// counts only the caller's own memos.
-	State         State `protobuf:"varint,3,opt,name=state,proto3,enum=memos.api.State" json:"state,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Parent        string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	Filter        string                 `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
+	State         State                  `protobuf:"varint,3,opt,name=state,proto3,enum=memos.api.State" json:"state,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1521,11 +1389,9 @@ func (x *ListUserStatsRequest) GetState() State {
 	return State_STATE_UNSPECIFIED
 }
 
-// Response message for UserService.ListUserStats.
 type ListUserStatsResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The statistics, one entry per user.
-	UserStats     []*UserStats `protobuf:"bytes,1,rep,name=user_stats,json=userStats,proto3" json:"user_stats,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserStats     []*UserStats           `protobuf:"bytes,1,rep,name=user_stats,json=userStats,proto3" json:"user_stats,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1567,15 +1433,10 @@ func (x *ListUserStatsResponse) GetUserStats() []*UserStats {
 	return nil
 }
 
-// Request message for UserService.GetUserStats.
 type GetUserStatsRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The resource name of the user.
-	// Format: users/{user}
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// Optional. A CEL expression selecting the readable memos to count.
-	// Supports the same fields as ListMemos, including `space` and `parent`.
-	Filter        string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Filter        string                 `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1624,24 +1485,13 @@ func (x *GetUserStatsRequest) GetFilter() string {
 	return ""
 }
 
-// UserUsage is a user's usage and the limit set in effect for the user.
 type UserUsage struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Identifier. The resource name of the user usage singleton.
-	// Format: users/{user}/usage
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// The number of memos the user created, including comments, archived
-	// memos, and memos in Spaces.
-	MemoCount int64 `protobuf:"varint,2,opt,name=memo_count,json=memoCount,proto3" json:"memo_count,omitempty"`
-	// The total size in bytes of the user's uploads, including uploads not
-	// attached to a memo. External links do not count.
-	StorageBytes int64 `protobuf:"varint,3,opt,name=storage_bytes,json=storageBytes,proto3" json:"storage_bytes,omitempty"`
-	// The limit set in effect: the first USAGE_LIMITS entry that names the
-	// user, or the default. An unset limit is unlimited.
-	Limits *UserUsage_Limits `protobuf:"bytes,4,opt,name=limits,proto3" json:"limits,omitempty"`
-	// The position of the entry in effect in the USAGE_LIMITS setting, starting
-	// at 0. The default is the last entry.
-	LimitIndex    int32 `protobuf:"varint,5,opt,name=limit_index,json=limitIndex,proto3" json:"limit_index,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	MemoCount     int64                  `protobuf:"varint,2,opt,name=memo_count,json=memoCount,proto3" json:"memo_count,omitempty"`
+	StorageBytes  int64                  `protobuf:"varint,3,opt,name=storage_bytes,json=storageBytes,proto3" json:"storage_bytes,omitempty"`
+	Limits        *UserUsage_Limits      `protobuf:"bytes,4,opt,name=limits,proto3" json:"limits,omitempty"`
+	LimitIndex    int32                  `protobuf:"varint,5,opt,name=limit_index,json=limitIndex,proto3" json:"limit_index,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1711,12 +1561,9 @@ func (x *UserUsage) GetLimitIndex() int32 {
 	return 0
 }
 
-// Request message for UserService.GetUserUsage.
 type GetUserUsageRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The resource name of the user usage.
-	// Format: users/{user}/usage
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1758,21 +1605,12 @@ func (x *GetUserUsageRequest) GetName() string {
 	return ""
 }
 
-// MemoView is a user's saved memo filter.
 type MemoView struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Identifier. The resource name of the memo view.
-	// Format: users/{user}/views/{view}
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// Required. The title of the memo view.
-	Title string `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
-	// Required. The CEL filter expression for the memo view, using the same
-	// grammar as the ListMemos `filter` argument. Reuse it by passing this value
-	// to ListMemos.
-	Filter string `protobuf:"bytes,3,opt,name=filter,proto3" json:"filter,omitempty"`
-	// Optional. Display icon. Omit when updating with the "icon" mask to reset to
-	// the default view icon.
-	Icon          *MemoView_Icon `protobuf:"bytes,4,opt,name=icon,proto3" json:"icon,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Title         string                 `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
+	Filter        string                 `protobuf:"bytes,3,opt,name=filter,proto3" json:"filter,omitempty"`
+	Icon          *MemoView_Icon         `protobuf:"bytes,4,opt,name=icon,proto3" json:"icon,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1835,12 +1673,9 @@ func (x *MemoView) GetIcon() *MemoView_Icon {
 	return nil
 }
 
-// Request message for UserService.ListMemoViews.
 type ListMemoViewsRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The user whose memo views are listed.
-	// Format: users/{user}
-	Parent        string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Parent        string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1882,11 +1717,9 @@ func (x *ListMemoViewsRequest) GetParent() string {
 	return ""
 }
 
-// Response message for UserService.ListMemoViews.
 type ListMemoViewsResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The memo views.
-	MemoViews     []*MemoView `protobuf:"bytes,1,rep,name=memo_views,json=memoViews,proto3" json:"memo_views,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	MemoViews     []*MemoView            `protobuf:"bytes,1,rep,name=memo_views,json=memoViews,proto3" json:"memo_views,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1928,12 +1761,9 @@ func (x *ListMemoViewsResponse) GetMemoViews() []*MemoView {
 	return nil
 }
 
-// Request message for UserService.GetMemoView.
 type GetMemoViewRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The resource name of the memo view.
-	// Format: users/{user}/views/{view}
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1975,16 +1805,11 @@ func (x *GetMemoViewRequest) GetName() string {
 	return ""
 }
 
-// Request message for UserService.CreateMemoView.
 type CreateMemoViewRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The user who owns the memo view.
-	// Format: users/{user}
-	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
-	// Required. The memo view to create.
-	MemoView *MemoView `protobuf:"bytes,2,opt,name=memo_view,json=memoView,proto3" json:"memo_view,omitempty"`
-	// Optional. If set, validate the request but do not create the memo view.
-	ValidateOnly  bool `protobuf:"varint,3,opt,name=validate_only,json=validateOnly,proto3" json:"validate_only,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Parent        string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	MemoView      *MemoView              `protobuf:"bytes,2,opt,name=memo_view,json=memoView,proto3" json:"memo_view,omitempty"`
+	ValidateOnly  bool                   `protobuf:"varint,3,opt,name=validate_only,json=validateOnly,proto3" json:"validate_only,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2040,13 +1865,9 @@ func (x *CreateMemoViewRequest) GetValidateOnly() bool {
 	return false
 }
 
-// Request message for UserService.UpdateMemoView.
 type UpdateMemoViewRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The memo view to update. Its name identifies the memo view.
-	MemoView *MemoView `protobuf:"bytes,1,opt,name=memo_view,json=memoView,proto3" json:"memo_view,omitempty"`
-	// Optional. The fields to update. Supported paths: title, filter, icon. The
-	// service rejects an empty mask.
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	MemoView      *MemoView              `protobuf:"bytes,1,opt,name=memo_view,json=memoView,proto3" json:"memo_view,omitempty"`
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2096,12 +1917,9 @@ func (x *UpdateMemoViewRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
 	return nil
 }
 
-// Request message for UserService.DeleteMemoView.
 type DeleteMemoViewRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The resource name of the memo view to delete.
-	// Format: users/{user}/views/{view}
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2143,17 +1961,10 @@ func (x *DeleteMemoViewRequest) GetName() string {
 	return ""
 }
 
-// Request message for UserService.ReorderMemoViews.
 type ReorderMemoViewsRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The user whose memo views are reordered.
-	// Format: users/{user}
-	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
-	// Required. The resource names of all the user's memo views, in the new
-	// order. The service rejects a list that omits a memo view, repeats one, or
-	// names one the user does not have.
-	// Format: users/{user}/views/{view}
-	Names         []string `protobuf:"bytes,2,rep,name=names,proto3" json:"names,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Parent        string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	Names         []string               `protobuf:"bytes,2,rep,name=names,proto3" json:"names,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2202,11 +2013,9 @@ func (x *ReorderMemoViewsRequest) GetNames() []string {
 	return nil
 }
 
-// Response message for UserService.ReorderMemoViews.
 type ReorderMemoViewsResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The memo views in their new order.
-	MemoViews     []*MemoView `protobuf:"bytes,1,rep,name=memo_views,json=memoViews,proto3" json:"memo_views,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	MemoViews     []*MemoView            `protobuf:"bytes,1,rep,name=memo_views,json=memoViews,proto3" json:"memo_views,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2248,31 +2057,21 @@ func (x *ReorderMemoViewsResponse) GetMemoViews() []*MemoView {
 	return nil
 }
 
-// UserNotification is a notification delivered to a user.
 type UserNotification struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Identifier. The resource name of the notification.
-	// Format: users/{user}/notifications/{notification}
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// Output only. The user who caused the notification.
-	// Format: users/{user}
-	Sender string `protobuf:"bytes,2,opt,name=sender,proto3" json:"sender,omitempty"`
-	// Output only. The sender user details.
-	SenderUser *User `protobuf:"bytes,3,opt,name=sender_user,json=senderUser,proto3" json:"sender_user,omitempty"`
-	// Output only. The type of the notification.
-	Type UserNotification_Type `protobuf:"varint,4,opt,name=type,proto3,enum=memos.api.UserNotification_Type" json:"type,omitempty"`
-	// The type-specific details. The set field matches the type.
-	//
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	Name       string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Sender     string                 `protobuf:"bytes,2,opt,name=sender,proto3" json:"sender,omitempty"`
+	SenderUser *User                  `protobuf:"bytes,3,opt,name=sender_user,json=senderUser,proto3" json:"sender_user,omitempty"`
+	Type       UserNotification_Type  `protobuf:"varint,4,opt,name=type,proto3,enum=memos.api.UserNotification_Type" json:"type,omitempty"`
 	// Types that are valid to be assigned to Payload:
 	//
 	//	*UserNotification_MemoComment
 	//	*UserNotification_MemoMention
 	//	*UserNotification_SpaceInvitation
-	Payload isUserNotification_Payload `protobuf_oneof:"payload"`
-	// Optional. The status of the notification.
-	Status UserNotification_Status `protobuf:"varint,8,opt,name=status,proto3,enum=memos.api.UserNotification_Status" json:"status,omitempty"`
-	// Output only. The creation timestamp.
-	CreateTime    *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
+	//	*UserNotification_SpaceHandover
+	Payload       isUserNotification_Payload `protobuf_oneof:"payload"`
+	Status        UserNotification_Status    `protobuf:"varint,8,opt,name=status,proto3,enum=memos.api.UserNotification_Status" json:"status,omitempty"`
+	CreateTime    *timestamppb.Timestamp     `protobuf:"bytes,9,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2369,6 +2168,15 @@ func (x *UserNotification) GetSpaceInvitation() *UserNotification_SpaceInvitatio
 	return nil
 }
 
+func (x *UserNotification) GetSpaceHandover() *UserNotification_SpaceHandoverPayload {
+	if x != nil {
+		if x, ok := x.Payload.(*UserNotification_SpaceHandover); ok {
+			return x.SpaceHandover
+		}
+	}
+	return nil
+}
+
 func (x *UserNotification) GetStatus() UserNotification_Status {
 	if x != nil {
 		return x.Status
@@ -2388,18 +2196,19 @@ type isUserNotification_Payload interface {
 }
 
 type UserNotification_MemoComment struct {
-	// Output only. Details of a MEMO_COMMENT notification.
 	MemoComment *UserNotification_MemoCommentPayload `protobuf:"bytes,5,opt,name=memo_comment,json=memoComment,proto3,oneof"`
 }
 
 type UserNotification_MemoMention struct {
-	// Output only. Details of a MEMO_MENTION notification.
 	MemoMention *UserNotification_MemoMentionPayload `protobuf:"bytes,6,opt,name=memo_mention,json=memoMention,proto3,oneof"`
 }
 
 type UserNotification_SpaceInvitation struct {
-	// Output only. Details of a SPACE_INVITATION notification.
 	SpaceInvitation *UserNotification_SpaceInvitationPayload `protobuf:"bytes,7,opt,name=space_invitation,json=spaceInvitation,proto3,oneof"`
+}
+
+type UserNotification_SpaceHandover struct {
+	SpaceHandover *UserNotification_SpaceHandoverPayload `protobuf:"bytes,10,opt,name=space_handover,json=spaceHandover,proto3,oneof"`
 }
 
 func (*UserNotification_MemoComment) isUserNotification_Payload() {}
@@ -2408,21 +2217,14 @@ func (*UserNotification_MemoMention) isUserNotification_Payload() {}
 
 func (*UserNotification_SpaceInvitation) isUserNotification_Payload() {}
 
-// Request message for UserService.ListUserNotifications.
+func (*UserNotification_SpaceHandover) isUserNotification_Payload() {}
+
 type ListUserNotificationsRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The user whose notifications are listed.
-	// Format: users/{user}
-	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
-	// Optional. The maximum number of notifications to return. The service may
-	// return fewer. Currently ignored; all notifications are returned in one
-	// page.
-	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	// Optional. A page token from a previous call. Provide it to retrieve the
-	// next page.
-	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
-	// Optional. A filter on the notifications. Currently ignored.
-	Filter        string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Parent        string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	PageSize      int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken     string                 `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	Filter        string                 `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2485,13 +2287,10 @@ func (x *ListUserNotificationsRequest) GetFilter() string {
 	return ""
 }
 
-// Response message for UserService.ListUserNotifications.
 type ListUserNotificationsResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The notifications.
-	Notifications []*UserNotification `protobuf:"bytes,1,rep,name=notifications,proto3" json:"notifications,omitempty"`
-	// A token to retrieve the next page. Empty when there are no more pages.
-	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Notifications []*UserNotification    `protobuf:"bytes,1,rep,name=notifications,proto3" json:"notifications,omitempty"`
+	NextPageToken string                 `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2540,13 +2339,9 @@ func (x *ListUserNotificationsResponse) GetNextPageToken() string {
 	return ""
 }
 
-// Request message for UserService.UpdateUserNotification.
 type UpdateUserNotificationRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The notification to update. Its name identifies the
-	// notification.
-	Notification *UserNotification `protobuf:"bytes,1,opt,name=notification,proto3" json:"notification,omitempty"`
-	// Required. The fields to update. Only status is supported.
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Notification  *UserNotification      `protobuf:"bytes,1,opt,name=notification,proto3" json:"notification,omitempty"`
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2596,12 +2391,9 @@ func (x *UpdateUserNotificationRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
 	return nil
 }
 
-// Request message for UserService.DeleteUserNotification.
 type DeleteUserNotificationRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The resource name of the notification to delete.
-	// Format: users/{user}/notifications/{notification}
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2643,27 +2435,17 @@ func (x *DeleteUserNotificationRequest) GetName() string {
 	return ""
 }
 
-// UserWebhook is a webhook owned by a user.
 type UserWebhook struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Identifier. The resource name of the webhook.
-	// Format: users/{user}/webhooks/{webhook}
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// A human-readable name for the webhook.
-	DisplayName string `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
-	// The URL the webhook request is sent to. Required on create.
-	Url string `protobuf:"bytes,3,opt,name=url,proto3" json:"url,omitempty"`
-	// Input only. The secret used to HMAC-SHA256 sign the webhook request body.
-	// Never returned; use GetUserWebhookSigningSecret to read it.
-	SigningSecret string `protobuf:"bytes,4,opt,name=signing_secret,json=signingSecret,proto3" json:"signing_secret,omitempty"`
-	// Output only. Whether a signing secret is configured for this webhook.
-	SigningSecretSet bool `protobuf:"varint,5,opt,name=signing_secret_set,json=signingSecretSet,proto3" json:"signing_secret_set,omitempty"`
-	// Output only. The creation timestamp. Currently never set.
-	CreateTime *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
-	// Output only. The last update timestamp. Currently never set.
-	UpdateTime    *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	Name             string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	DisplayName      string                 `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	Url              string                 `protobuf:"bytes,3,opt,name=url,proto3" json:"url,omitempty"`
+	SigningSecret    string                 `protobuf:"bytes,4,opt,name=signing_secret,json=signingSecret,proto3" json:"signing_secret,omitempty"`
+	SigningSecretSet bool                   `protobuf:"varint,5,opt,name=signing_secret_set,json=signingSecretSet,proto3" json:"signing_secret_set,omitempty"`
+	CreateTime       *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
+	UpdateTime       *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *UserWebhook) Reset() {
@@ -2745,12 +2527,9 @@ func (x *UserWebhook) GetUpdateTime() *timestamppb.Timestamp {
 	return nil
 }
 
-// Request message for UserService.ListUserWebhooks.
 type ListUserWebhooksRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The user whose webhooks are listed.
-	// Format: users/{user}
-	Parent        string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Parent        string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2792,11 +2571,9 @@ func (x *ListUserWebhooksRequest) GetParent() string {
 	return ""
 }
 
-// Response message for UserService.ListUserWebhooks.
 type ListUserWebhooksResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The webhooks.
-	Webhooks      []*UserWebhook `protobuf:"bytes,1,rep,name=webhooks,proto3" json:"webhooks,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Webhooks      []*UserWebhook         `protobuf:"bytes,1,rep,name=webhooks,proto3" json:"webhooks,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2838,14 +2615,10 @@ func (x *ListUserWebhooksResponse) GetWebhooks() []*UserWebhook {
 	return nil
 }
 
-// Request message for UserService.CreateUserWebhook.
 type CreateUserWebhookRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The user who owns the webhook.
-	// Format: users/{user}
-	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
-	// Required. The webhook to create.
-	Webhook       *UserWebhook `protobuf:"bytes,2,opt,name=webhook,proto3" json:"webhook,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Parent        string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	Webhook       *UserWebhook           `protobuf:"bytes,2,opt,name=webhook,proto3" json:"webhook,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2894,14 +2667,9 @@ func (x *CreateUserWebhookRequest) GetWebhook() *UserWebhook {
 	return nil
 }
 
-// Request message for UserService.UpdateUserWebhook.
 type UpdateUserWebhookRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The webhook to update. Its name identifies the webhook.
-	Webhook *UserWebhook `protobuf:"bytes,1,opt,name=webhook,proto3" json:"webhook,omitempty"`
-	// The fields to update. Supported paths: url, display_name, signing_secret.
-	// When unset, all of them are updated, skipping an empty url or
-	// signing_secret.
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Webhook       *UserWebhook           `protobuf:"bytes,1,opt,name=webhook,proto3" json:"webhook,omitempty"`
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2951,12 +2719,9 @@ func (x *UpdateUserWebhookRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
 	return nil
 }
 
-// Request message for UserService.DeleteUserWebhook.
 type DeleteUserWebhookRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The resource name of the webhook to delete.
-	// Format: users/{user}/webhooks/{webhook}
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2998,12 +2763,9 @@ func (x *DeleteUserWebhookRequest) GetName() string {
 	return ""
 }
 
-// Request message for UserService.GetUserWebhookSigningSecret.
 type GetUserWebhookSigningSecretRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The resource name of the webhook whose signing secret to reveal.
-	// Format: users/{user}/webhooks/{webhook}
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3045,11 +2807,9 @@ func (x *GetUserWebhookSigningSecretRequest) GetName() string {
 	return ""
 }
 
-// Response message for UserService.GetUserWebhookSigningSecret.
 type GetUserWebhookSigningSecretResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The signing secret, in the Standard Webhooks "whsec_<base64>" form.
-	SigningSecret string `protobuf:"bytes,1,opt,name=signing_secret,json=signingSecret,proto3" json:"signing_secret,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SigningSecret string                 `protobuf:"bytes,1,opt,name=signing_secret,json=signingSecret,proto3" json:"signing_secret,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3091,22 +2851,13 @@ func (x *GetUserWebhookSigningSecretResponse) GetSigningSecret() string {
 	return ""
 }
 
-// LinkedIdentity is an SSO identity linked to a user account.
 type LinkedIdentity struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Identifier. The resource name of the linked identity. {linked_identity} is
-	// the ID of the identity provider.
-	// Format: users/{user}/linkedIdentities/{linked_identity}
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// Output only. The resource name of the identity provider.
-	// Format: identity-providers/{idp}
-	IdentityProvider string `protobuf:"bytes,2,opt,name=identity_provider,json=identityProvider,proto3" json:"identity_provider,omitempty"`
-	// The external user identifier from the identity provider: the subject that
-	// signs in as this user. Set by signing in through the provider, or declared
-	// in a configuration file for a declared user.
-	ExternalUid   string `protobuf:"bytes,3,opt,name=external_uid,json=externalUid,proto3" json:"external_uid,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	Name             string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	IdentityProvider string                 `protobuf:"bytes,2,opt,name=identity_provider,json=identityProvider,proto3" json:"identity_provider,omitempty"`
+	ExternalUid      string                 `protobuf:"bytes,3,opt,name=external_uid,json=externalUid,proto3" json:"external_uid,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *LinkedIdentity) Reset() {
@@ -3160,12 +2911,9 @@ func (x *LinkedIdentity) GetExternalUid() string {
 	return ""
 }
 
-// Request message for UserService.ListLinkedIdentities.
 type ListLinkedIdentitiesRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The user whose linked identities are listed.
-	// Format: users/{user}
-	Parent        string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Parent        string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3207,11 +2955,9 @@ func (x *ListLinkedIdentitiesRequest) GetParent() string {
 	return ""
 }
 
-// Response message for UserService.ListLinkedIdentities.
 type ListLinkedIdentitiesResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The linked identities.
-	LinkedIdentities []*LinkedIdentity `protobuf:"bytes,1,rep,name=linked_identities,json=linkedIdentities,proto3" json:"linked_identities,omitempty"`
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	LinkedIdentities []*LinkedIdentity      `protobuf:"bytes,1,rep,name=linked_identities,json=linkedIdentities,proto3" json:"linked_identities,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -3253,12 +2999,9 @@ func (x *ListLinkedIdentitiesResponse) GetLinkedIdentities() []*LinkedIdentity {
 	return nil
 }
 
-// Request message for UserService.GetLinkedIdentity.
 type GetLinkedIdentityRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The resource name of the linked identity.
-	// Format: users/{user}/linkedIdentities/{linked_identity}
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3300,24 +3043,15 @@ func (x *GetLinkedIdentityRequest) GetName() string {
 	return ""
 }
 
-// Request message for UserService.CreateLinkedIdentity.
 type CreateLinkedIdentityRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The user who owns the linked identity. Must be the caller.
-	// Format: users/{user}
-	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
-	// Required. The identity provider to link.
-	// Format: identity-providers/{idp}
-	IdentityProvider string `protobuf:"bytes,2,opt,name=identity_provider,json=identityProvider,proto3" json:"identity_provider,omitempty"`
-	// Required. The authorization code from the identity provider.
-	Code string `protobuf:"bytes,3,opt,name=code,proto3" json:"code,omitempty"`
-	// Required. The redirect URI used in the OAuth flow.
-	// When the instance URL is configured, it must be that URL's `/auth/callback`.
-	RedirectUri string `protobuf:"bytes,4,opt,name=redirect_uri,json=redirectUri,proto3" json:"redirect_uri,omitempty"`
-	// Optional. The PKCE code verifier used in the OAuth flow.
-	CodeVerifier  string `protobuf:"bytes,5,opt,name=code_verifier,json=codeVerifier,proto3" json:"code_verifier,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	Parent           string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	IdentityProvider string                 `protobuf:"bytes,2,opt,name=identity_provider,json=identityProvider,proto3" json:"identity_provider,omitempty"`
+	Code             string                 `protobuf:"bytes,3,opt,name=code,proto3" json:"code,omitempty"`
+	RedirectUri      string                 `protobuf:"bytes,4,opt,name=redirect_uri,json=redirectUri,proto3" json:"redirect_uri,omitempty"`
+	CodeVerifier     string                 `protobuf:"bytes,5,opt,name=code_verifier,json=codeVerifier,proto3" json:"code_verifier,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *CreateLinkedIdentityRequest) Reset() {
@@ -3385,12 +3119,9 @@ func (x *CreateLinkedIdentityRequest) GetCodeVerifier() string {
 	return ""
 }
 
-// Request message for UserService.DeleteLinkedIdentity.
 type DeleteLinkedIdentityRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The resource name of the linked identity to delete.
-	// Format: users/{user}/linkedIdentities/{linked_identity}
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3432,21 +3163,12 @@ func (x *DeleteLinkedIdentityRequest) GetName() string {
 	return ""
 }
 
-// PersonalAccessToken is a long-lived token for API and script access.
-// PATs are distinct from short-lived JWT access tokens used for session
-// authentication.
 type PersonalAccessToken struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Identifier. The resource name of the personal access token.
-	// Format: users/{user}/personalAccessTokens/{personal_access_token}
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// Optional. The description of the token.
-	Description string `protobuf:"bytes,2,opt,name=description,proto3" json:"description,omitempty"`
-	// Output only. The creation time.
-	CreateTime *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
-	// Optional. The expiration time. Unset means the token never expires.
-	ExpireTime *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=expire_time,json=expireTime,proto3" json:"expire_time,omitempty"`
-	// Output only. The time the token was last used.
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Description   string                 `protobuf:"bytes,2,opt,name=description,proto3" json:"description,omitempty"`
+	CreateTime    *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
+	ExpireTime    *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=expire_time,json=expireTime,proto3" json:"expire_time,omitempty"`
 	LastUseTime   *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=last_use_time,json=lastUseTime,proto3" json:"last_use_time,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -3517,18 +3239,11 @@ func (x *PersonalAccessToken) GetLastUseTime() *timestamppb.Timestamp {
 	return nil
 }
 
-// Request message for UserService.ListPersonalAccessTokens.
 type ListPersonalAccessTokensRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The user whose personal access tokens are listed.
-	// Format: users/{user}
-	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
-	// Optional. The maximum number of tokens to return. The service may return
-	// fewer. Currently ignored; all tokens are returned in one page.
-	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	// Optional. A page token from a previous call. Provide it to retrieve the
-	// next page.
-	PageToken     string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Parent        string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	PageSize      int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken     string                 `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3584,15 +3299,12 @@ func (x *ListPersonalAccessTokensRequest) GetPageToken() string {
 	return ""
 }
 
-// Response message for UserService.ListPersonalAccessTokens.
 type ListPersonalAccessTokensResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The personal access tokens, without their token values.
+	state                protoimpl.MessageState `protogen:"open.v1"`
 	PersonalAccessTokens []*PersonalAccessToken `protobuf:"bytes,1,rep,name=personal_access_tokens,json=personalAccessTokens,proto3" json:"personal_access_tokens,omitempty"`
-	// A token to retrieve the next page. Empty when there are no more pages.
-	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	NextPageToken        string                 `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *ListPersonalAccessTokensResponse) Reset() {
@@ -3639,17 +3351,11 @@ func (x *ListPersonalAccessTokensResponse) GetNextPageToken() string {
 	return ""
 }
 
-// Request message for UserService.CreatePersonalAccessToken.
 type CreatePersonalAccessTokenRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The user who owns the token. Must be the caller.
-	// Format: users/{user}
-	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
-	// Optional. The description of the token.
-	Description string `protobuf:"bytes,2,opt,name=description,proto3" json:"description,omitempty"`
-	// Optional. The lifetime of the token in days. 0 means the token never
-	// expires.
-	ExpiresInDays int32 `protobuf:"varint,3,opt,name=expires_in_days,json=expiresInDays,proto3" json:"expires_in_days,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Parent        string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	Description   string                 `protobuf:"bytes,2,opt,name=description,proto3" json:"description,omitempty"`
+	ExpiresInDays int32                  `protobuf:"varint,3,opt,name=expires_in_days,json=expiresInDays,proto3" json:"expires_in_days,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3705,15 +3411,12 @@ func (x *CreatePersonalAccessTokenRequest) GetExpiresInDays() int32 {
 	return 0
 }
 
-// Response message for UserService.CreatePersonalAccessToken.
 type CreatePersonalAccessTokenResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The personal access token metadata.
-	PersonalAccessToken *PersonalAccessToken `protobuf:"bytes,1,opt,name=personal_access_token,json=personalAccessToken,proto3" json:"personal_access_token,omitempty"`
-	// The token value. This is the only time it is returned.
-	Token         string `protobuf:"bytes,2,opt,name=token,proto3" json:"token,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state               protoimpl.MessageState `protogen:"open.v1"`
+	PersonalAccessToken *PersonalAccessToken   `protobuf:"bytes,1,opt,name=personal_access_token,json=personalAccessToken,proto3" json:"personal_access_token,omitempty"`
+	Token               string                 `protobuf:"bytes,2,opt,name=token,proto3" json:"token,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *CreatePersonalAccessTokenResponse) Reset() {
@@ -3760,12 +3463,9 @@ func (x *CreatePersonalAccessTokenResponse) GetToken() string {
 	return ""
 }
 
-// Request message for UserService.DeletePersonalAccessToken.
 type DeletePersonalAccessTokenRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The resource name of the personal access token to delete.
-	// Format: users/{user}/personalAccessTokens/{personal_access_token}
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3807,40 +3507,21 @@ func (x *DeletePersonalAccessTokenRequest) GetName() string {
 	return ""
 }
 
-// Request message for UserService.ImportMemos.
 type ImportMemosRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The user who receives the memos. Must be the caller.
-	// Format: users/{user}
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// Required. Start a new upload or continue an existing one.
-	//
+	Name  string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Types that are valid to be assigned to Upload:
 	//
 	//	*ImportMemosRequest_Spec
 	//	*ImportMemosRequest_UploadId
-	Upload isImportMemosRequest_Upload `protobuf_oneof:"upload"`
-	// Required. Zero-based byte offset at which data is written. Must equal the
-	// committed size, except when retrying the most recently accepted chunk
-	// with identical bytes and offset, which is accepted without writing again.
-	WriteOffset int64 `protobuf:"varint,4,opt,name=write_offset,json=writeOffset,proto3" json:"write_offset,omitempty"`
-	// Optional. Archive bytes, at most max_chunk_size long. With no data and
-	// finish_write false, the call reports progress without writing, and
-	// write_offset is ignored.
-	Data []byte `protobuf:"bytes,5,opt,name=data,proto3" json:"data,omitempty"`
-	// Optional. Finish the upload after writing data. The committed size must
-	// then equal total_size. The archive is validated and, unless
-	// validate_only is set, imported. Any later call for an imported upload
-	// returns the same report.
-	FinishWrite bool `protobuf:"varint,6,opt,name=finish_write,json=finishWrite,proto3" json:"finish_write,omitempty"`
-	// Optional. Read on the finishing call that imports. Unspecified means SKIP.
+	Upload         isImportMemosRequest_Upload       `protobuf_oneof:"upload"`
+	WriteOffset    int64                             `protobuf:"varint,4,opt,name=write_offset,json=writeOffset,proto3" json:"write_offset,omitempty"`
+	Data           []byte                            `protobuf:"bytes,5,opt,name=data,proto3" json:"data,omitempty"`
+	FinishWrite    bool                              `protobuf:"varint,6,opt,name=finish_write,json=finishWrite,proto3" json:"finish_write,omitempty"`
 	ConflictPolicy ImportMemosRequest_ConflictPolicy `protobuf:"varint,7,opt,name=conflict_policy,json=conflictPolicy,proto3,enum=memos.api.ImportMemosRequest_ConflictPolicy" json:"conflict_policy,omitempty"`
-	// Optional. On a finishing call, validate the archive and return the plan
-	// without importing. The upload stays staged so a later finishing call can
-	// import it.
-	ValidateOnly  bool `protobuf:"varint,8,opt,name=validate_only,json=validateOnly,proto3" json:"validate_only,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	ValidateOnly   bool                              `protobuf:"varint,8,opt,name=validate_only,json=validateOnly,proto3" json:"validate_only,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *ImportMemosRequest) Reset() {
@@ -3945,12 +3626,10 @@ type isImportMemosRequest_Upload interface {
 }
 
 type ImportMemosRequest_Spec struct {
-	// Starts a new upload. The same call may also carry data and finish_write.
 	Spec *ImportMemosSpec `protobuf:"bytes,2,opt,name=spec,proto3,oneof"`
 }
 
 type ImportMemosRequest_UploadId struct {
-	// Continues the upload identified by a previous response.
 	UploadId string `protobuf:"bytes,3,opt,name=upload_id,json=uploadId,proto3,oneof"`
 }
 
@@ -3958,17 +3637,11 @@ func (*ImportMemosRequest_Spec) isImportMemosRequest_Upload() {}
 
 func (*ImportMemosRequest_UploadId) isImportMemosRequest_Upload() {}
 
-// Response message for UserService.ImportMemos.
 type ImportMemosResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Opaque ID for subsequent calls. This is not a resource name.
-	UploadId string `protobuf:"bytes,1,opt,name=upload_id,json=uploadId,proto3" json:"upload_id,omitempty"`
-	// Number of archive bytes committed so far.
-	CommittedSize int64 `protobuf:"varint,2,opt,name=committed_size,json=committedSize,proto3" json:"committed_size,omitempty"`
-	// Maximum number of data bytes accepted in one call.
-	MaxChunkSize int32 `protobuf:"varint,3,opt,name=max_chunk_size,json=maxChunkSize,proto3" json:"max_chunk_size,omitempty"`
-	// Set once the upload has been finished.
-	//
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UploadId      string                 `protobuf:"bytes,1,opt,name=upload_id,json=uploadId,proto3" json:"upload_id,omitempty"`
+	CommittedSize int64                  `protobuf:"varint,2,opt,name=committed_size,json=committedSize,proto3" json:"committed_size,omitempty"`
+	MaxChunkSize  int32                  `protobuf:"varint,3,opt,name=max_chunk_size,json=maxChunkSize,proto3" json:"max_chunk_size,omitempty"`
 	// Types that are valid to be assigned to Result:
 	//
 	//	*ImportMemosResponse_Plan
@@ -4059,12 +3732,10 @@ type isImportMemosResponse_Result interface {
 }
 
 type ImportMemosResponse_Plan struct {
-	// What the import would do. Set by a finishing call with validate_only.
 	Plan *ImportMemosPlan `protobuf:"bytes,4,opt,name=plan,proto3,oneof"`
 }
 
 type ImportMemosResponse_Report struct {
-	// What the import did. Set by a finishing call that imported.
 	Report *ImportMemosReport `protobuf:"bytes,5,opt,name=report,proto3,oneof"`
 }
 
@@ -4072,11 +3743,9 @@ func (*ImportMemosResponse_Plan) isImportMemosResponse_Result() {}
 
 func (*ImportMemosResponse_Report) isImportMemosResponse_Result() {}
 
-// ImportMemosSpec describes a new memo import upload.
 type ImportMemosSpec struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Optional. Total size of the archive in bytes.
-	TotalSize     int64 `protobuf:"varint,1,opt,name=total_size,json=totalSize,proto3" json:"total_size,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TotalSize     int64                  `protobuf:"varint,1,opt,name=total_size,json=totalSize,proto3" json:"total_size,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4118,29 +3787,19 @@ func (x *ImportMemosSpec) GetTotalSize() int64 {
 	return 0
 }
 
-// ImportMemosPlan describes what importing a staged archive would do.
 type ImportMemosPlan struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// When the archive was written.
-	ExportTime *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=export_time,json=exportTime,proto3" json:"export_time,omitempty"`
-	// Username of the user who exported the archive.
-	Exporter string `protobuf:"bytes,2,opt,name=exporter,proto3" json:"exporter,omitempty"`
-	// The software that wrote the archive.
-	Generator string `protobuf:"bytes,3,opt,name=generator,proto3" json:"generator,omitempty"`
-	// Number of memo records in the archive.
-	MemoCount int32 `protobuf:"varint,4,opt,name=memo_count,json=memoCount,proto3" json:"memo_count,omitempty"`
-	// Number of attachment files in the archive.
-	AttachmentCount int32 `protobuf:"varint,5,opt,name=attachment_count,json=attachmentCount,proto3" json:"attachment_count,omitempty"`
-	// Memos whose UID nobody on the instance holds.
-	New int32 `protobuf:"varint,6,opt,name=new,proto3" json:"new,omitempty"`
-	// Memos the user already holds; the conflict policy applies to them.
-	Existing int32 `protobuf:"varint,7,opt,name=existing,proto3" json:"existing,omitempty"`
-	// Memos whose UID another account holds; they are imported under fresh UIDs.
-	Renamed int32 `protobuf:"varint,8,opt,name=renamed,proto3" json:"renamed,omitempty"`
-	// Deviations the archive reader corrected while validating.
-	Warnings      []*ImportMemosIssue `protobuf:"bytes,9,rep,name=warnings,proto3" json:"warnings,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	ExportTime      *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=export_time,json=exportTime,proto3" json:"export_time,omitempty"`
+	Exporter        string                 `protobuf:"bytes,2,opt,name=exporter,proto3" json:"exporter,omitempty"`
+	Generator       string                 `protobuf:"bytes,3,opt,name=generator,proto3" json:"generator,omitempty"`
+	MemoCount       int32                  `protobuf:"varint,4,opt,name=memo_count,json=memoCount,proto3" json:"memo_count,omitempty"`
+	AttachmentCount int32                  `protobuf:"varint,5,opt,name=attachment_count,json=attachmentCount,proto3" json:"attachment_count,omitempty"`
+	New             int32                  `protobuf:"varint,6,opt,name=new,proto3" json:"new,omitempty"`
+	Existing        int32                  `protobuf:"varint,7,opt,name=existing,proto3" json:"existing,omitempty"`
+	Renamed         int32                  `protobuf:"varint,8,opt,name=renamed,proto3" json:"renamed,omitempty"`
+	Warnings        []*ImportMemosIssue    `protobuf:"bytes,9,rep,name=warnings,proto3" json:"warnings,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *ImportMemosPlan) Reset() {
@@ -4236,21 +3895,14 @@ func (x *ImportMemosPlan) GetWarnings() []*ImportMemosIssue {
 	return nil
 }
 
-// ImportMemosReport is the outcome of an import.
 type ImportMemosReport struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Number of memos created.
-	Created int32 `protobuf:"varint,1,opt,name=created,proto3" json:"created,omitempty"`
-	// Number of existing memos replaced under the REPLACE policy.
-	Updated int32 `protobuf:"varint,2,opt,name=updated,proto3" json:"updated,omitempty"`
-	// Number of existing memos left untouched under the SKIP policy.
-	Skipped int32 `protobuf:"varint,3,opt,name=skipped,proto3" json:"skipped,omitempty"`
-	// Number of memos that could not be imported.
-	Failed int32 `protobuf:"varint,4,opt,name=failed,proto3" json:"failed,omitempty"`
-	// Deviations the importer corrected or tolerated.
-	Warnings []*ImportMemosIssue `protobuf:"bytes,5,rep,name=warnings,proto3" json:"warnings,omitempty"`
-	// One entry per failed memo, with the reason.
-	Failures      []*ImportMemosIssue `protobuf:"bytes,6,rep,name=failures,proto3" json:"failures,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Created       int32                  `protobuf:"varint,1,opt,name=created,proto3" json:"created,omitempty"`
+	Updated       int32                  `protobuf:"varint,2,opt,name=updated,proto3" json:"updated,omitempty"`
+	Skipped       int32                  `protobuf:"varint,3,opt,name=skipped,proto3" json:"skipped,omitempty"`
+	Failed        int32                  `protobuf:"varint,4,opt,name=failed,proto3" json:"failed,omitempty"`
+	Warnings      []*ImportMemosIssue    `protobuf:"bytes,5,rep,name=warnings,proto3" json:"warnings,omitempty"`
+	Failures      []*ImportMemosIssue    `protobuf:"bytes,6,rep,name=failures,proto3" json:"failures,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4327,14 +3979,10 @@ func (x *ImportMemosReport) GetFailures() []*ImportMemosIssue {
 	return nil
 }
 
-// ImportMemosIssue is one warning or failure of an import, tied to the memo
-// UID from the archive when there is one.
 type ImportMemosIssue struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The archive memo UID the issue concerns, if any.
-	MemoUid string `protobuf:"bytes,1,opt,name=memo_uid,json=memoUid,proto3" json:"memo_uid,omitempty"`
-	// A description of the issue.
-	Message       string `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	MemoUid       string                 `protobuf:"bytes,1,opt,name=memo_uid,json=memoUid,proto3" json:"memo_uid,omitempty"`
+	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4383,20 +4031,12 @@ func (x *ImportMemosIssue) GetMessage() string {
 	return ""
 }
 
-// GeneralSetting holds general user preferences.
 type UserSetting_GeneralSetting struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Optional. The preferred locale of the user.
-	Locale string `protobuf:"bytes,1,opt,name=locale,proto3" json:"locale,omitempty"`
-	// Optional. The default visibility of new memos: PRIVATE, PROTECTED or
-	// PUBLIC.
-	MemoVisibility string `protobuf:"bytes,2,opt,name=memo_visibility,json=memoVisibility,proto3" json:"memo_visibility,omitempty"`
-	// Optional. The preferred theme of the user. This references a CSS file in
-	// the web/public/themes/ directory. If not set, the default theme is used.
-	Theme string `protobuf:"bytes,3,opt,name=theme,proto3" json:"theme,omitempty"`
-	// Optional. Whether the official client should save metadata from future
-	// media uploads.
-	SaveMediaMetadata bool `protobuf:"varint,4,opt,name=save_media_metadata,json=saveMediaMetadata,proto3" json:"save_media_metadata,omitempty"`
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	Locale            string                 `protobuf:"bytes,1,opt,name=locale,proto3" json:"locale,omitempty"`
+	MemoVisibility    string                 `protobuf:"bytes,2,opt,name=memo_visibility,json=memoVisibility,proto3" json:"memo_visibility,omitempty"`
+	Theme             string                 `protobuf:"bytes,3,opt,name=theme,proto3" json:"theme,omitempty"`
+	SaveMediaMetadata bool                   `protobuf:"varint,4,opt,name=save_media_metadata,json=saveMediaMetadata,proto3" json:"save_media_metadata,omitempty"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
@@ -4459,11 +4099,9 @@ func (x *UserSetting_GeneralSetting) GetSaveMediaMetadata() bool {
 	return false
 }
 
-// WebhooksSetting holds a user's webhooks.
 type UserSetting_WebhooksSetting struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The user's webhooks.
-	Webhooks      []*UserWebhook `protobuf:"bytes,1,rep,name=webhooks,proto3" json:"webhooks,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Webhooks      []*UserWebhook         `protobuf:"bytes,1,rep,name=webhooks,proto3" json:"webhooks,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4505,11 +4143,8 @@ func (x *UserSetting_WebhooksSetting) GetWebhooks() []*UserWebhook {
 	return nil
 }
 
-// TagsSetting holds user-specific tag metadata.
 type UserSetting_TagsSetting struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Optional. Map of tag name pattern to tag metadata. Each key is treated as
-	// an anchored regular expression (^pattern$).
+	state         protoimpl.MessageState              `protogen:"open.v1"`
 	Tags          map[string]*UserSetting_TagMetadata `protobuf:"bytes,1,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -4552,16 +4187,12 @@ func (x *UserSetting_TagsSetting) GetTags() map[string]*UserSetting_TagMetadata 
 	return nil
 }
 
-// TagMetadata holds user-specific display rules for a tag.
 type UserSetting_TagMetadata struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Optional. The background color of the tag label. When unset, the default
-	// tag color is used.
-	BackgroundColor *color.Color `protobuf:"bytes,1,opt,name=background_color,json=backgroundColor,proto3" json:"background_color,omitempty"`
-	// Optional. Whether memos with this tag have their content blurred.
-	BlurContent   bool `protobuf:"varint,2,opt,name=blur_content,json=blurContent,proto3" json:"blur_content,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	BackgroundColor *color.Color           `protobuf:"bytes,1,opt,name=background_color,json=backgroundColor,proto3" json:"background_color,omitempty"`
+	BlurContent     bool                   `protobuf:"varint,2,opt,name=blur_content,json=blurContent,proto3" json:"blur_content,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *UserSetting_TagMetadata) Reset() {
@@ -4608,13 +4239,9 @@ func (x *UserSetting_TagMetadata) GetBlurContent() bool {
 	return false
 }
 
-// EditorSetting holds the user's memo editor preferences.
 type UserSetting_EditorSetting struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Optional. Whether the official client's memo editor uses source mode,
-	// which shows and edits memos as Markdown text instead of formatted text.
-	// The official client calls this "Markdown mode".
-	SourceMode    bool `protobuf:"varint,1,opt,name=source_mode,json=sourceMode,proto3" json:"source_mode,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SourceMode    bool                   `protobuf:"varint,1,opt,name=source_mode,json=sourceMode,proto3" json:"source_mode,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4656,17 +4283,12 @@ func (x *UserSetting_EditorSetting) GetSourceMode() bool {
 	return false
 }
 
-// MemoTypeStats counts memos by the kind of content they contain.
 type UserStats_MemoTypeStats struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The number of memos that contain a link.
-	LinkCount int32 `protobuf:"varint,1,opt,name=link_count,json=linkCount,proto3" json:"link_count,omitempty"`
-	// The number of memos that contain code.
-	CodeCount int32 `protobuf:"varint,2,opt,name=code_count,json=codeCount,proto3" json:"code_count,omitempty"`
-	// The number of memos that contain a task list.
-	TodoCount int32 `protobuf:"varint,3,opt,name=todo_count,json=todoCount,proto3" json:"todo_count,omitempty"`
-	// The number of memos that contain incomplete tasks.
-	UndoCount     int32 `protobuf:"varint,4,opt,name=undo_count,json=undoCount,proto3" json:"undo_count,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	LinkCount     int32                  `protobuf:"varint,1,opt,name=link_count,json=linkCount,proto3" json:"link_count,omitempty"`
+	CodeCount     int32                  `protobuf:"varint,2,opt,name=code_count,json=codeCount,proto3" json:"code_count,omitempty"`
+	TodoCount     int32                  `protobuf:"varint,3,opt,name=todo_count,json=todoCount,proto3" json:"todo_count,omitempty"`
+	UndoCount     int32                  `protobuf:"varint,4,opt,name=undo_count,json=undoCount,proto3" json:"undo_count,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4729,19 +4351,14 @@ func (x *UserStats_MemoTypeStats) GetUndoCount() int32 {
 	return 0
 }
 
-// Limits is the limit for each metric. An unset limit is unlimited, as is 0.
 type UserUsage_Limits struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The number of memos the user may have created.
-	MemoCount *int64 `protobuf:"varint,1,opt,name=memo_count,json=memoCount,proto3,oneof" json:"memo_count,omitempty"`
-	// The UTF-8 size in bytes of one memo's content.
-	MemoContentBytes *int64 `protobuf:"varint,2,opt,name=memo_content_bytes,json=memoContentBytes,proto3,oneof" json:"memo_content_bytes,omitempty"`
-	// The total size in bytes of the user's uploads.
-	StorageBytes *int64 `protobuf:"varint,3,opt,name=storage_bytes,json=storageBytes,proto3,oneof" json:"storage_bytes,omitempty"`
-	// The size in bytes of one uploaded file.
-	UploadBytes   *int64 `protobuf:"varint,4,opt,name=upload_bytes,json=uploadBytes,proto3,oneof" json:"upload_bytes,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	MemoCount        *int64                 `protobuf:"varint,1,opt,name=memo_count,json=memoCount,proto3,oneof" json:"memo_count,omitempty"`
+	MemoContentBytes *int64                 `protobuf:"varint,2,opt,name=memo_content_bytes,json=memoContentBytes,proto3,oneof" json:"memo_content_bytes,omitempty"`
+	StorageBytes     *int64                 `protobuf:"varint,3,opt,name=storage_bytes,json=storageBytes,proto3,oneof" json:"storage_bytes,omitempty"`
+	UploadBytes      *int64                 `protobuf:"varint,4,opt,name=upload_bytes,json=uploadBytes,proto3,oneof" json:"upload_bytes,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *UserUsage_Limits) Reset() {
@@ -4802,11 +4419,8 @@ func (x *UserUsage_Limits) GetUploadBytes() int64 {
 	return 0
 }
 
-// Icon is the display icon of a memo view.
 type MemoView_Icon struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The icon value.
-	//
 	// Types that are valid to be assigned to Value:
 	//
 	//	*MemoView_Icon_Emoji
@@ -4876,12 +4490,10 @@ type isMemoView_Icon_Value interface {
 }
 
 type MemoView_Icon_Emoji struct {
-	// A Unicode emoji sequence.
 	Emoji string `protobuf:"bytes,1,opt,name=emoji,proto3,oneof"`
 }
 
 type MemoView_Icon_Lucide struct {
-	// A canonical Lucide icon name, such as "leaf".
 	Lucide string `protobuf:"bytes,2,opt,name=lucide,proto3,oneof"`
 }
 
@@ -4889,19 +4501,12 @@ func (*MemoView_Icon_Emoji) isMemoView_Icon_Value() {}
 
 func (*MemoView_Icon_Lucide) isMemoView_Icon_Value() {}
 
-// MemoCommentPayload holds the details of a MEMO_COMMENT notification.
 type UserNotification_MemoCommentPayload struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The comment memo.
-	// Format: memos/{memo}
-	Memo string `protobuf:"bytes,1,opt,name=memo,proto3" json:"memo,omitempty"`
-	// The memo that was commented on.
-	// Format: memos/{memo}
-	RelatedMemo string `protobuf:"bytes,2,opt,name=related_memo,json=relatedMemo,proto3" json:"related_memo,omitempty"`
-	// Preview text of the comment memo.
-	MemoSnippet string `protobuf:"bytes,3,opt,name=memo_snippet,json=memoSnippet,proto3" json:"memo_snippet,omitempty"`
-	// Preview text of the related memo.
-	RelatedMemoSnippet string `protobuf:"bytes,4,opt,name=related_memo_snippet,json=relatedMemoSnippet,proto3" json:"related_memo_snippet,omitempty"`
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	Memo               string                 `protobuf:"bytes,1,opt,name=memo,proto3" json:"memo,omitempty"`
+	RelatedMemo        string                 `protobuf:"bytes,2,opt,name=related_memo,json=relatedMemo,proto3" json:"related_memo,omitempty"`
+	MemoSnippet        string                 `protobuf:"bytes,3,opt,name=memo_snippet,json=memoSnippet,proto3" json:"memo_snippet,omitempty"`
+	RelatedMemoSnippet string                 `protobuf:"bytes,4,opt,name=related_memo_snippet,json=relatedMemoSnippet,proto3" json:"related_memo_snippet,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -4964,19 +4569,12 @@ func (x *UserNotification_MemoCommentPayload) GetRelatedMemoSnippet() string {
 	return ""
 }
 
-// MemoMentionPayload holds the details of a MEMO_MENTION notification.
 type UserNotification_MemoMentionPayload struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The memo that contains the mention.
-	// Format: memos/{memo}
-	Memo string `protobuf:"bytes,1,opt,name=memo,proto3" json:"memo,omitempty"`
-	// The related parent memo when the mention was created in a comment.
-	// Format: memos/{memo}
-	RelatedMemo string `protobuf:"bytes,2,opt,name=related_memo,json=relatedMemo,proto3" json:"related_memo,omitempty"`
-	// Preview text of the memo that contains the mention.
-	MemoSnippet string `protobuf:"bytes,3,opt,name=memo_snippet,json=memoSnippet,proto3" json:"memo_snippet,omitempty"`
-	// Preview text of the related parent memo.
-	RelatedMemoSnippet string `protobuf:"bytes,4,opt,name=related_memo_snippet,json=relatedMemoSnippet,proto3" json:"related_memo_snippet,omitempty"`
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	Memo               string                 `protobuf:"bytes,1,opt,name=memo,proto3" json:"memo,omitempty"`
+	RelatedMemo        string                 `protobuf:"bytes,2,opt,name=related_memo,json=relatedMemo,proto3" json:"related_memo,omitempty"`
+	MemoSnippet        string                 `protobuf:"bytes,3,opt,name=memo_snippet,json=memoSnippet,proto3" json:"memo_snippet,omitempty"`
+	RelatedMemoSnippet string                 `protobuf:"bytes,4,opt,name=related_memo_snippet,json=relatedMemoSnippet,proto3" json:"related_memo_snippet,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -5039,21 +4637,14 @@ func (x *UserNotification_MemoMentionPayload) GetRelatedMemoSnippet() string {
 	return ""
 }
 
-// SpaceInvitationPayload holds the details of a SPACE_INVITATION
-// notification.
 type UserNotification_SpaceInvitationPayload struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The invitation.
-	// Format: spaces/{space}/invitations/{invitation}
-	SpaceInvitation string `protobuf:"bytes,1,opt,name=space_invitation,json=spaceInvitation,proto3" json:"space_invitation,omitempty"`
-	// The read-only Space summary carried by the invitation.
-	Space *Space `protobuf:"bytes,2,opt,name=space,proto3" json:"space,omitempty"`
-	// The role the invitation offers.
-	Role SpaceMember_Role `protobuf:"varint,3,opt,name=role,proto3,enum=memos.api.SpaceMember_Role" json:"role,omitempty"`
-	// The current state of the invitation for the receiver.
-	State         UserNotification_SpaceInvitationPayload_InvitationState `protobuf:"varint,4,opt,name=state,proto3,enum=memos.api.UserNotification_SpaceInvitationPayload_InvitationState" json:"state,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state           protoimpl.MessageState                                  `protogen:"open.v1"`
+	SpaceInvitation string                                                  `protobuf:"bytes,1,opt,name=space_invitation,json=spaceInvitation,proto3" json:"space_invitation,omitempty"`
+	Space           *Space                                                  `protobuf:"bytes,2,opt,name=space,proto3" json:"space,omitempty"`
+	Role            SpaceMember_Role                                        `protobuf:"varint,3,opt,name=role,proto3,enum=memos.api.SpaceMember_Role" json:"role,omitempty"`
+	State           UserNotification_SpaceInvitationPayload_InvitationState `protobuf:"varint,4,opt,name=state,proto3,enum=memos.api.UserNotification_SpaceInvitationPayload_InvitationState" json:"state,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *UserNotification_SpaceInvitationPayload) Reset() {
@@ -5114,88 +4705,180 @@ func (x *UserNotification_SpaceInvitationPayload) GetState() UserNotification_Sp
 	return UserNotification_SpaceInvitationPayload_STATE_UNSPECIFIED
 }
 
+type UserNotification_SpaceHandoverPayload struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SpaceHandover string                 `protobuf:"bytes,1,opt,name=space_handover,json=spaceHandover,proto3" json:"space_handover,omitempty"`
+	Space         *Space                 `protobuf:"bytes,2,opt,name=space,proto3" json:"space,omitempty"`
+	State         SpaceHandover_Status   `protobuf:"varint,3,opt,name=state,proto3,enum=memos.api.SpaceHandover_Status" json:"state,omitempty"`
+	FromUser      string                 `protobuf:"bytes,4,opt,name=from_user,json=fromUser,proto3" json:"from_user,omitempty"`
+	ToUser        string                 `protobuf:"bytes,5,opt,name=to_user,json=toUser,proto3" json:"to_user,omitempty"`
+	CreateTime    *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
+	ResolveTime   *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=resolve_time,json=resolveTime,proto3" json:"resolve_time,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UserNotification_SpaceHandoverPayload) Reset() {
+	*x = UserNotification_SpaceHandoverPayload{}
+	mi := &file_api_user_service_proto_msgTypes[73]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserNotification_SpaceHandoverPayload) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserNotification_SpaceHandoverPayload) ProtoMessage() {}
+
+func (x *UserNotification_SpaceHandoverPayload) ProtoReflect() protoreflect.Message {
+	mi := &file_api_user_service_proto_msgTypes[73]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserNotification_SpaceHandoverPayload.ProtoReflect.Descriptor instead.
+func (*UserNotification_SpaceHandoverPayload) Descriptor() ([]byte, []int) {
+	return file_api_user_service_proto_rawDescGZIP(), []int{29, 3}
+}
+
+func (x *UserNotification_SpaceHandoverPayload) GetSpaceHandover() string {
+	if x != nil {
+		return x.SpaceHandover
+	}
+	return ""
+}
+
+func (x *UserNotification_SpaceHandoverPayload) GetSpace() *Space {
+	if x != nil {
+		return x.Space
+	}
+	return nil
+}
+
+func (x *UserNotification_SpaceHandoverPayload) GetState() SpaceHandover_Status {
+	if x != nil {
+		return x.State
+	}
+	return SpaceHandover_STATUS_UNSPECIFIED
+}
+
+func (x *UserNotification_SpaceHandoverPayload) GetFromUser() string {
+	if x != nil {
+		return x.FromUser
+	}
+	return ""
+}
+
+func (x *UserNotification_SpaceHandoverPayload) GetToUser() string {
+	if x != nil {
+		return x.ToUser
+	}
+	return ""
+}
+
+func (x *UserNotification_SpaceHandoverPayload) GetCreateTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreateTime
+	}
+	return nil
+}
+
+func (x *UserNotification_SpaceHandoverPayload) GetResolveTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ResolveTime
+	}
+	return nil
+}
+
 var File_api_user_service_proto protoreflect.FileDescriptor
 
 const file_api_user_service_proto_rawDesc = "" +
 	"\n" +
-	"\x16api/user_service.proto\x12\tmemos.api\x1a\x10api/common.proto\x1a\x17api/space_service.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/type/color.proto\"\xb2\x04\n" +
-	"\x04User\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12\x1f\n" +
-	"\busername\x18\x02 \x01(\tB\x03\xe0A\x02R\busername\x12&\n" +
-	"\fdisplay_name\x18\x03 \x01(\tB\x03\xe0A\x01R\vdisplayName\x12\x19\n" +
-	"\x05email\x18\x04 \x01(\tB\x03\xe0A\x01R\x05email\x12\"\n" +
+	"\x16api/user_service.proto\x12\tmemos.api\x1a\x10api/common.proto\x1a\x17api/space_service.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/type/color.proto\"\xbd\x04\n" +
+	"\x04User\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12 \n" +
+	"\busername\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\busername\x12'\n" +
+	"\fdisplay_name\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\vdisplayName\x12\x1a\n" +
+	"\x05email\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\x05email\x12#\n" +
 	"\n" +
-	"avatar_url\x18\x05 \x01(\tB\x03\xe0A\x01R\tavatarUrl\x12%\n" +
-	"\vdescription\x18\x06 \x01(\tB\x03\xe0A\x01R\vdescription\x12\x1f\n" +
-	"\bpassword\x18\a \x01(\tB\x03\xe0A\x04R\bpassword\x12-\n" +
-	"\x04role\x18\b \x01(\x0e2\x14.memos.api.User.RoleB\x03\xe0A\x02R\x04role\x12+\n" +
-	"\x05state\x18\t \x01(\x0e2\x10.memos.api.StateB\x03\xe0A\x02R\x05state\x12@\n" +
+	"avatar_url\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\tavatarUrl\x12&\n" +
+	"\vdescription\x18\x06 \x01(\tB\x04\xe2A\x01\x01R\vdescription\x12 \n" +
+	"\bpassword\x18\a \x01(\tB\x04\xe2A\x01\x04R\bpassword\x12.\n" +
+	"\x04role\x18\b \x01(\x0e2\x14.memos.api.User.RoleB\x04\xe2A\x01\x02R\x04role\x12,\n" +
+	"\x05state\x18\t \x01(\x0e2\x10.memos.api.StateB\x04\xe2A\x01\x02R\x05state\x12A\n" +
 	"\vcreate_time\x18\n" +
-	" \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\v \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
+	" \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\v \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"updateTime\"1\n" +
 	"\x04Role\x12\x14\n" +
 	"\x10ROLE_UNSPECIFIED\x10\x00\x12\t\n" +
 	"\x05ADMIN\x10\x01\x12\b\n" +
 	"\x04USER\x10\x02:.\xeaA+\n" +
-	"\x0ememos.api/User\x12\fusers/{user}*\x05users2\x04user\"\x9d\x01\n" +
-	"\x10ListUsersRequest\x12 \n" +
-	"\tpage_size\x18\x01 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x0ememos.api/User\x12\fusers/{user}*\x05users2\x04user\"\xa1\x01\n" +
+	"\x10ListUsersRequest\x12!\n" +
+	"\tpage_size\x18\x01 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x02 \x01(\tB\x03\xe0A\x01R\tpageToken\x12\x1b\n" +
-	"\x06filter\x18\x03 \x01(\tB\x03\xe0A\x01R\x06filter\x12&\n" +
-	"\fshow_deleted\x18\x04 \x01(\bB\x03\xe0A\x01R\vshowDeleted\"b\n" +
+	"page_token\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12\x1c\n" +
+	"\x06filter\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\x06filter\x12'\n" +
+	"\fshow_deleted\x18\x04 \x01(\bB\x04\xe2A\x01\x01R\vshowDeleted\"b\n" +
 	"\x11ListUsersResponse\x12%\n" +
 	"\x05users\x18\x01 \x03(\v2\x0f.memos.api.UserR\x05users\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"z\n" +
-	"\x0eGetUserRequest\x12*\n" +
-	"\x04name\x18\x01 \x01(\tB\x16\xe0A\x02\xfaA\x10\n" +
-	"\x0ememos.api/UserR\x04name\x12<\n" +
-	"\tread_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x01R\breadMask\"D\n" +
-	"\x14BatchGetUsersRequest\x12,\n" +
-	"\x05names\x18\x01 \x03(\tB\x16\xe0A\x02\xfaA\x10\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"|\n" +
+	"\x0eGetUserRequest\x12+\n" +
+	"\x04name\x18\x01 \x01(\tB\x17\xe2A\x01\x02\xfaA\x10\n" +
+	"\x0ememos.api/UserR\x04name\x12=\n" +
+	"\tread_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\breadMask\"E\n" +
+	"\x14BatchGetUsersRequest\x12-\n" +
+	"\x05names\x18\x01 \x03(\tB\x17\xe2A\x01\x02\xfaA\x10\n" +
 	"\x0ememos.api/UserR\x05names\">\n" +
 	"\x15BatchGetUsersResponse\x12%\n" +
-	"\x05users\x18\x01 \x03(\v2\x0f.memos.api.UserR\x05users\"\xac\x01\n" +
-	"\x11CreateUserRequest\x12+\n" +
-	"\x04user\x18\x01 \x01(\v2\x0f.memos.api.UserB\x06\xe0A\x02\xe0A\x04R\x04user\x12\x1c\n" +
-	"\auser_id\x18\x02 \x01(\tB\x03\xe0A\x01R\x06userId\x12(\n" +
-	"\rvalidate_only\x18\x03 \x01(\bB\x03\xe0A\x01R\fvalidateOnly\x12\"\n" +
+	"\x05users\x18\x01 \x03(\v2\x0f.memos.api.UserR\x05users\"\xae\x01\n" +
+	"\x11CreateUserRequest\x12*\n" +
+	"\x04user\x18\x01 \x01(\v2\x0f.memos.api.UserB\x05\xe2A\x02\x02\x04R\x04user\x12\x1d\n" +
+	"\auser_id\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x06userId\x12)\n" +
+	"\rvalidate_only\x18\x03 \x01(\bB\x04\xe2A\x01\x01R\fvalidateOnly\x12#\n" +
 	"\n" +
-	"request_id\x18\x04 \x01(\tB\x03\xe0A\x01R\trequestId\"\xa9\x01\n" +
-	"\x11UpdateUserRequest\x12(\n" +
-	"\x04user\x18\x01 \x01(\v2\x0f.memos.api.UserB\x03\xe0A\x02R\x04user\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\x12(\n" +
-	"\rallow_missing\x18\x03 \x01(\bB\x03\xe0A\x01R\fallowMissing\"Z\n" +
-	"\x11DeleteUserRequest\x12*\n" +
-	"\x04name\x18\x01 \x01(\tB\x16\xe0A\x02\xfaA\x10\n" +
-	"\x0ememos.api/UserR\x04name\x12\x19\n" +
-	"\x05force\x18\x02 \x01(\bB\x03\xe0A\x01R\x05force\"\xee\b\n" +
-	"\vUserSetting\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12P\n" +
+	"request_id\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\trequestId\"\xac\x01\n" +
+	"\x11UpdateUserRequest\x12)\n" +
+	"\x04user\x18\x01 \x01(\v2\x0f.memos.api.UserB\x04\xe2A\x01\x02R\x04user\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\x12)\n" +
+	"\rallow_missing\x18\x03 \x01(\bB\x04\xe2A\x01\x01R\fallowMissing\"\\\n" +
+	"\x11DeleteUserRequest\x12+\n" +
+	"\x04name\x18\x01 \x01(\tB\x17\xe2A\x01\x02\xfaA\x10\n" +
+	"\x0ememos.api/UserR\x04name\x12\x1a\n" +
+	"\x05force\x18\x02 \x01(\bB\x04\xe2A\x01\x01R\x05force\"\xf7\b\n" +
+	"\vUserSetting\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12P\n" +
 	"\x0fgeneral_setting\x18\x02 \x01(\v2%.memos.api.UserSetting.GeneralSettingH\x00R\x0egeneralSetting\x12S\n" +
 	"\x10webhooks_setting\x18\x03 \x01(\v2&.memos.api.UserSetting.WebhooksSettingH\x00R\x0fwebhooksSetting\x12G\n" +
 	"\ftags_setting\x18\x04 \x01(\v2\".memos.api.UserSetting.TagsSettingH\x00R\vtagsSetting\x12M\n" +
-	"\x0eeditor_setting\x18\x05 \x01(\v2$.memos.api.UserSetting.EditorSettingH\x00R\reditorSetting\x1a\xab\x01\n" +
-	"\x0eGeneralSetting\x12\x1b\n" +
-	"\x06locale\x18\x01 \x01(\tB\x03\xe0A\x01R\x06locale\x12,\n" +
-	"\x0fmemo_visibility\x18\x02 \x01(\tB\x03\xe0A\x01R\x0ememoVisibility\x12\x19\n" +
-	"\x05theme\x18\x03 \x01(\tB\x03\xe0A\x01R\x05theme\x123\n" +
-	"\x13save_media_metadata\x18\x04 \x01(\bB\x03\xe0A\x01R\x11saveMediaMetadata\x1aE\n" +
+	"\x0eeditor_setting\x18\x05 \x01(\v2$.memos.api.UserSetting.EditorSettingH\x00R\reditorSetting\x1a\xaf\x01\n" +
+	"\x0eGeneralSetting\x12\x1c\n" +
+	"\x06locale\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\x06locale\x12-\n" +
+	"\x0fmemo_visibility\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x0ememoVisibility\x12\x1a\n" +
+	"\x05theme\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\x05theme\x124\n" +
+	"\x13save_media_metadata\x18\x04 \x01(\bB\x04\xe2A\x01\x01R\x11saveMediaMetadata\x1aE\n" +
 	"\x0fWebhooksSetting\x122\n" +
-	"\bwebhooks\x18\x01 \x03(\v2\x16.memos.api.UserWebhookR\bwebhooks\x1a\xb1\x01\n" +
-	"\vTagsSetting\x12E\n" +
-	"\x04tags\x18\x01 \x03(\v2,.memos.api.UserSetting.TagsSetting.TagsEntryB\x03\xe0A\x01R\x04tags\x1a[\n" +
+	"\bwebhooks\x18\x01 \x03(\v2\x16.memos.api.UserWebhookR\bwebhooks\x1a\xb2\x01\n" +
+	"\vTagsSetting\x12F\n" +
+	"\x04tags\x18\x01 \x03(\v2,.memos.api.UserSetting.TagsSetting.TagsEntryB\x04\xe2A\x01\x01R\x04tags\x1a[\n" +
 	"\tTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x128\n" +
-	"\x05value\x18\x02 \x01(\v2\".memos.api.UserSetting.TagMetadataR\x05value:\x028\x01\x1ay\n" +
-	"\vTagMetadata\x12B\n" +
-	"\x10background_color\x18\x01 \x01(\v2\x12.google.type.ColorB\x03\xe0A\x01R\x0fbackgroundColor\x12&\n" +
-	"\fblur_content\x18\x02 \x01(\bB\x03\xe0A\x01R\vblurContent\x1a5\n" +
-	"\rEditorSetting\x12$\n" +
-	"\vsource_mode\x18\x01 \x01(\bB\x03\xe0A\x01R\n" +
+	"\x05value\x18\x02 \x01(\v2\".memos.api.UserSetting.TagMetadataR\x05value:\x028\x01\x1a{\n" +
+	"\vTagMetadata\x12C\n" +
+	"\x10background_color\x18\x01 \x01(\v2\x12.google.type.ColorB\x04\xe2A\x01\x01R\x0fbackgroundColor\x12'\n" +
+	"\fblur_content\x18\x02 \x01(\bB\x04\xe2A\x01\x01R\vblurContent\x1a6\n" +
+	"\rEditorSetting\x12%\n" +
+	"\vsource_mode\x18\x01 \x01(\bB\x04\xe2A\x01\x01R\n" +
 	"sourceMode\"K\n" +
 	"\x03Key\x12\x13\n" +
 	"\x0fKEY_UNSPECIFIED\x10\x00\x12\v\n" +
@@ -5205,25 +4888,25 @@ const file_api_user_service_proto_rawDesc = "" +
 	"\n" +
 	"\x06EDITOR\x10\x04:V\xeaAS\n" +
 	"\x15memos.api/UserSetting\x12\x1fusers/{user}/settings/{setting}*\fuserSettings2\vuserSettingB\a\n" +
-	"\x05value\"\x8f\x01\n" +
-	"\x17ListUserSettingsRequest\x12.\n" +
-	"\x06parent\x18\x01 \x01(\tB\x16\xe0A\x02\xfaA\x10\n" +
-	"\x0ememos.api/UserR\x06parent\x12 \n" +
-	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x05value\"\x92\x01\n" +
+	"\x17ListUserSettingsRequest\x12/\n" +
+	"\x06parent\x18\x01 \x01(\tB\x17\xe2A\x01\x02\xfaA\x10\n" +
+	"\x0ememos.api/UserR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\"\x7f\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\x7f\n" +
 	"\x18ListUserSettingsResponse\x12;\n" +
 	"\ruser_settings\x18\x01 \x03(\v2\x16.memos.api.UserSettingR\fuserSettings\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"J\n" +
-	"\x15GetUserSettingRequest\x121\n" +
-	"\x04name\x18\x01 \x01(\tB\x1d\xe0A\x02\xfaA\x17\n" +
-	"\x15memos.api/UserSettingR\x04name\"\x9c\x01\n" +
-	"\x18UpdateUserSettingRequest\x12>\n" +
-	"\fuser_setting\x18\x01 \x01(\v2\x16.memos.api.UserSettingB\x03\xe0A\x02R\vuserSetting\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\"\xaf\x06\n" +
-	"\tUserStats\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12(\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"K\n" +
+	"\x15GetUserSettingRequest\x122\n" +
+	"\x04name\x18\x01 \x01(\tB\x1e\xe2A\x01\x02\xfaA\x17\n" +
+	"\x15memos.api/UserSettingR\x04name\"\x9e\x01\n" +
+	"\x18UpdateUserSettingRequest\x12?\n" +
+	"\fuser_setting\x18\x01 \x01(\v2\x16.memos.api.UserSettingB\x04\xe2A\x01\x02R\vuserSetting\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\"\xb1\x06\n" +
+	"\tUserStats\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12(\n" +
 	"\x10total_memo_count\x18\x02 \x01(\x05R\x0etotalMemoCount\x12J\n" +
 	"\x0fmemo_type_stats\x18\x03 \x01(\v2\".memos.api.UserStats.MemoTypeStatsR\rmemoTypeStats\x12B\n" +
 	"\n" +
@@ -5231,8 +4914,8 @@ const file_api_user_service_proto_rawDesc = "" +
 	"\fpinned_memos\x18\x05 \x03(\tB\x13\xfaA\x10\n" +
 	"\x0ememos.api/MemoR\vpinnedMemos\x12R\n" +
 	"\x17memo_created_timestamps\x18\x06 \x03(\v2\x1a.google.protobuf.TimestampR\x15memoCreatedTimestamps\x12R\n" +
-	"\x17memo_updated_timestamps\x18\a \x03(\v2\x1a.google.protobuf.TimestampR\x15memoUpdatedTimestamps\x12B\n" +
-	"\x18attachment_storage_bytes\x18\b \x01(\x03B\x03\xe0A\x03H\x00R\x16attachmentStorageBytes\x88\x01\x01\x1a<\n" +
+	"\x17memo_updated_timestamps\x18\a \x03(\v2\x1a.google.protobuf.TimestampR\x15memoUpdatedTimestamps\x12C\n" +
+	"\x18attachment_storage_bytes\x18\b \x01(\x03B\x04\xe2A\x01\x03H\x00R\x16attachmentStorageBytes\x88\x01\x01\x1a<\n" +
 	"\x0eTagCountsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\x05R\x05value:\x028\x01\x1a\x8b\x01\n" +
@@ -5246,20 +4929,20 @@ const file_api_user_service_proto_rawDesc = "" +
 	"\n" +
 	"undo_count\x18\x04 \x01(\x05R\tundoCount:B\xeaA?\n" +
 	"\x13memos.api/UserStats\x12\x12users/{user}/stats*\tuserStats2\tuserStatsB\x1b\n" +
-	"\x19_attachment_storage_bytes\"\x95\x01\n" +
-	"\x14ListUserStatsRequest\x123\n" +
-	"\x06parent\x18\x01 \x01(\tB\x1b\xe0A\x02\xfaA\x15\x12\x13memos.api/UserStatsR\x06parent\x12\x1b\n" +
-	"\x06filter\x18\x02 \x01(\tB\x03\xe0A\x01R\x06filter\x12+\n" +
-	"\x05state\x18\x03 \x01(\x0e2\x10.memos.api.StateB\x03\xe0A\x01R\x05state\"L\n" +
+	"\x19_attachment_storage_bytes\"\x98\x01\n" +
+	"\x14ListUserStatsRequest\x124\n" +
+	"\x06parent\x18\x01 \x01(\tB\x1c\xe2A\x01\x02\xfaA\x15\x12\x13memos.api/UserStatsR\x06parent\x12\x1c\n" +
+	"\x06filter\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x06filter\x12,\n" +
+	"\x05state\x18\x03 \x01(\x0e2\x10.memos.api.StateB\x04\xe2A\x01\x01R\x05state\"L\n" +
 	"\x15ListUserStatsResponse\x123\n" +
 	"\n" +
-	"user_stats\x18\x01 \x03(\v2\x14.memos.api.UserStatsR\tuserStats\"^\n" +
-	"\x13GetUserStatsRequest\x12*\n" +
-	"\x04name\x18\x01 \x01(\tB\x16\xe0A\x02\xfaA\x10\n" +
-	"\x0ememos.api/UserR\x04name\x12\x1b\n" +
-	"\x06filter\x18\x02 \x01(\tB\x03\xe0A\x01R\x06filter\"\x80\x04\n" +
-	"\tUserUsage\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12\x1d\n" +
+	"user_stats\x18\x01 \x03(\v2\x14.memos.api.UserStatsR\tuserStats\"`\n" +
+	"\x13GetUserStatsRequest\x12+\n" +
+	"\x04name\x18\x01 \x01(\tB\x17\xe2A\x01\x02\xfaA\x10\n" +
+	"\x0ememos.api/UserR\x04name\x12\x1c\n" +
+	"\x06filter\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x06filter\"\x81\x04\n" +
+	"\tUserUsage\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12\x1d\n" +
 	"\n" +
 	"memo_count\x18\x02 \x01(\x03R\tmemoCount\x12#\n" +
 	"\rstorage_bytes\x18\x03 \x01(\x03R\fstorageBytes\x123\n" +
@@ -5277,58 +4960,60 @@ const file_api_user_service_proto_rawDesc = "" +
 	"\x0e_storage_bytesB\x0f\n" +
 	"\r_upload_bytes:C\xeaA@\n" +
 	"\x13memos.api/UserUsage\x12\x12users/{user}/usage*\n" +
-	"userUsages2\tuserUsage\"F\n" +
-	"\x13GetUserUsageRequest\x12/\n" +
-	"\x04name\x18\x01 \x01(\tB\x1b\xe0A\x02\xfaA\x15\n" +
-	"\x13memos.api/UserUsageR\x04name\"\x9a\x02\n" +
-	"\bMemoView\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12\x19\n" +
-	"\x05title\x18\x02 \x01(\tB\x03\xe0A\x02R\x05title\x12\x1b\n" +
-	"\x06filter\x18\x03 \x01(\tB\x03\xe0A\x02R\x06filter\x121\n" +
-	"\x04icon\x18\x04 \x01(\v2\x18.memos.api.MemoView.IconB\x03\xe0A\x01R\x04icon\x1aA\n" +
+	"userUsages2\tuserUsage\"G\n" +
+	"\x13GetUserUsageRequest\x120\n" +
+	"\x04name\x18\x01 \x01(\tB\x1c\xe2A\x01\x02\xfaA\x15\n" +
+	"\x13memos.api/UserUsageR\x04name\"\x9e\x02\n" +
+	"\bMemoView\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12\x1a\n" +
+	"\x05title\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x05title\x12\x1c\n" +
+	"\x06filter\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\x06filter\x122\n" +
+	"\x04icon\x18\x04 \x01(\v2\x18.memos.api.MemoView.IconB\x04\xe2A\x01\x01R\x04icon\x1aA\n" +
 	"\x04Icon\x12\x16\n" +
 	"\x05emoji\x18\x01 \x01(\tH\x00R\x05emoji\x12\x18\n" +
 	"\x06lucide\x18\x02 \x01(\tH\x00R\x06lucideB\a\n" +
 	"\x05value:G\xeaAD\n" +
-	"\x12memos.api/MemoView\x12\x19users/{user}/views/{view}*\tmemoViews2\bmemoView\"J\n" +
-	"\x14ListMemoViewsRequest\x122\n" +
-	"\x06parent\x18\x01 \x01(\tB\x1a\xe0A\x02\xfaA\x14\x12\x12memos.api/MemoViewR\x06parent\"K\n" +
+	"\x12memos.api/MemoView\x12\x19users/{user}/views/{view}*\tmemoViews2\bmemoView\"K\n" +
+	"\x14ListMemoViewsRequest\x123\n" +
+	"\x06parent\x18\x01 \x01(\tB\x1b\xe2A\x01\x02\xfaA\x14\x12\x12memos.api/MemoViewR\x06parent\"K\n" +
 	"\x15ListMemoViewsResponse\x122\n" +
 	"\n" +
-	"memo_views\x18\x01 \x03(\v2\x13.memos.api.MemoViewR\tmemoViews\"D\n" +
-	"\x12GetMemoViewRequest\x12.\n" +
-	"\x04name\x18\x01 \x01(\tB\x1a\xe0A\x02\xfaA\x14\n" +
-	"\x12memos.api/MemoViewR\x04name\"\xac\x01\n" +
-	"\x15CreateMemoViewRequest\x122\n" +
-	"\x06parent\x18\x01 \x01(\tB\x1a\xe0A\x02\xfaA\x14\x12\x12memos.api/MemoViewR\x06parent\x125\n" +
-	"\tmemo_view\x18\x02 \x01(\v2\x13.memos.api.MemoViewB\x03\xe0A\x02R\bmemoView\x12(\n" +
-	"\rvalidate_only\x18\x03 \x01(\bB\x03\xe0A\x01R\fvalidateOnly\"\x90\x01\n" +
-	"\x15UpdateMemoViewRequest\x125\n" +
-	"\tmemo_view\x18\x01 \x01(\v2\x13.memos.api.MemoViewB\x03\xe0A\x02R\bmemoView\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x01R\n" +
-	"updateMask\"G\n" +
-	"\x15DeleteMemoViewRequest\x12.\n" +
-	"\x04name\x18\x01 \x01(\tB\x1a\xe0A\x02\xfaA\x14\n" +
-	"\x12memos.api/MemoViewR\x04name\"\x7f\n" +
-	"\x17ReorderMemoViewsRequest\x122\n" +
-	"\x06parent\x18\x01 \x01(\tB\x1a\xe0A\x02\xfaA\x14\x12\x12memos.api/MemoViewR\x06parent\x120\n" +
-	"\x05names\x18\x02 \x03(\tB\x1a\xe0A\x02\xfaA\x14\n" +
+	"memo_views\x18\x01 \x03(\v2\x13.memos.api.MemoViewR\tmemoViews\"E\n" +
+	"\x12GetMemoViewRequest\x12/\n" +
+	"\x04name\x18\x01 \x01(\tB\x1b\xe2A\x01\x02\xfaA\x14\n" +
+	"\x12memos.api/MemoViewR\x04name\"\xaf\x01\n" +
+	"\x15CreateMemoViewRequest\x123\n" +
+	"\x06parent\x18\x01 \x01(\tB\x1b\xe2A\x01\x02\xfaA\x14\x12\x12memos.api/MemoViewR\x06parent\x126\n" +
+	"\tmemo_view\x18\x02 \x01(\v2\x13.memos.api.MemoViewB\x04\xe2A\x01\x02R\bmemoView\x12)\n" +
+	"\rvalidate_only\x18\x03 \x01(\bB\x04\xe2A\x01\x01R\fvalidateOnly\"\x92\x01\n" +
+	"\x15UpdateMemoViewRequest\x126\n" +
+	"\tmemo_view\x18\x01 \x01(\v2\x13.memos.api.MemoViewB\x04\xe2A\x01\x02R\bmemoView\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\n" +
+	"updateMask\"H\n" +
+	"\x15DeleteMemoViewRequest\x12/\n" +
+	"\x04name\x18\x01 \x01(\tB\x1b\xe2A\x01\x02\xfaA\x14\n" +
+	"\x12memos.api/MemoViewR\x04name\"\x81\x01\n" +
+	"\x17ReorderMemoViewsRequest\x123\n" +
+	"\x06parent\x18\x01 \x01(\tB\x1b\xe2A\x01\x02\xfaA\x14\x12\x12memos.api/MemoViewR\x06parent\x121\n" +
+	"\x05names\x18\x02 \x03(\tB\x1b\xe2A\x01\x02\xfaA\x14\n" +
 	"\x12memos.api/MemoViewR\x05names\"N\n" +
 	"\x18ReorderMemoViewsResponse\x122\n" +
 	"\n" +
-	"memo_views\x18\x01 \x03(\v2\x13.memos.api.MemoViewR\tmemoViews\"\xa1\f\n" +
-	"\x10UserNotification\x12\x1a\n" +
-	"\x04name\x18\x01 \x01(\tB\x06\xe0A\x03\xe0A\bR\x04name\x12.\n" +
-	"\x06sender\x18\x02 \x01(\tB\x16\xe0A\x03\xfaA\x10\n" +
-	"\x0ememos.api/UserR\x06sender\x125\n" +
-	"\vsender_user\x18\x03 \x01(\v2\x0f.memos.api.UserB\x03\xe0A\x03R\n" +
-	"senderUser\x129\n" +
-	"\x04type\x18\x04 \x01(\x0e2 .memos.api.UserNotification.TypeB\x03\xe0A\x03R\x04type\x12X\n" +
-	"\fmemo_comment\x18\x05 \x01(\v2..memos.api.UserNotification.MemoCommentPayloadB\x03\xe0A\x03H\x00R\vmemoComment\x12X\n" +
-	"\fmemo_mention\x18\x06 \x01(\v2..memos.api.UserNotification.MemoMentionPayloadB\x03\xe0A\x03H\x00R\vmemoMention\x12d\n" +
-	"\x10space_invitation\x18\a \x01(\v22.memos.api.UserNotification.SpaceInvitationPayloadB\x03\xe0A\x03H\x00R\x0fspaceInvitation\x12?\n" +
-	"\x06status\x18\b \x01(\x0e2\".memos.api.UserNotification.StatusB\x03\xe0A\x01R\x06status\x12@\n" +
-	"\vcreate_time\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
+	"memo_views\x18\x01 \x03(\v2\x13.memos.api.MemoViewR\tmemoViews\"\xb6\x10\n" +
+	"\x10UserNotification\x12\x19\n" +
+	"\x04name\x18\x01 \x01(\tB\x05\xe2A\x02\x03\bR\x04name\x12/\n" +
+	"\x06sender\x18\x02 \x01(\tB\x17\xe2A\x01\x03\xfaA\x10\n" +
+	"\x0ememos.api/UserR\x06sender\x126\n" +
+	"\vsender_user\x18\x03 \x01(\v2\x0f.memos.api.UserB\x04\xe2A\x01\x03R\n" +
+	"senderUser\x12:\n" +
+	"\x04type\x18\x04 \x01(\x0e2 .memos.api.UserNotification.TypeB\x04\xe2A\x01\x03R\x04type\x12Y\n" +
+	"\fmemo_comment\x18\x05 \x01(\v2..memos.api.UserNotification.MemoCommentPayloadB\x04\xe2A\x01\x03H\x00R\vmemoComment\x12Y\n" +
+	"\fmemo_mention\x18\x06 \x01(\v2..memos.api.UserNotification.MemoMentionPayloadB\x04\xe2A\x01\x03H\x00R\vmemoMention\x12e\n" +
+	"\x10space_invitation\x18\a \x01(\v22.memos.api.UserNotification.SpaceInvitationPayloadB\x04\xe2A\x01\x03H\x00R\x0fspaceInvitation\x12_\n" +
+	"\x0espace_handover\x18\n" +
+	" \x01(\v20.memos.api.UserNotification.SpaceHandoverPayloadB\x04\xe2A\x01\x03H\x00R\rspaceHandover\x12@\n" +
+	"\x06status\x18\b \x01(\x0e2\".memos.api.UserNotification.StatusB\x04\xe2A\x01\x01R\x06status\x12A\n" +
+	"\vcreate_time\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"createTime\x1a\xa0\x01\n" +
 	"\x12MemoCommentPayload\x12\x12\n" +
 	"\x04memo\x18\x01 \x01(\tR\x04memo\x12!\n" +
@@ -5349,130 +5034,143 @@ const file_api_user_service_proto_rawDesc = "" +
 	"\x0fInvitationState\x12\x15\n" +
 	"\x11STATE_UNSPECIFIED\x10\x00\x12\v\n" +
 	"\aPENDING\x10\x01\x12\f\n" +
-	"\bACCEPTED\x10\x02\":\n" +
+	"\bACCEPTED\x10\x02\x1a\x96\x03\n" +
+	"\x14SpaceHandoverPayload\x12C\n" +
+	"\x0espace_handover\x18\x01 \x01(\tB\x1c\xfaA\x19\n" +
+	"\x17memos.api/SpaceHandoverR\rspaceHandover\x12&\n" +
+	"\x05space\x18\x02 \x01(\v2\x10.memos.api.SpaceR\x05space\x125\n" +
+	"\x05state\x18\x03 \x01(\x0e2\x1f.memos.api.SpaceHandover.StatusR\x05state\x120\n" +
+	"\tfrom_user\x18\x04 \x01(\tB\x13\xfaA\x10\n" +
+	"\x0ememos.api/UserR\bfromUser\x12,\n" +
+	"\ato_user\x18\x05 \x01(\tB\x13\xfaA\x10\n" +
+	"\x0ememos.api/UserR\x06toUser\x12;\n" +
+	"\vcreate_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"createTime\x12=\n" +
+	"\fresolve_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\vresolveTime\":\n" +
 	"\x06Status\x12\x16\n" +
 	"\x12STATUS_UNSPECIFIED\x10\x00\x12\n" +
 	"\n" +
 	"\x06UNREAD\x10\x01\x12\f\n" +
-	"\bARCHIVED\x10\x02\"V\n" +
+	"\bARCHIVED\x10\x02\"j\n" +
 	"\x04Type\x12\x14\n" +
 	"\x10TYPE_UNSPECIFIED\x10\x00\x12\x10\n" +
 	"\fMEMO_COMMENT\x10\x01\x12\x10\n" +
 	"\fMEMO_MENTION\x10\x02\x12\x14\n" +
-	"\x10SPACE_INVITATION\x10\x03:o\xeaAl\n" +
+	"\x10SPACE_INVITATION\x10\x03\x12\x12\n" +
+	"\x0eSPACE_HANDOVER\x10\x04:o\xeaAl\n" +
 	"\x1amemos.api/UserNotification\x12)users/{user}/notifications/{notification}*\x11userNotifications2\x10userNotificationB\t\n" +
-	"\apayload\"\xb1\x01\n" +
-	"\x1cListUserNotificationsRequest\x12.\n" +
-	"\x06parent\x18\x01 \x01(\tB\x16\xe0A\x02\xfaA\x10\n" +
-	"\x0ememos.api/UserR\x06parent\x12 \n" +
-	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\apayload\"\xb5\x01\n" +
+	"\x1cListUserNotificationsRequest\x12/\n" +
+	"\x06parent\x18\x01 \x01(\tB\x17\xe2A\x01\x02\xfaA\x10\n" +
+	"\x0ememos.api/UserR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\x12\x1b\n" +
-	"\x06filter\x18\x04 \x01(\tB\x03\xe0A\x01R\x06filter\"\x8a\x01\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12\x1c\n" +
+	"\x06filter\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\x06filter\"\x8a\x01\n" +
 	"\x1dListUserNotificationsResponse\x12A\n" +
 	"\rnotifications\x18\x01 \x03(\v2\x1b.memos.api.UserNotificationR\rnotifications\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xa7\x01\n" +
-	"\x1dUpdateUserNotificationRequest\x12D\n" +
-	"\fnotification\x18\x01 \x01(\v2\x1b.memos.api.UserNotificationB\x03\xe0A\x02R\fnotification\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\"W\n" +
-	"\x1dDeleteUserNotificationRequest\x126\n" +
-	"\x04name\x18\x01 \x01(\tB\"\xe0A\x02\xfaA\x1c\n" +
-	"\x1amemos.api/UserNotificationR\x04name\"\x96\x03\n" +
-	"\vUserWebhook\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12!\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xa9\x01\n" +
+	"\x1dUpdateUserNotificationRequest\x12E\n" +
+	"\fnotification\x18\x01 \x01(\v2\x1b.memos.api.UserNotificationB\x04\xe2A\x01\x02R\fnotification\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\"X\n" +
+	"\x1dDeleteUserNotificationRequest\x127\n" +
+	"\x04name\x18\x01 \x01(\tB#\xe2A\x01\x02\xfaA\x1c\n" +
+	"\x1amemos.api/UserNotificationR\x04name\"\x9b\x03\n" +
+	"\vUserWebhook\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12!\n" +
 	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x12\x10\n" +
-	"\x03url\x18\x03 \x01(\tR\x03url\x12*\n" +
-	"\x0esigning_secret\x18\x04 \x01(\tB\x03\xe0A\x04R\rsigningSecret\x121\n" +
-	"\x12signing_secret_set\x18\x05 \x01(\bB\x03\xe0A\x03R\x10signingSecretSet\x12@\n" +
-	"\vcreate_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
+	"\x03url\x18\x03 \x01(\tR\x03url\x12+\n" +
+	"\x0esigning_secret\x18\x04 \x01(\tB\x04\xe2A\x01\x04R\rsigningSecret\x122\n" +
+	"\x12signing_secret_set\x18\x05 \x01(\bB\x04\xe2A\x01\x03R\x10signingSecretSet\x12A\n" +
+	"\vcreate_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"updateTime:V\xeaAS\n" +
-	"\x15memos.api/UserWebhook\x12\x1fusers/{user}/webhooks/{webhook}*\fuserWebhooks2\vuserWebhook\"P\n" +
-	"\x17ListUserWebhooksRequest\x125\n" +
-	"\x06parent\x18\x01 \x01(\tB\x1d\xe0A\x02\xfaA\x17\x12\x15memos.api/UserWebhookR\x06parent\"N\n" +
+	"\x15memos.api/UserWebhook\x12\x1fusers/{user}/webhooks/{webhook}*\fuserWebhooks2\vuserWebhook\"Q\n" +
+	"\x17ListUserWebhooksRequest\x126\n" +
+	"\x06parent\x18\x01 \x01(\tB\x1e\xe2A\x01\x02\xfaA\x17\x12\x15memos.api/UserWebhookR\x06parent\"N\n" +
 	"\x18ListUserWebhooksResponse\x122\n" +
-	"\bwebhooks\x18\x01 \x03(\v2\x16.memos.api.UserWebhookR\bwebhooks\"\x88\x01\n" +
-	"\x18CreateUserWebhookRequest\x125\n" +
-	"\x06parent\x18\x01 \x01(\tB\x1d\xe0A\x02\xfaA\x17\x12\x15memos.api/UserWebhookR\x06parent\x125\n" +
-	"\awebhook\x18\x02 \x01(\v2\x16.memos.api.UserWebhookB\x03\xe0A\x02R\awebhook\"\x8e\x01\n" +
-	"\x18UpdateUserWebhookRequest\x125\n" +
-	"\awebhook\x18\x01 \x01(\v2\x16.memos.api.UserWebhookB\x03\xe0A\x02R\awebhook\x12;\n" +
+	"\bwebhooks\x18\x01 \x03(\v2\x16.memos.api.UserWebhookR\bwebhooks\"\x8a\x01\n" +
+	"\x18CreateUserWebhookRequest\x126\n" +
+	"\x06parent\x18\x01 \x01(\tB\x1e\xe2A\x01\x02\xfaA\x17\x12\x15memos.api/UserWebhookR\x06parent\x126\n" +
+	"\awebhook\x18\x02 \x01(\v2\x16.memos.api.UserWebhookB\x04\xe2A\x01\x02R\awebhook\"\x8f\x01\n" +
+	"\x18UpdateUserWebhookRequest\x126\n" +
+	"\awebhook\x18\x01 \x01(\v2\x16.memos.api.UserWebhookB\x04\xe2A\x01\x02R\awebhook\x12;\n" +
 	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
-	"updateMask\"M\n" +
-	"\x18DeleteUserWebhookRequest\x121\n" +
-	"\x04name\x18\x01 \x01(\tB\x1d\xe0A\x02\xfaA\x17\n" +
-	"\x15memos.api/UserWebhookR\x04name\"W\n" +
-	"\"GetUserWebhookSigningSecretRequest\x121\n" +
-	"\x04name\x18\x01 \x01(\tB\x1d\xe0A\x02\xfaA\x17\n" +
+	"updateMask\"N\n" +
+	"\x18DeleteUserWebhookRequest\x122\n" +
+	"\x04name\x18\x01 \x01(\tB\x1e\xe2A\x01\x02\xfaA\x17\n" +
+	"\x15memos.api/UserWebhookR\x04name\"X\n" +
+	"\"GetUserWebhookSigningSecretRequest\x122\n" +
+	"\x04name\x18\x01 \x01(\tB\x1e\xe2A\x01\x02\xfaA\x17\n" +
 	"\x15memos.api/UserWebhookR\x04name\"L\n" +
 	"#GetUserWebhookSigningSecretResponse\x12%\n" +
-	"\x0esigning_secret\x18\x01 \x01(\tR\rsigningSecret\"\x94\x02\n" +
-	"\x0eLinkedIdentity\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12O\n" +
-	"\x11identity_provider\x18\x02 \x01(\tB\"\xe0A\x03\xfaA\x1c\n" +
-	"\x1amemos.api/IdentityProviderR\x10identityProvider\x12&\n" +
-	"\fexternal_uid\x18\x03 \x01(\tB\x03\xe0A\x01R\vexternalUid:p\xeaAm\n" +
-	"\x18memos.api/LinkedIdentity\x12/users/{user}/linkedIdentities/{linked_identity}*\x10linkedIdentities2\x0elinkedIdentity\"M\n" +
-	"\x1bListLinkedIdentitiesRequest\x12.\n" +
-	"\x06parent\x18\x01 \x01(\tB\x16\xe0A\x02\xfaA\x10\n" +
+	"\x0esigning_secret\x18\x01 \x01(\tR\rsigningSecret\"\x97\x02\n" +
+	"\x0eLinkedIdentity\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12P\n" +
+	"\x11identity_provider\x18\x02 \x01(\tB#\xe2A\x01\x03\xfaA\x1c\n" +
+	"\x1amemos.api/IdentityProviderR\x10identityProvider\x12'\n" +
+	"\fexternal_uid\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\vexternalUid:p\xeaAm\n" +
+	"\x18memos.api/LinkedIdentity\x12/users/{user}/linkedIdentities/{linked_identity}*\x10linkedIdentities2\x0elinkedIdentity\"N\n" +
+	"\x1bListLinkedIdentitiesRequest\x12/\n" +
+	"\x06parent\x18\x01 \x01(\tB\x17\xe2A\x01\x02\xfaA\x10\n" +
 	"\x0ememos.api/UserR\x06parent\"f\n" +
 	"\x1cListLinkedIdentitiesResponse\x12F\n" +
-	"\x11linked_identities\x18\x01 \x03(\v2\x19.memos.api.LinkedIdentityR\x10linkedIdentities\"P\n" +
-	"\x18GetLinkedIdentityRequest\x124\n" +
-	"\x04name\x18\x01 \x01(\tB \xe0A\x02\xfaA\x1a\n" +
-	"\x18memos.api/LinkedIdentityR\x04name\"\x89\x02\n" +
-	"\x1bCreateLinkedIdentityRequest\x12.\n" +
-	"\x06parent\x18\x01 \x01(\tB\x16\xe0A\x02\xfaA\x10\n" +
-	"\x0ememos.api/UserR\x06parent\x12O\n" +
-	"\x11identity_provider\x18\x02 \x01(\tB\"\xe0A\x02\xfaA\x1c\n" +
-	"\x1amemos.api/IdentityProviderR\x10identityProvider\x12\x17\n" +
-	"\x04code\x18\x03 \x01(\tB\x03\xe0A\x02R\x04code\x12&\n" +
-	"\fredirect_uri\x18\x04 \x01(\tB\x03\xe0A\x02R\vredirectUri\x12(\n" +
-	"\rcode_verifier\x18\x05 \x01(\tB\x03\xe0A\x01R\fcodeVerifier\"S\n" +
-	"\x1bDeleteLinkedIdentityRequest\x124\n" +
-	"\x04name\x18\x01 \x01(\tB \xe0A\x02\xfaA\x1a\n" +
-	"\x18memos.api/LinkedIdentityR\x04name\"\xaa\x03\n" +
-	"\x13PersonalAccessToken\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12%\n" +
-	"\vdescription\x18\x02 \x01(\tB\x03\xe0A\x01R\vdescription\x12@\n" +
-	"\vcreate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vexpire_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x01R\n" +
-	"expireTime\x12C\n" +
-	"\rlast_use_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\vlastUseTime:\x89\x01\xeaA\x85\x01\n" +
-	"\x1dmemos.api/PersonalAccessToken\x129users/{user}/personalAccessTokens/{personal_access_token}*\x14personalAccessTokens2\x13personalAccessToken\"\x97\x01\n" +
-	"\x1fListPersonalAccessTokensRequest\x12.\n" +
-	"\x06parent\x18\x01 \x01(\tB\x16\xe0A\x02\xfaA\x10\n" +
-	"\x0ememos.api/UserR\x06parent\x12 \n" +
-	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x11linked_identities\x18\x01 \x03(\v2\x19.memos.api.LinkedIdentityR\x10linkedIdentities\"Q\n" +
+	"\x18GetLinkedIdentityRequest\x125\n" +
+	"\x04name\x18\x01 \x01(\tB!\xe2A\x01\x02\xfaA\x1a\n" +
+	"\x18memos.api/LinkedIdentityR\x04name\"\x8e\x02\n" +
+	"\x1bCreateLinkedIdentityRequest\x12/\n" +
+	"\x06parent\x18\x01 \x01(\tB\x17\xe2A\x01\x02\xfaA\x10\n" +
+	"\x0ememos.api/UserR\x06parent\x12P\n" +
+	"\x11identity_provider\x18\x02 \x01(\tB#\xe2A\x01\x02\xfaA\x1c\n" +
+	"\x1amemos.api/IdentityProviderR\x10identityProvider\x12\x18\n" +
+	"\x04code\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\x04code\x12'\n" +
+	"\fredirect_uri\x18\x04 \x01(\tB\x04\xe2A\x01\x02R\vredirectUri\x12)\n" +
+	"\rcode_verifier\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\fcodeVerifier\"T\n" +
+	"\x1bDeleteLinkedIdentityRequest\x125\n" +
+	"\x04name\x18\x01 \x01(\tB!\xe2A\x01\x02\xfaA\x1a\n" +
+	"\x18memos.api/LinkedIdentityR\x04name\"\xaf\x03\n" +
+	"\x13PersonalAccessToken\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12&\n" +
+	"\vdescription\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\vdescription\x12A\n" +
+	"\vcreate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vexpire_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x01R\n" +
+	"expireTime\x12D\n" +
+	"\rlast_use_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\vlastUseTime:\x89\x01\xeaA\x85\x01\n" +
+	"\x1dmemos.api/PersonalAccessToken\x129users/{user}/personalAccessTokens/{personal_access_token}*\x14personalAccessTokens2\x13personalAccessToken\"\x9a\x01\n" +
+	"\x1fListPersonalAccessTokensRequest\x12/\n" +
+	"\x06parent\x18\x01 \x01(\tB\x17\xe2A\x01\x02\xfaA\x10\n" +
+	"\x0ememos.api/UserR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\"\xa0\x01\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\xa0\x01\n" +
 	" ListPersonalAccessTokensResponse\x12T\n" +
 	"\x16personal_access_tokens\x18\x01 \x03(\v2\x1e.memos.api.PersonalAccessTokenR\x14personalAccessTokens\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xa6\x01\n" +
-	" CreatePersonalAccessTokenRequest\x12.\n" +
-	"\x06parent\x18\x01 \x01(\tB\x16\xe0A\x02\xfaA\x10\n" +
-	"\x0ememos.api/UserR\x06parent\x12%\n" +
-	"\vdescription\x18\x02 \x01(\tB\x03\xe0A\x01R\vdescription\x12+\n" +
-	"\x0fexpires_in_days\x18\x03 \x01(\x05B\x03\xe0A\x01R\rexpiresInDays\"\x8d\x01\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xa9\x01\n" +
+	" CreatePersonalAccessTokenRequest\x12/\n" +
+	"\x06parent\x18\x01 \x01(\tB\x17\xe2A\x01\x02\xfaA\x10\n" +
+	"\x0ememos.api/UserR\x06parent\x12&\n" +
+	"\vdescription\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\vdescription\x12,\n" +
+	"\x0fexpires_in_days\x18\x03 \x01(\x05B\x04\xe2A\x01\x01R\rexpiresInDays\"\x8d\x01\n" +
 	"!CreatePersonalAccessTokenResponse\x12R\n" +
 	"\x15personal_access_token\x18\x01 \x01(\v2\x1e.memos.api.PersonalAccessTokenR\x13personalAccessToken\x12\x14\n" +
-	"\x05token\x18\x02 \x01(\tR\x05token\"]\n" +
-	" DeletePersonalAccessTokenRequest\x129\n" +
-	"\x04name\x18\x01 \x01(\tB%\xe0A\x02\xfaA\x1f\n" +
-	"\x1dmemos.api/PersonalAccessTokenR\x04name\"\xe3\x03\n" +
-	"\x12ImportMemosRequest\x12*\n" +
-	"\x04name\x18\x01 \x01(\tB\x16\xe0A\x02\xfaA\x10\n" +
+	"\x05token\x18\x02 \x01(\tR\x05token\"^\n" +
+	" DeletePersonalAccessTokenRequest\x12:\n" +
+	"\x04name\x18\x01 \x01(\tB&\xe2A\x01\x02\xfaA\x1f\n" +
+	"\x1dmemos.api/PersonalAccessTokenR\x04name\"\xe9\x03\n" +
+	"\x12ImportMemosRequest\x12+\n" +
+	"\x04name\x18\x01 \x01(\tB\x17\xe2A\x01\x02\xfaA\x10\n" +
 	"\x0ememos.api/UserR\x04name\x120\n" +
 	"\x04spec\x18\x02 \x01(\v2\x1a.memos.api.ImportMemosSpecH\x00R\x04spec\x12\x1d\n" +
-	"\tupload_id\x18\x03 \x01(\tH\x00R\buploadId\x12&\n" +
-	"\fwrite_offset\x18\x04 \x01(\x03B\x03\xe0A\x02R\vwriteOffset\x12\x17\n" +
-	"\x04data\x18\x05 \x01(\fB\x03\xe0A\x01R\x04data\x12&\n" +
-	"\ffinish_write\x18\x06 \x01(\bB\x03\xe0A\x01R\vfinishWrite\x12Z\n" +
-	"\x0fconflict_policy\x18\a \x01(\x0e2,.memos.api.ImportMemosRequest.ConflictPolicyB\x03\xe0A\x01R\x0econflictPolicy\x12(\n" +
-	"\rvalidate_only\x18\b \x01(\bB\x03\xe0A\x01R\fvalidateOnly\"W\n" +
+	"\tupload_id\x18\x03 \x01(\tH\x00R\buploadId\x12'\n" +
+	"\fwrite_offset\x18\x04 \x01(\x03B\x04\xe2A\x01\x02R\vwriteOffset\x12\x18\n" +
+	"\x04data\x18\x05 \x01(\fB\x04\xe2A\x01\x01R\x04data\x12'\n" +
+	"\ffinish_write\x18\x06 \x01(\bB\x04\xe2A\x01\x01R\vfinishWrite\x12[\n" +
+	"\x0fconflict_policy\x18\a \x01(\x0e2,.memos.api.ImportMemosRequest.ConflictPolicyB\x04\xe2A\x01\x01R\x0econflictPolicy\x12)\n" +
+	"\rvalidate_only\x18\b \x01(\bB\x04\xe2A\x01\x01R\fvalidateOnly\"W\n" +
 	"\x0eConflictPolicy\x12\x1f\n" +
 	"\x1bCONFLICT_POLICY_UNSPECIFIED\x10\x00\x12\b\n" +
 	"\x04SKIP\x10\x01\x12\v\n" +
@@ -5485,10 +5183,10 @@ const file_api_user_service_proto_rawDesc = "" +
 	"\x0emax_chunk_size\x18\x03 \x01(\x05R\fmaxChunkSize\x120\n" +
 	"\x04plan\x18\x04 \x01(\v2\x1a.memos.api.ImportMemosPlanH\x00R\x04plan\x126\n" +
 	"\x06report\x18\x05 \x01(\v2\x1c.memos.api.ImportMemosReportH\x00R\x06reportB\b\n" +
-	"\x06result\"5\n" +
-	"\x0fImportMemosSpec\x12\"\n" +
+	"\x06result\"6\n" +
+	"\x0fImportMemosSpec\x12#\n" +
 	"\n" +
-	"total_size\x18\x01 \x01(\x03B\x03\xe0A\x01R\ttotalSize\"\xd3\x02\n" +
+	"total_size\x18\x01 \x01(\x03B\x04\xe2A\x01\x01R\ttotalSize\"\xd3\x02\n" +
 	"\x0fImportMemosPlan\x12;\n" +
 	"\vexport_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"exportTime\x12\x1a\n" +
@@ -5567,7 +5265,7 @@ func file_api_user_service_proto_rawDescGZIP() []byte {
 }
 
 var file_api_user_service_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
-var file_api_user_service_proto_msgTypes = make([]protoimpl.MessageInfo, 73)
+var file_api_user_service_proto_msgTypes = make([]protoimpl.MessageInfo, 74)
 var file_api_user_service_proto_goTypes = []any{
 	(User_Role)(0),               // 0: memos.api.User.Role
 	(UserSetting_Key)(0),         // 1: memos.api.UserSetting.Key
@@ -5648,155 +5346,162 @@ var file_api_user_service_proto_goTypes = []any{
 	(*UserNotification_MemoCommentPayload)(nil),                  // 76: memos.api.UserNotification.MemoCommentPayload
 	(*UserNotification_MemoMentionPayload)(nil),                  // 77: memos.api.UserNotification.MemoMentionPayload
 	(*UserNotification_SpaceInvitationPayload)(nil),              // 78: memos.api.UserNotification.SpaceInvitationPayload
-	(State)(0),                    // 79: memos.api.State
-	(*timestamppb.Timestamp)(nil), // 80: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil), // 81: google.protobuf.FieldMask
-	(*color.Color)(nil),           // 82: google.type.Color
-	(*Space)(nil),                 // 83: memos.api.Space
-	(SpaceMember_Role)(0),         // 84: memos.api.SpaceMember.Role
-	(*emptypb.Empty)(nil),         // 85: google.protobuf.Empty
+	(*UserNotification_SpaceHandoverPayload)(nil),                // 79: memos.api.UserNotification.SpaceHandoverPayload
+	(State)(0),                    // 80: memos.api.State
+	(*timestamppb.Timestamp)(nil), // 81: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil), // 82: google.protobuf.FieldMask
+	(*color.Color)(nil),           // 83: google.type.Color
+	(*Space)(nil),                 // 84: memos.api.Space
+	(SpaceMember_Role)(0),         // 85: memos.api.SpaceMember.Role
+	(SpaceHandover_Status)(0),     // 86: memos.api.SpaceHandover.Status
+	(*emptypb.Empty)(nil),         // 87: google.protobuf.Empty
 }
 var file_api_user_service_proto_depIdxs = []int32{
 	0,   // 0: memos.api.User.role:type_name -> memos.api.User.Role
-	79,  // 1: memos.api.User.state:type_name -> memos.api.State
-	80,  // 2: memos.api.User.create_time:type_name -> google.protobuf.Timestamp
-	80,  // 3: memos.api.User.update_time:type_name -> google.protobuf.Timestamp
+	80,  // 1: memos.api.User.state:type_name -> memos.api.State
+	81,  // 2: memos.api.User.create_time:type_name -> google.protobuf.Timestamp
+	81,  // 3: memos.api.User.update_time:type_name -> google.protobuf.Timestamp
 	6,   // 4: memos.api.ListUsersResponse.users:type_name -> memos.api.User
-	81,  // 5: memos.api.GetUserRequest.read_mask:type_name -> google.protobuf.FieldMask
+	82,  // 5: memos.api.GetUserRequest.read_mask:type_name -> google.protobuf.FieldMask
 	6,   // 6: memos.api.BatchGetUsersResponse.users:type_name -> memos.api.User
 	6,   // 7: memos.api.CreateUserRequest.user:type_name -> memos.api.User
 	6,   // 8: memos.api.UpdateUserRequest.user:type_name -> memos.api.User
-	81,  // 9: memos.api.UpdateUserRequest.update_mask:type_name -> google.protobuf.FieldMask
+	82,  // 9: memos.api.UpdateUserRequest.update_mask:type_name -> google.protobuf.FieldMask
 	66,  // 10: memos.api.UserSetting.general_setting:type_name -> memos.api.UserSetting.GeneralSetting
 	67,  // 11: memos.api.UserSetting.webhooks_setting:type_name -> memos.api.UserSetting.WebhooksSetting
 	68,  // 12: memos.api.UserSetting.tags_setting:type_name -> memos.api.UserSetting.TagsSetting
 	70,  // 13: memos.api.UserSetting.editor_setting:type_name -> memos.api.UserSetting.EditorSetting
 	15,  // 14: memos.api.ListUserSettingsResponse.user_settings:type_name -> memos.api.UserSetting
 	15,  // 15: memos.api.UpdateUserSettingRequest.user_setting:type_name -> memos.api.UserSetting
-	81,  // 16: memos.api.UpdateUserSettingRequest.update_mask:type_name -> google.protobuf.FieldMask
+	82,  // 16: memos.api.UpdateUserSettingRequest.update_mask:type_name -> google.protobuf.FieldMask
 	73,  // 17: memos.api.UserStats.memo_type_stats:type_name -> memos.api.UserStats.MemoTypeStats
 	72,  // 18: memos.api.UserStats.tag_counts:type_name -> memos.api.UserStats.TagCountsEntry
-	80,  // 19: memos.api.UserStats.memo_created_timestamps:type_name -> google.protobuf.Timestamp
-	80,  // 20: memos.api.UserStats.memo_updated_timestamps:type_name -> google.protobuf.Timestamp
-	79,  // 21: memos.api.ListUserStatsRequest.state:type_name -> memos.api.State
+	81,  // 19: memos.api.UserStats.memo_created_timestamps:type_name -> google.protobuf.Timestamp
+	81,  // 20: memos.api.UserStats.memo_updated_timestamps:type_name -> google.protobuf.Timestamp
+	80,  // 21: memos.api.ListUserStatsRequest.state:type_name -> memos.api.State
 	20,  // 22: memos.api.ListUserStatsResponse.user_stats:type_name -> memos.api.UserStats
 	74,  // 23: memos.api.UserUsage.limits:type_name -> memos.api.UserUsage.Limits
 	75,  // 24: memos.api.MemoView.icon:type_name -> memos.api.MemoView.Icon
 	26,  // 25: memos.api.ListMemoViewsResponse.memo_views:type_name -> memos.api.MemoView
 	26,  // 26: memos.api.CreateMemoViewRequest.memo_view:type_name -> memos.api.MemoView
 	26,  // 27: memos.api.UpdateMemoViewRequest.memo_view:type_name -> memos.api.MemoView
-	81,  // 28: memos.api.UpdateMemoViewRequest.update_mask:type_name -> google.protobuf.FieldMask
+	82,  // 28: memos.api.UpdateMemoViewRequest.update_mask:type_name -> google.protobuf.FieldMask
 	26,  // 29: memos.api.ReorderMemoViewsResponse.memo_views:type_name -> memos.api.MemoView
 	6,   // 30: memos.api.UserNotification.sender_user:type_name -> memos.api.User
 	3,   // 31: memos.api.UserNotification.type:type_name -> memos.api.UserNotification.Type
 	76,  // 32: memos.api.UserNotification.memo_comment:type_name -> memos.api.UserNotification.MemoCommentPayload
 	77,  // 33: memos.api.UserNotification.memo_mention:type_name -> memos.api.UserNotification.MemoMentionPayload
 	78,  // 34: memos.api.UserNotification.space_invitation:type_name -> memos.api.UserNotification.SpaceInvitationPayload
-	2,   // 35: memos.api.UserNotification.status:type_name -> memos.api.UserNotification.Status
-	80,  // 36: memos.api.UserNotification.create_time:type_name -> google.protobuf.Timestamp
-	35,  // 37: memos.api.ListUserNotificationsResponse.notifications:type_name -> memos.api.UserNotification
-	35,  // 38: memos.api.UpdateUserNotificationRequest.notification:type_name -> memos.api.UserNotification
-	81,  // 39: memos.api.UpdateUserNotificationRequest.update_mask:type_name -> google.protobuf.FieldMask
-	80,  // 40: memos.api.UserWebhook.create_time:type_name -> google.protobuf.Timestamp
-	80,  // 41: memos.api.UserWebhook.update_time:type_name -> google.protobuf.Timestamp
-	40,  // 42: memos.api.ListUserWebhooksResponse.webhooks:type_name -> memos.api.UserWebhook
-	40,  // 43: memos.api.CreateUserWebhookRequest.webhook:type_name -> memos.api.UserWebhook
-	40,  // 44: memos.api.UpdateUserWebhookRequest.webhook:type_name -> memos.api.UserWebhook
-	81,  // 45: memos.api.UpdateUserWebhookRequest.update_mask:type_name -> google.protobuf.FieldMask
-	48,  // 46: memos.api.ListLinkedIdentitiesResponse.linked_identities:type_name -> memos.api.LinkedIdentity
-	80,  // 47: memos.api.PersonalAccessToken.create_time:type_name -> google.protobuf.Timestamp
-	80,  // 48: memos.api.PersonalAccessToken.expire_time:type_name -> google.protobuf.Timestamp
-	80,  // 49: memos.api.PersonalAccessToken.last_use_time:type_name -> google.protobuf.Timestamp
-	54,  // 50: memos.api.ListPersonalAccessTokensResponse.personal_access_tokens:type_name -> memos.api.PersonalAccessToken
-	54,  // 51: memos.api.CreatePersonalAccessTokenResponse.personal_access_token:type_name -> memos.api.PersonalAccessToken
-	62,  // 52: memos.api.ImportMemosRequest.spec:type_name -> memos.api.ImportMemosSpec
-	5,   // 53: memos.api.ImportMemosRequest.conflict_policy:type_name -> memos.api.ImportMemosRequest.ConflictPolicy
-	63,  // 54: memos.api.ImportMemosResponse.plan:type_name -> memos.api.ImportMemosPlan
-	64,  // 55: memos.api.ImportMemosResponse.report:type_name -> memos.api.ImportMemosReport
-	80,  // 56: memos.api.ImportMemosPlan.export_time:type_name -> google.protobuf.Timestamp
-	65,  // 57: memos.api.ImportMemosPlan.warnings:type_name -> memos.api.ImportMemosIssue
-	65,  // 58: memos.api.ImportMemosReport.warnings:type_name -> memos.api.ImportMemosIssue
-	65,  // 59: memos.api.ImportMemosReport.failures:type_name -> memos.api.ImportMemosIssue
-	40,  // 60: memos.api.UserSetting.WebhooksSetting.webhooks:type_name -> memos.api.UserWebhook
-	71,  // 61: memos.api.UserSetting.TagsSetting.tags:type_name -> memos.api.UserSetting.TagsSetting.TagsEntry
-	82,  // 62: memos.api.UserSetting.TagMetadata.background_color:type_name -> google.type.Color
-	69,  // 63: memos.api.UserSetting.TagsSetting.TagsEntry.value:type_name -> memos.api.UserSetting.TagMetadata
-	83,  // 64: memos.api.UserNotification.SpaceInvitationPayload.space:type_name -> memos.api.Space
-	84,  // 65: memos.api.UserNotification.SpaceInvitationPayload.role:type_name -> memos.api.SpaceMember.Role
-	4,   // 66: memos.api.UserNotification.SpaceInvitationPayload.state:type_name -> memos.api.UserNotification.SpaceInvitationPayload.InvitationState
-	7,   // 67: memos.api.UserService.ListUsers:input_type -> memos.api.ListUsersRequest
-	9,   // 68: memos.api.UserService.GetUser:input_type -> memos.api.GetUserRequest
-	10,  // 69: memos.api.UserService.BatchGetUsers:input_type -> memos.api.BatchGetUsersRequest
-	12,  // 70: memos.api.UserService.CreateUser:input_type -> memos.api.CreateUserRequest
-	13,  // 71: memos.api.UserService.UpdateUser:input_type -> memos.api.UpdateUserRequest
-	14,  // 72: memos.api.UserService.DeleteUser:input_type -> memos.api.DeleteUserRequest
-	16,  // 73: memos.api.UserService.ListUserSettings:input_type -> memos.api.ListUserSettingsRequest
-	18,  // 74: memos.api.UserService.GetUserSetting:input_type -> memos.api.GetUserSettingRequest
-	19,  // 75: memos.api.UserService.UpdateUserSetting:input_type -> memos.api.UpdateUserSettingRequest
-	21,  // 76: memos.api.UserService.ListUserStats:input_type -> memos.api.ListUserStatsRequest
-	23,  // 77: memos.api.UserService.GetUserStats:input_type -> memos.api.GetUserStatsRequest
-	25,  // 78: memos.api.UserService.GetUserUsage:input_type -> memos.api.GetUserUsageRequest
-	27,  // 79: memos.api.UserService.ListMemoViews:input_type -> memos.api.ListMemoViewsRequest
-	29,  // 80: memos.api.UserService.GetMemoView:input_type -> memos.api.GetMemoViewRequest
-	30,  // 81: memos.api.UserService.CreateMemoView:input_type -> memos.api.CreateMemoViewRequest
-	31,  // 82: memos.api.UserService.UpdateMemoView:input_type -> memos.api.UpdateMemoViewRequest
-	32,  // 83: memos.api.UserService.DeleteMemoView:input_type -> memos.api.DeleteMemoViewRequest
-	33,  // 84: memos.api.UserService.ReorderMemoViews:input_type -> memos.api.ReorderMemoViewsRequest
-	36,  // 85: memos.api.UserService.ListUserNotifications:input_type -> memos.api.ListUserNotificationsRequest
-	38,  // 86: memos.api.UserService.UpdateUserNotification:input_type -> memos.api.UpdateUserNotificationRequest
-	39,  // 87: memos.api.UserService.DeleteUserNotification:input_type -> memos.api.DeleteUserNotificationRequest
-	41,  // 88: memos.api.UserService.ListUserWebhooks:input_type -> memos.api.ListUserWebhooksRequest
-	43,  // 89: memos.api.UserService.CreateUserWebhook:input_type -> memos.api.CreateUserWebhookRequest
-	44,  // 90: memos.api.UserService.UpdateUserWebhook:input_type -> memos.api.UpdateUserWebhookRequest
-	45,  // 91: memos.api.UserService.DeleteUserWebhook:input_type -> memos.api.DeleteUserWebhookRequest
-	46,  // 92: memos.api.UserService.GetUserWebhookSigningSecret:input_type -> memos.api.GetUserWebhookSigningSecretRequest
-	49,  // 93: memos.api.UserService.ListLinkedIdentities:input_type -> memos.api.ListLinkedIdentitiesRequest
-	51,  // 94: memos.api.UserService.GetLinkedIdentity:input_type -> memos.api.GetLinkedIdentityRequest
-	52,  // 95: memos.api.UserService.CreateLinkedIdentity:input_type -> memos.api.CreateLinkedIdentityRequest
-	53,  // 96: memos.api.UserService.DeleteLinkedIdentity:input_type -> memos.api.DeleteLinkedIdentityRequest
-	55,  // 97: memos.api.UserService.ListPersonalAccessTokens:input_type -> memos.api.ListPersonalAccessTokensRequest
-	57,  // 98: memos.api.UserService.CreatePersonalAccessToken:input_type -> memos.api.CreatePersonalAccessTokenRequest
-	59,  // 99: memos.api.UserService.DeletePersonalAccessToken:input_type -> memos.api.DeletePersonalAccessTokenRequest
-	60,  // 100: memos.api.UserService.ImportMemos:input_type -> memos.api.ImportMemosRequest
-	8,   // 101: memos.api.UserService.ListUsers:output_type -> memos.api.ListUsersResponse
-	6,   // 102: memos.api.UserService.GetUser:output_type -> memos.api.User
-	11,  // 103: memos.api.UserService.BatchGetUsers:output_type -> memos.api.BatchGetUsersResponse
-	6,   // 104: memos.api.UserService.CreateUser:output_type -> memos.api.User
-	6,   // 105: memos.api.UserService.UpdateUser:output_type -> memos.api.User
-	85,  // 106: memos.api.UserService.DeleteUser:output_type -> google.protobuf.Empty
-	17,  // 107: memos.api.UserService.ListUserSettings:output_type -> memos.api.ListUserSettingsResponse
-	15,  // 108: memos.api.UserService.GetUserSetting:output_type -> memos.api.UserSetting
-	15,  // 109: memos.api.UserService.UpdateUserSetting:output_type -> memos.api.UserSetting
-	22,  // 110: memos.api.UserService.ListUserStats:output_type -> memos.api.ListUserStatsResponse
-	20,  // 111: memos.api.UserService.GetUserStats:output_type -> memos.api.UserStats
-	24,  // 112: memos.api.UserService.GetUserUsage:output_type -> memos.api.UserUsage
-	28,  // 113: memos.api.UserService.ListMemoViews:output_type -> memos.api.ListMemoViewsResponse
-	26,  // 114: memos.api.UserService.GetMemoView:output_type -> memos.api.MemoView
-	26,  // 115: memos.api.UserService.CreateMemoView:output_type -> memos.api.MemoView
-	26,  // 116: memos.api.UserService.UpdateMemoView:output_type -> memos.api.MemoView
-	85,  // 117: memos.api.UserService.DeleteMemoView:output_type -> google.protobuf.Empty
-	34,  // 118: memos.api.UserService.ReorderMemoViews:output_type -> memos.api.ReorderMemoViewsResponse
-	37,  // 119: memos.api.UserService.ListUserNotifications:output_type -> memos.api.ListUserNotificationsResponse
-	35,  // 120: memos.api.UserService.UpdateUserNotification:output_type -> memos.api.UserNotification
-	85,  // 121: memos.api.UserService.DeleteUserNotification:output_type -> google.protobuf.Empty
-	42,  // 122: memos.api.UserService.ListUserWebhooks:output_type -> memos.api.ListUserWebhooksResponse
-	40,  // 123: memos.api.UserService.CreateUserWebhook:output_type -> memos.api.UserWebhook
-	40,  // 124: memos.api.UserService.UpdateUserWebhook:output_type -> memos.api.UserWebhook
-	85,  // 125: memos.api.UserService.DeleteUserWebhook:output_type -> google.protobuf.Empty
-	47,  // 126: memos.api.UserService.GetUserWebhookSigningSecret:output_type -> memos.api.GetUserWebhookSigningSecretResponse
-	50,  // 127: memos.api.UserService.ListLinkedIdentities:output_type -> memos.api.ListLinkedIdentitiesResponse
-	48,  // 128: memos.api.UserService.GetLinkedIdentity:output_type -> memos.api.LinkedIdentity
-	48,  // 129: memos.api.UserService.CreateLinkedIdentity:output_type -> memos.api.LinkedIdentity
-	85,  // 130: memos.api.UserService.DeleteLinkedIdentity:output_type -> google.protobuf.Empty
-	56,  // 131: memos.api.UserService.ListPersonalAccessTokens:output_type -> memos.api.ListPersonalAccessTokensResponse
-	58,  // 132: memos.api.UserService.CreatePersonalAccessToken:output_type -> memos.api.CreatePersonalAccessTokenResponse
-	85,  // 133: memos.api.UserService.DeletePersonalAccessToken:output_type -> google.protobuf.Empty
-	61,  // 134: memos.api.UserService.ImportMemos:output_type -> memos.api.ImportMemosResponse
-	101, // [101:135] is the sub-list for method output_type
-	67,  // [67:101] is the sub-list for method input_type
-	67,  // [67:67] is the sub-list for extension type_name
-	67,  // [67:67] is the sub-list for extension extendee
-	0,   // [0:67] is the sub-list for field type_name
+	79,  // 35: memos.api.UserNotification.space_handover:type_name -> memos.api.UserNotification.SpaceHandoverPayload
+	2,   // 36: memos.api.UserNotification.status:type_name -> memos.api.UserNotification.Status
+	81,  // 37: memos.api.UserNotification.create_time:type_name -> google.protobuf.Timestamp
+	35,  // 38: memos.api.ListUserNotificationsResponse.notifications:type_name -> memos.api.UserNotification
+	35,  // 39: memos.api.UpdateUserNotificationRequest.notification:type_name -> memos.api.UserNotification
+	82,  // 40: memos.api.UpdateUserNotificationRequest.update_mask:type_name -> google.protobuf.FieldMask
+	81,  // 41: memos.api.UserWebhook.create_time:type_name -> google.protobuf.Timestamp
+	81,  // 42: memos.api.UserWebhook.update_time:type_name -> google.protobuf.Timestamp
+	40,  // 43: memos.api.ListUserWebhooksResponse.webhooks:type_name -> memos.api.UserWebhook
+	40,  // 44: memos.api.CreateUserWebhookRequest.webhook:type_name -> memos.api.UserWebhook
+	40,  // 45: memos.api.UpdateUserWebhookRequest.webhook:type_name -> memos.api.UserWebhook
+	82,  // 46: memos.api.UpdateUserWebhookRequest.update_mask:type_name -> google.protobuf.FieldMask
+	48,  // 47: memos.api.ListLinkedIdentitiesResponse.linked_identities:type_name -> memos.api.LinkedIdentity
+	81,  // 48: memos.api.PersonalAccessToken.create_time:type_name -> google.protobuf.Timestamp
+	81,  // 49: memos.api.PersonalAccessToken.expire_time:type_name -> google.protobuf.Timestamp
+	81,  // 50: memos.api.PersonalAccessToken.last_use_time:type_name -> google.protobuf.Timestamp
+	54,  // 51: memos.api.ListPersonalAccessTokensResponse.personal_access_tokens:type_name -> memos.api.PersonalAccessToken
+	54,  // 52: memos.api.CreatePersonalAccessTokenResponse.personal_access_token:type_name -> memos.api.PersonalAccessToken
+	62,  // 53: memos.api.ImportMemosRequest.spec:type_name -> memos.api.ImportMemosSpec
+	5,   // 54: memos.api.ImportMemosRequest.conflict_policy:type_name -> memos.api.ImportMemosRequest.ConflictPolicy
+	63,  // 55: memos.api.ImportMemosResponse.plan:type_name -> memos.api.ImportMemosPlan
+	64,  // 56: memos.api.ImportMemosResponse.report:type_name -> memos.api.ImportMemosReport
+	81,  // 57: memos.api.ImportMemosPlan.export_time:type_name -> google.protobuf.Timestamp
+	65,  // 58: memos.api.ImportMemosPlan.warnings:type_name -> memos.api.ImportMemosIssue
+	65,  // 59: memos.api.ImportMemosReport.warnings:type_name -> memos.api.ImportMemosIssue
+	65,  // 60: memos.api.ImportMemosReport.failures:type_name -> memos.api.ImportMemosIssue
+	40,  // 61: memos.api.UserSetting.WebhooksSetting.webhooks:type_name -> memos.api.UserWebhook
+	71,  // 62: memos.api.UserSetting.TagsSetting.tags:type_name -> memos.api.UserSetting.TagsSetting.TagsEntry
+	83,  // 63: memos.api.UserSetting.TagMetadata.background_color:type_name -> google.type.Color
+	69,  // 64: memos.api.UserSetting.TagsSetting.TagsEntry.value:type_name -> memos.api.UserSetting.TagMetadata
+	84,  // 65: memos.api.UserNotification.SpaceInvitationPayload.space:type_name -> memos.api.Space
+	85,  // 66: memos.api.UserNotification.SpaceInvitationPayload.role:type_name -> memos.api.SpaceMember.Role
+	4,   // 67: memos.api.UserNotification.SpaceInvitationPayload.state:type_name -> memos.api.UserNotification.SpaceInvitationPayload.InvitationState
+	84,  // 68: memos.api.UserNotification.SpaceHandoverPayload.space:type_name -> memos.api.Space
+	86,  // 69: memos.api.UserNotification.SpaceHandoverPayload.state:type_name -> memos.api.SpaceHandover.Status
+	81,  // 70: memos.api.UserNotification.SpaceHandoverPayload.create_time:type_name -> google.protobuf.Timestamp
+	81,  // 71: memos.api.UserNotification.SpaceHandoverPayload.resolve_time:type_name -> google.protobuf.Timestamp
+	7,   // 72: memos.api.UserService.ListUsers:input_type -> memos.api.ListUsersRequest
+	9,   // 73: memos.api.UserService.GetUser:input_type -> memos.api.GetUserRequest
+	10,  // 74: memos.api.UserService.BatchGetUsers:input_type -> memos.api.BatchGetUsersRequest
+	12,  // 75: memos.api.UserService.CreateUser:input_type -> memos.api.CreateUserRequest
+	13,  // 76: memos.api.UserService.UpdateUser:input_type -> memos.api.UpdateUserRequest
+	14,  // 77: memos.api.UserService.DeleteUser:input_type -> memos.api.DeleteUserRequest
+	16,  // 78: memos.api.UserService.ListUserSettings:input_type -> memos.api.ListUserSettingsRequest
+	18,  // 79: memos.api.UserService.GetUserSetting:input_type -> memos.api.GetUserSettingRequest
+	19,  // 80: memos.api.UserService.UpdateUserSetting:input_type -> memos.api.UpdateUserSettingRequest
+	21,  // 81: memos.api.UserService.ListUserStats:input_type -> memos.api.ListUserStatsRequest
+	23,  // 82: memos.api.UserService.GetUserStats:input_type -> memos.api.GetUserStatsRequest
+	25,  // 83: memos.api.UserService.GetUserUsage:input_type -> memos.api.GetUserUsageRequest
+	27,  // 84: memos.api.UserService.ListMemoViews:input_type -> memos.api.ListMemoViewsRequest
+	29,  // 85: memos.api.UserService.GetMemoView:input_type -> memos.api.GetMemoViewRequest
+	30,  // 86: memos.api.UserService.CreateMemoView:input_type -> memos.api.CreateMemoViewRequest
+	31,  // 87: memos.api.UserService.UpdateMemoView:input_type -> memos.api.UpdateMemoViewRequest
+	32,  // 88: memos.api.UserService.DeleteMemoView:input_type -> memos.api.DeleteMemoViewRequest
+	33,  // 89: memos.api.UserService.ReorderMemoViews:input_type -> memos.api.ReorderMemoViewsRequest
+	36,  // 90: memos.api.UserService.ListUserNotifications:input_type -> memos.api.ListUserNotificationsRequest
+	38,  // 91: memos.api.UserService.UpdateUserNotification:input_type -> memos.api.UpdateUserNotificationRequest
+	39,  // 92: memos.api.UserService.DeleteUserNotification:input_type -> memos.api.DeleteUserNotificationRequest
+	41,  // 93: memos.api.UserService.ListUserWebhooks:input_type -> memos.api.ListUserWebhooksRequest
+	43,  // 94: memos.api.UserService.CreateUserWebhook:input_type -> memos.api.CreateUserWebhookRequest
+	44,  // 95: memos.api.UserService.UpdateUserWebhook:input_type -> memos.api.UpdateUserWebhookRequest
+	45,  // 96: memos.api.UserService.DeleteUserWebhook:input_type -> memos.api.DeleteUserWebhookRequest
+	46,  // 97: memos.api.UserService.GetUserWebhookSigningSecret:input_type -> memos.api.GetUserWebhookSigningSecretRequest
+	49,  // 98: memos.api.UserService.ListLinkedIdentities:input_type -> memos.api.ListLinkedIdentitiesRequest
+	51,  // 99: memos.api.UserService.GetLinkedIdentity:input_type -> memos.api.GetLinkedIdentityRequest
+	52,  // 100: memos.api.UserService.CreateLinkedIdentity:input_type -> memos.api.CreateLinkedIdentityRequest
+	53,  // 101: memos.api.UserService.DeleteLinkedIdentity:input_type -> memos.api.DeleteLinkedIdentityRequest
+	55,  // 102: memos.api.UserService.ListPersonalAccessTokens:input_type -> memos.api.ListPersonalAccessTokensRequest
+	57,  // 103: memos.api.UserService.CreatePersonalAccessToken:input_type -> memos.api.CreatePersonalAccessTokenRequest
+	59,  // 104: memos.api.UserService.DeletePersonalAccessToken:input_type -> memos.api.DeletePersonalAccessTokenRequest
+	60,  // 105: memos.api.UserService.ImportMemos:input_type -> memos.api.ImportMemosRequest
+	8,   // 106: memos.api.UserService.ListUsers:output_type -> memos.api.ListUsersResponse
+	6,   // 107: memos.api.UserService.GetUser:output_type -> memos.api.User
+	11,  // 108: memos.api.UserService.BatchGetUsers:output_type -> memos.api.BatchGetUsersResponse
+	6,   // 109: memos.api.UserService.CreateUser:output_type -> memos.api.User
+	6,   // 110: memos.api.UserService.UpdateUser:output_type -> memos.api.User
+	87,  // 111: memos.api.UserService.DeleteUser:output_type -> google.protobuf.Empty
+	17,  // 112: memos.api.UserService.ListUserSettings:output_type -> memos.api.ListUserSettingsResponse
+	15,  // 113: memos.api.UserService.GetUserSetting:output_type -> memos.api.UserSetting
+	15,  // 114: memos.api.UserService.UpdateUserSetting:output_type -> memos.api.UserSetting
+	22,  // 115: memos.api.UserService.ListUserStats:output_type -> memos.api.ListUserStatsResponse
+	20,  // 116: memos.api.UserService.GetUserStats:output_type -> memos.api.UserStats
+	24,  // 117: memos.api.UserService.GetUserUsage:output_type -> memos.api.UserUsage
+	28,  // 118: memos.api.UserService.ListMemoViews:output_type -> memos.api.ListMemoViewsResponse
+	26,  // 119: memos.api.UserService.GetMemoView:output_type -> memos.api.MemoView
+	26,  // 120: memos.api.UserService.CreateMemoView:output_type -> memos.api.MemoView
+	26,  // 121: memos.api.UserService.UpdateMemoView:output_type -> memos.api.MemoView
+	87,  // 122: memos.api.UserService.DeleteMemoView:output_type -> google.protobuf.Empty
+	34,  // 123: memos.api.UserService.ReorderMemoViews:output_type -> memos.api.ReorderMemoViewsResponse
+	37,  // 124: memos.api.UserService.ListUserNotifications:output_type -> memos.api.ListUserNotificationsResponse
+	35,  // 125: memos.api.UserService.UpdateUserNotification:output_type -> memos.api.UserNotification
+	87,  // 126: memos.api.UserService.DeleteUserNotification:output_type -> google.protobuf.Empty
+	42,  // 127: memos.api.UserService.ListUserWebhooks:output_type -> memos.api.ListUserWebhooksResponse
+	40,  // 128: memos.api.UserService.CreateUserWebhook:output_type -> memos.api.UserWebhook
+	40,  // 129: memos.api.UserService.UpdateUserWebhook:output_type -> memos.api.UserWebhook
+	87,  // 130: memos.api.UserService.DeleteUserWebhook:output_type -> google.protobuf.Empty
+	47,  // 131: memos.api.UserService.GetUserWebhookSigningSecret:output_type -> memos.api.GetUserWebhookSigningSecretResponse
+	50,  // 132: memos.api.UserService.ListLinkedIdentities:output_type -> memos.api.ListLinkedIdentitiesResponse
+	48,  // 133: memos.api.UserService.GetLinkedIdentity:output_type -> memos.api.LinkedIdentity
+	48,  // 134: memos.api.UserService.CreateLinkedIdentity:output_type -> memos.api.LinkedIdentity
+	87,  // 135: memos.api.UserService.DeleteLinkedIdentity:output_type -> google.protobuf.Empty
+	56,  // 136: memos.api.UserService.ListPersonalAccessTokens:output_type -> memos.api.ListPersonalAccessTokensResponse
+	58,  // 137: memos.api.UserService.CreatePersonalAccessToken:output_type -> memos.api.CreatePersonalAccessTokenResponse
+	87,  // 138: memos.api.UserService.DeletePersonalAccessToken:output_type -> google.protobuf.Empty
+	61,  // 139: memos.api.UserService.ImportMemos:output_type -> memos.api.ImportMemosResponse
+	106, // [106:140] is the sub-list for method output_type
+	72,  // [72:106] is the sub-list for method input_type
+	72,  // [72:72] is the sub-list for extension type_name
+	72,  // [72:72] is the sub-list for extension extendee
+	0,   // [0:72] is the sub-list for field type_name
 }
 
 func init() { file_api_user_service_proto_init() }
@@ -5817,6 +5522,7 @@ func file_api_user_service_proto_init() {
 		(*UserNotification_MemoComment)(nil),
 		(*UserNotification_MemoMention)(nil),
 		(*UserNotification_SpaceInvitation)(nil),
+		(*UserNotification_SpaceHandover)(nil),
 	}
 	file_api_user_service_proto_msgTypes[54].OneofWrappers = []any{
 		(*ImportMemosRequest_Spec)(nil),
@@ -5837,7 +5543,7 @@ func file_api_user_service_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_api_user_service_proto_rawDesc), len(file_api_user_service_proto_rawDesc)),
 			NumEnums:      6,
-			NumMessages:   73,
+			NumMessages:   74,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -8,6 +8,7 @@ import "google/api/field_behavior.proto";
 import "google/api/resource.proto";
 import "google/protobuf/empty.proto";
 import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
 
 option go_package = "gen/api";
 
@@ -140,6 +141,73 @@ service SpaceService {
   rpc DeclineSpaceInvitation(DeclineSpaceInvitationRequest) returns (google.protobuf.Empty) {
     option (google.api.http) = {
       post: "/api/{name=spaces/*/invitations/*}:decline"
+      body: "*"
+    };
+    option (google.api.method_signature) = "name";
+  }
+
+  // CreateSpaceHandover opens a tracked transfer of Space administration from
+  // the calling administrator to an active regular member of the same Space.
+  // The outgoing administrator keeps the ADMIN role until the successor
+  // accepts, so the Space always retains at least one administrator. Only a
+  // Space administrator can open a handover, and a Space has at most one
+  // pending handover at a time.
+  rpc CreateSpaceHandover(CreateSpaceHandoverRequest) returns (SpaceHandover) {
+    option (google.api.http) = {
+      post: "/api/{parent=spaces/*}/handovers"
+      body: "space_handover"
+    };
+    option (google.api.method_signature) = "parent,space_handover";
+  }
+
+  // GetSpaceHandover gets one handover. The outgoing administrator, the named
+  // successor and any active Space administrator can read it.
+  rpc GetSpaceHandover(GetSpaceHandoverRequest) returns (SpaceHandover) {
+    option (google.api.http) = {get: "/api/{name=spaces/*/handovers/*}"};
+    option (google.api.method_signature) = "name";
+  }
+
+  // ListSpaceHandovers lists the handovers of a Space, newest first. Only a
+  // Space administrator can list them.
+  rpc ListSpaceHandovers(ListSpaceHandoversRequest) returns (ListSpaceHandoversResponse) {
+    option (google.api.http) = {get: "/api/{parent=spaces/*}/handovers"};
+    option (google.api.method_signature) = "parent";
+  }
+
+  // ListUserSpaceHandovers lists the authenticated user's handovers as the
+  // intended successor. A user cannot list another user's handovers.
+  rpc ListUserSpaceHandovers(ListUserSpaceHandoversRequest) returns (ListUserSpaceHandoversResponse) {
+    option (google.api.http) = {get: "/api/{parent=users/*}/spaceHandovers"};
+    option (google.api.method_signature) = "parent";
+  }
+
+  // AcceptSpaceHandover completes the transfer in one atomic role swap: the
+  // successor becomes ADMIN and the outgoing administrator becomes USER. Only
+  // the named successor can accept, from their own authenticated session.
+  rpc AcceptSpaceHandover(AcceptSpaceHandoverRequest) returns (SpaceMember) {
+    option (google.api.http) = {
+      post: "/api/{name=spaces/*/handovers/*}:accept"
+      body: "*"
+    };
+    option (google.api.method_signature) = "name";
+  }
+
+  // RejectSpaceHandover declines a pending handover without changing any
+  // role; the outgoing administrator remains the Space administrator. Only
+  // the named successor can reject it.
+  rpc RejectSpaceHandover(RejectSpaceHandoverRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/api/{name=spaces/*/handovers/*}:reject"
+      body: "*"
+    };
+    option (google.api.method_signature) = "name";
+  }
+
+  // CancelSpaceHandover cancels a pending handover without changing any role.
+  // Only a Space administrator can cancel it.
+  rpc CancelSpaceHandover(CancelSpaceHandoverRequest) returns (SpaceHandover) {
+    option (google.api.http) = {
+      post: "/api/{name=spaces/*/handovers/*}:cancel"
       body: "*"
     };
     option (google.api.method_signature) = "name";
@@ -470,5 +538,180 @@ message DeclineSpaceInvitationRequest {
   string name = 1 [
     (google.api.field_behavior) = REQUIRED,
     (google.api.resource_reference) = {type: "memos.api/SpaceInvitation"}
+  ];
+}
+
+// SpaceHandover is a tracked, consent-based transfer of Space administration
+// from one administrator to an active regular member of the same Space. The
+// request freezes the outgoing administrator's identity: their ADMIN role is
+// unchanged while the handover is PENDING, and the role swap happens atomically
+// only when the named successor accepts.
+message SpaceHandover {
+  option (google.api.resource) = {
+    type: "memos.api/SpaceHandover"
+    pattern: "spaces/{space}/handovers/{handover}"
+    singular: "spaceHandover"
+    plural: "spaceHandovers"
+  };
+
+  // Identifier. The resource name of the handover. The handover segment is
+  // the handover's immutable UID.
+  // Format: spaces/{space}/handovers/{handover}
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+
+  // Output only. The Space whose administration is being transferred.
+  // Format: spaces/{space}
+  string space = 2 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (google.api.resource_reference) = {type: "memos.api/Space"}
+  ];
+
+  // Output only. The administrator who opened the handover. Their ADMIN role
+  // is frozen for the lifetime of the pending request and is demoted to USER
+  // only when the handover is accepted.
+  // Format: users/{user}
+  string from_user = 3 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (google.api.resource_reference) = {type: "memos.api/User"}
+  ];
+
+  // Required on create. The intended successor, who must be an active regular
+  // member of the same Space. Accepting grants ADMIN only in this Space.
+  // Format: users/{user}
+  string to_user = 4 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "memos.api/User"}
+  ];
+
+  // Output only. The current lifecycle state of the handover.
+  Status status = 5 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. The Space metadata, carried so the successor can understand
+  // the request without membership-based Space access.
+  Space space_detail = 6 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. Creation timestamp.
+  google.protobuf.Timestamp create_time = 7 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. Timestamp at which the handover reached a terminal state.
+  google.protobuf.Timestamp resolve_time = 8 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Status is the lifecycle state of a SpaceHandover.
+  enum Status {
+    STATUS_UNSPECIFIED = 0;
+    // The handover is waiting for the named successor to accept or reject.
+    PENDING = 1;
+    // The successor accepted and the atomic admin role swap completed.
+    ACCEPTED = 2;
+    // The successor rejected the handover; no role changed.
+    REJECTED = 3;
+    // A Space administrator cancelled the pending handover.
+    CANCELLED = 4;
+  }
+}
+
+// Request message for SpaceService.CreateSpaceHandover.
+message CreateSpaceHandoverRequest {
+  // Required. The parent Space.
+  // Format: spaces/{space}
+  string parent = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {child_type: "memos.api/SpaceHandover"}
+  ];
+
+  // Required. The handover to create. Only to_user is read from the body;
+  // name, status and timestamps are assigned by the server.
+  SpaceHandover space_handover = 2 [(google.api.field_behavior) = REQUIRED];
+}
+
+// Request message for SpaceService.GetSpaceHandover.
+message GetSpaceHandoverRequest {
+  // Required. The resource name of the handover.
+  // Format: spaces/{space}/handovers/{handover}
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "memos.api/SpaceHandover"}
+  ];
+}
+
+// Request message for SpaceService.ListSpaceHandovers.
+message ListSpaceHandoversRequest {
+  // Required. The parent Space.
+  // Format: spaces/{space}
+  string parent = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {child_type: "memos.api/SpaceHandover"}
+  ];
+
+  // Optional. The maximum number of handovers to return. The service may
+  // return fewer.
+  int32 page_size = 2 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. A page token from a previous call.
+  string page_token = 3 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Response message for SpaceService.ListSpaceHandovers.
+message ListSpaceHandoversResponse {
+  // The handovers of the Space, newest first.
+  repeated SpaceHandover space_handovers = 1;
+
+  // A token to retrieve the next page. Empty when there are no more pages.
+  string next_page_token = 2;
+}
+
+// Request message for SpaceService.ListUserSpaceHandovers.
+message ListUserSpaceHandoversRequest {
+  // Required. The user whose received handovers to list. Must be the
+  // authenticated user.
+  // Format: users/{user}
+  string parent = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "memos.api/User"}
+  ];
+
+  // Optional. The maximum number of handovers to return.
+  int32 page_size = 2 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. A page token from a previous call.
+  string page_token = 3 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Response message for SpaceService.ListUserSpaceHandovers.
+message ListUserSpaceHandoversResponse {
+  // The handovers addressed to the user as successor, newest first.
+  repeated SpaceHandover space_handovers = 1;
+
+  // A token to retrieve the next page. Empty when there are no more pages.
+  string next_page_token = 2;
+}
+
+// Request message for SpaceService.AcceptSpaceHandover.
+message AcceptSpaceHandoverRequest {
+  // Required. The resource name of the handover.
+  // Format: spaces/{space}/handovers/{handover}
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "memos.api/SpaceHandover"}
+  ];
+}
+
+// Request message for SpaceService.RejectSpaceHandover.
+message RejectSpaceHandoverRequest {
+  // Required. The resource name of the handover.
+  // Format: spaces/{space}/handovers/{handover}
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "memos.api/SpaceHandover"}
+  ];
+}
+
+// Request message for SpaceService.CancelSpaceHandover.
+message CancelSpaceHandoverRequest {
+  // Required. The resource name of the handover.
+  // Format: spaces/{space}/handovers/{handover}
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "memos.api/SpaceHandover"}
   ];
 }

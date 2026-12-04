@@ -67,6 +67,13 @@ type Driver interface {
 	DeclineSpaceInvitation(ctx context.Context, decline *DeclineSpaceInvitation, actorUserID int32) error
 	RevokeSpaceInvitation(ctx context.Context, revoke *RevokeSpaceInvitation, actorUserID int32) error
 
+	// Space admin handover lifecycle.
+	CreateSpaceHandover(ctx context.Context, create *CreateSpaceHandover, actorUserID int32) (*SpaceHandover, error)
+	ListSpaceHandovers(ctx context.Context, find *FindSpaceHandover) ([]*SpaceHandover, error)
+	AcceptSpaceHandover(ctx context.Context, accept *AcceptSpaceHandover) (*SpaceHandover, *SpaceMember, error)
+	RejectSpaceHandover(ctx context.Context, reject *RejectSpaceHandover) (*SpaceHandover, error)
+	CancelSpaceHandover(ctx context.Context, cancel *CancelSpaceHandover) (*SpaceHandover, error)
+
 	// MemoRelation model related methods.
 	UpsertMemoRelation(ctx context.Context, create *MemoRelation) (*MemoRelation, error)
 	ListMemoRelations(ctx context.Context, find *FindMemoRelation) ([]*MemoRelation, error)

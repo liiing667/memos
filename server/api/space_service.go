@@ -74,6 +74,14 @@ func mapSpaceMutationError(err error, operation string) error {
 		return status.Error(codes.AlreadyExists, "space membership or invitation already exists")
 	case errors.Is(err, store.ErrSpaceInvitationNotFound):
 		return status.Error(codes.NotFound, "space invitation not found")
+	case errors.Is(err, store.ErrSpaceHandoverNotFound):
+		return status.Error(codes.NotFound, "space handover not found")
+	case errors.Is(err, store.ErrSpaceHandoverNotPending):
+		return status.Error(codes.FailedPrecondition, "space handover has already been resolved")
+	case errors.Is(err, store.ErrSpaceHandoverAlreadyPending):
+		return status.Error(codes.AlreadyExists, "a pending space handover already exists for this space")
+	case errors.Is(err, store.ErrSpaceHandoverTargetInvalid):
+		return status.Error(codes.FailedPrecondition, "the handover successor must be an active regular member of the space")
 	case errors.Is(err, store.ErrSpaceNotFound), errors.Is(err, store.ErrSpaceMemberNotFound):
 		return status.Error(codes.NotFound, "space or membership not found")
 	case errors.Is(err, sql.ErrNoRows):

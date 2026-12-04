@@ -12,6 +12,7 @@ import (
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
 	fieldmaskpb "google.golang.org/protobuf/types/known/fieldmaskpb"
+	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -24,15 +25,12 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// Role is a member's governance role within a space.
 type SpaceMember_Role int32
 
 const (
 	SpaceMember_ROLE_UNSPECIFIED SpaceMember_Role = 0
-	// Can update and delete the space, manage members and manage invitations.
-	SpaceMember_ADMIN SpaceMember_Role = 1
-	// A regular member without governance permissions.
-	SpaceMember_USER SpaceMember_Role = 2
+	SpaceMember_ADMIN            SpaceMember_Role = 1
+	SpaceMember_USER             SpaceMember_Role = 2
 )
 
 // Enum value maps for SpaceMember_Role.
@@ -76,27 +74,71 @@ func (SpaceMember_Role) EnumDescriptor() ([]byte, []int) {
 	return file_api_space_service_proto_rawDescGZIP(), []int{7, 0}
 }
 
-// Space is a collaboration boundary for placed memos.
+type SpaceHandover_Status int32
+
+const (
+	SpaceHandover_STATUS_UNSPECIFIED SpaceHandover_Status = 0
+	SpaceHandover_PENDING            SpaceHandover_Status = 1
+	SpaceHandover_ACCEPTED           SpaceHandover_Status = 2
+	SpaceHandover_REJECTED           SpaceHandover_Status = 3
+	SpaceHandover_CANCELLED          SpaceHandover_Status = 4
+)
+
+// Enum value maps for SpaceHandover_Status.
+var (
+	SpaceHandover_Status_name = map[int32]string{
+		0: "STATUS_UNSPECIFIED",
+		1: "PENDING",
+		2: "ACCEPTED",
+		3: "REJECTED",
+		4: "CANCELLED",
+	}
+	SpaceHandover_Status_value = map[string]int32{
+		"STATUS_UNSPECIFIED": 0,
+		"PENDING":            1,
+		"ACCEPTED":           2,
+		"REJECTED":           3,
+		"CANCELLED":          4,
+	}
+)
+
+func (x SpaceHandover_Status) Enum() *SpaceHandover_Status {
+	p := new(SpaceHandover_Status)
+	*p = x
+	return p
+}
+
+func (x SpaceHandover_Status) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (SpaceHandover_Status) Descriptor() protoreflect.EnumDescriptor {
+	return file_api_space_service_proto_enumTypes[1].Descriptor()
+}
+
+func (SpaceHandover_Status) Type() protoreflect.EnumType {
+	return &file_api_space_service_proto_enumTypes[1]
+}
+
+func (x SpaceHandover_Status) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use SpaceHandover_Status.Descriptor instead.
+func (SpaceHandover_Status) EnumDescriptor() ([]byte, []int) {
+	return file_api_space_service_proto_rawDescGZIP(), []int{23, 0}
+}
+
 type Space struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Identifier. The resource name of the space.
-	// Format: spaces/{space}
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// Required. The human-readable title.
-	Title string `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
-	// Optional. A description of the space.
-	Description string `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
-	// Optional. The display icon. Omit it when updating with the "icon" mask to
-	// reset to the default space mark.
-	Icon *Space_Icon `protobuf:"bytes,4,opt,name=icon,proto3" json:"icon,omitempty"`
-	// Output only. The authenticated user's membership role in this space.
-	// ROLE_UNSPECIFIED when this space is exposed as metadata only.
-	CurrentUserRole SpaceMember_Role `protobuf:"varint,5,opt,name=current_user_role,json=currentUserRole,proto3,enum=memos.api.SpaceMember_Role" json:"current_user_role,omitempty"`
-	// Output only. The number of accepted members in this space. Pending
-	// invitations are excluded. Zero when this space is exposed as metadata only.
-	MemberCount   int32 `protobuf:"varint,6,opt,name=member_count,json=memberCount,proto3" json:"member_count,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Name            string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Title           string                 `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
+	Description     string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
+	Icon            *Space_Icon            `protobuf:"bytes,4,opt,name=icon,proto3" json:"icon,omitempty"`
+	CurrentUserRole SpaceMember_Role       `protobuf:"varint,5,opt,name=current_user_role,json=currentUserRole,proto3,enum=memos.api.SpaceMember_Role" json:"current_user_role,omitempty"`
+	MemberCount     int32                  `protobuf:"varint,6,opt,name=member_count,json=memberCount,proto3" json:"member_count,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *Space) Reset() {
@@ -171,13 +213,10 @@ func (x *Space) GetMemberCount() int32 {
 	return 0
 }
 
-// Request message for SpaceService.ListSpaces.
 type ListSpacesRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Optional. The maximum number of spaces to return. The service may return fewer.
-	PageSize int32 `protobuf:"varint,1,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	// Optional. A page token from a previous call. Provide it to retrieve the next page.
-	PageToken     string `protobuf:"bytes,2,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PageSize      int32                  `protobuf:"varint,1,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken     string                 `protobuf:"bytes,2,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -226,13 +265,10 @@ func (x *ListSpacesRequest) GetPageToken() string {
 	return ""
 }
 
-// Response message for SpaceService.ListSpaces.
 type ListSpacesResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The spaces of which the caller is a member.
-	Spaces []*Space `protobuf:"bytes,1,rep,name=spaces,proto3" json:"spaces,omitempty"`
-	// A token to retrieve the next page. Empty when there are no more pages.
-	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Spaces        []*Space               `protobuf:"bytes,1,rep,name=spaces,proto3" json:"spaces,omitempty"`
+	NextPageToken string                 `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -281,12 +317,9 @@ func (x *ListSpacesResponse) GetNextPageToken() string {
 	return ""
 }
 
-// Request message for SpaceService.GetSpace.
 type GetSpaceRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The resource name of the space.
-	// Format: spaces/{space}
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -328,15 +361,10 @@ func (x *GetSpaceRequest) GetName() string {
 	return ""
 }
 
-// Request message for SpaceService.CreateSpace.
 type CreateSpaceRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The space to create.
-	Space *Space `protobuf:"bytes,1,opt,name=space,proto3" json:"space,omitempty"`
-	// Optional. The ID to use for the space, which becomes the final segment of
-	// its resource name. If empty, a UUID v4 is generated. Must match
-	// ^[a-zA-Z0-9]([a-zA-Z0-9-]{0,34}[a-zA-Z0-9])?$.
-	SpaceId       string `protobuf:"bytes,2,opt,name=space_id,json=spaceId,proto3" json:"space_id,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Space         *Space                 `protobuf:"bytes,1,opt,name=space,proto3" json:"space,omitempty"`
+	SpaceId       string                 `protobuf:"bytes,2,opt,name=space_id,json=spaceId,proto3" json:"space_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -385,13 +413,9 @@ func (x *CreateSpaceRequest) GetSpaceId() string {
 	return ""
 }
 
-// Request message for SpaceService.UpdateSpace.
 type UpdateSpaceRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The space with updated values. Its name identifies the space to
-	// update.
-	Space *Space `protobuf:"bytes,1,opt,name=space,proto3" json:"space,omitempty"`
-	// Required. The fields to update. Supported paths: title, description, icon.
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Space         *Space                 `protobuf:"bytes,1,opt,name=space,proto3" json:"space,omitempty"`
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -441,12 +465,9 @@ func (x *UpdateSpaceRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
 	return nil
 }
 
-// Request message for SpaceService.DeleteSpace.
 type DeleteSpaceRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The resource name of the space.
-	// Format: spaces/{space}
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -488,18 +509,11 @@ func (x *DeleteSpaceRequest) GetName() string {
 	return ""
 }
 
-// SpaceMember is a user's membership and governance role in a space.
 type SpaceMember struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Identifier. The resource name of the membership. The member segment is
-	// the member's username.
-	// Format: spaces/{space}/members/{member}
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// Required. The member user.
-	// Format: users/{user}
-	User string `protobuf:"bytes,2,opt,name=user,proto3" json:"user,omitempty"`
-	// Required. The member's role within this space.
-	Role          SpaceMember_Role `protobuf:"varint,3,opt,name=role,proto3,enum=memos.api.SpaceMember_Role" json:"role,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	User          string                 `protobuf:"bytes,2,opt,name=user,proto3" json:"user,omitempty"`
+	Role          SpaceMember_Role       `protobuf:"varint,3,opt,name=role,proto3,enum=memos.api.SpaceMember_Role" json:"role,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -555,16 +569,11 @@ func (x *SpaceMember) GetRole() SpaceMember_Role {
 	return SpaceMember_ROLE_UNSPECIFIED
 }
 
-// Request message for SpaceService.ListSpaceMembers.
 type ListSpaceMembersRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The parent space.
-	// Format: spaces/{space}
-	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
-	// Optional. The maximum number of members to return. The service may return fewer.
-	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	// Optional. A page token from a previous call. Provide it to retrieve the next page.
-	PageToken     string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Parent        string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	PageSize      int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken     string                 `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -620,13 +629,10 @@ func (x *ListSpaceMembersRequest) GetPageToken() string {
 	return ""
 }
 
-// Response message for SpaceService.ListSpaceMembers.
 type ListSpaceMembersResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The members of the space.
-	SpaceMembers []*SpaceMember `protobuf:"bytes,1,rep,name=space_members,json=spaceMembers,proto3" json:"space_members,omitempty"`
-	// A token to retrieve the next page. Empty when there are no more pages.
-	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SpaceMembers  []*SpaceMember         `protobuf:"bytes,1,rep,name=space_members,json=spaceMembers,proto3" json:"space_members,omitempty"`
+	NextPageToken string                 `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -675,12 +681,9 @@ func (x *ListSpaceMembersResponse) GetNextPageToken() string {
 	return ""
 }
 
-// Request message for SpaceService.GetSpaceMember.
 type GetSpaceMemberRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The resource name of the membership.
-	// Format: spaces/{space}/members/{member}
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -722,14 +725,9 @@ func (x *GetSpaceMemberRequest) GetName() string {
 	return ""
 }
 
-// Request message for SpaceService.UpdateSpaceMember.
 type UpdateSpaceMemberRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The membership with the new role. Its name identifies the
-	// membership to update.
-	SpaceMember *SpaceMember `protobuf:"bytes,1,opt,name=space_member,json=spaceMember,proto3" json:"space_member,omitempty"`
-	// Required. The fields to update. Must include role. The user path is also
-	// accepted, but the user must match the existing member and is never changed.
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SpaceMember   *SpaceMember           `protobuf:"bytes,1,opt,name=space_member,json=spaceMember,proto3" json:"space_member,omitempty"`
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -779,12 +777,9 @@ func (x *UpdateSpaceMemberRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
 	return nil
 }
 
-// Request message for SpaceService.DeleteSpaceMember.
 type DeleteSpaceMemberRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The resource name of the membership.
-	// Format: spaces/{space}/members/{member}
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -826,22 +821,12 @@ func (x *DeleteSpaceMemberRequest) GetName() string {
 	return ""
 }
 
-// SpaceInvitation is a pending invitation for an existing user to join a space.
 type SpaceInvitation struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Identifier. The resource name of the invitation. The invitation segment
-	// is the invitee's username.
-	// Format: spaces/{space}/invitations/{invitation}
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// Required. The invited user.
-	// Format: users/{user}
-	Invitee string `protobuf:"bytes,2,opt,name=invitee,proto3" json:"invitee,omitempty"`
-	// Required. The role the user receives after accepting the invitation.
-	Role SpaceMember_Role `protobuf:"varint,3,opt,name=role,proto3,enum=memos.api.SpaceMember_Role" json:"role,omitempty"`
-	// Output only. The space the user is invited to, as metadata only. This lets
-	// an invitee understand the invitation without membership-based GetSpace
-	// access.
-	Space         *Space `protobuf:"bytes,4,opt,name=space,proto3" json:"space,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Invitee       string                 `protobuf:"bytes,2,opt,name=invitee,proto3" json:"invitee,omitempty"`
+	Role          SpaceMember_Role       `protobuf:"varint,3,opt,name=role,proto3,enum=memos.api.SpaceMember_Role" json:"role,omitempty"`
+	Space         *Space                 `protobuf:"bytes,4,opt,name=space,proto3" json:"space,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -904,16 +889,11 @@ func (x *SpaceInvitation) GetSpace() *Space {
 	return nil
 }
 
-// Request message for SpaceService.ListSpaceInvitations.
 type ListSpaceInvitationsRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The parent space.
-	// Format: spaces/{space}
-	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
-	// Optional. The maximum number of invitations to return. The service may return fewer.
-	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	// Optional. A page token from a previous call. Provide it to retrieve the next page.
-	PageToken     string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Parent        string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	PageSize      int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken     string                 `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -969,15 +949,12 @@ func (x *ListSpaceInvitationsRequest) GetPageToken() string {
 	return ""
 }
 
-// Response message for SpaceService.ListSpaceInvitations.
 type ListSpaceInvitationsResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The pending invitations for the space.
-	SpaceInvitations []*SpaceInvitation `protobuf:"bytes,1,rep,name=space_invitations,json=spaceInvitations,proto3" json:"space_invitations,omitempty"`
-	// A token to retrieve the next page. Empty when there are no more pages.
-	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	SpaceInvitations []*SpaceInvitation     `protobuf:"bytes,1,rep,name=space_invitations,json=spaceInvitations,proto3" json:"space_invitations,omitempty"`
+	NextPageToken    string                 `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *ListSpaceInvitationsResponse) Reset() {
@@ -1024,17 +1001,11 @@ func (x *ListSpaceInvitationsResponse) GetNextPageToken() string {
 	return ""
 }
 
-// Request message for SpaceService.ListUserSpaceInvitations.
 type ListUserSpaceInvitationsRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The user whose invitations to list. Must be the authenticated
-	// user.
-	// Format: users/{user}
-	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
-	// Optional. The maximum number of invitations to return. The service may return fewer.
-	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	// Optional. A page token from a previous call. Provide it to retrieve the next page.
-	PageToken     string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Parent        string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	PageSize      int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken     string                 `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1090,15 +1061,12 @@ func (x *ListUserSpaceInvitationsRequest) GetPageToken() string {
 	return ""
 }
 
-// Response message for SpaceService.ListUserSpaceInvitations.
 type ListUserSpaceInvitationsResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The pending invitations received by the user.
-	SpaceInvitations []*SpaceInvitation `protobuf:"bytes,1,rep,name=space_invitations,json=spaceInvitations,proto3" json:"space_invitations,omitempty"`
-	// A token to retrieve the next page. Empty when there are no more pages.
-	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	SpaceInvitations []*SpaceInvitation     `protobuf:"bytes,1,rep,name=space_invitations,json=spaceInvitations,proto3" json:"space_invitations,omitempty"`
+	NextPageToken    string                 `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *ListUserSpaceInvitationsResponse) Reset() {
@@ -1145,12 +1113,9 @@ func (x *ListUserSpaceInvitationsResponse) GetNextPageToken() string {
 	return ""
 }
 
-// Request message for SpaceService.GetSpaceInvitation.
 type GetSpaceInvitationRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The resource name of the invitation.
-	// Format: spaces/{space}/invitations/{invitation}
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1192,14 +1157,10 @@ func (x *GetSpaceInvitationRequest) GetName() string {
 	return ""
 }
 
-// Request message for SpaceService.CreateSpaceInvitation.
 type CreateSpaceInvitationRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The parent space.
-	// Format: spaces/{space}
-	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
-	// Required. The invitation to create. The role must be ADMIN or USER.
-	SpaceInvitation *SpaceInvitation `protobuf:"bytes,2,opt,name=space_invitation,json=spaceInvitation,proto3" json:"space_invitation,omitempty"`
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Parent          string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	SpaceInvitation *SpaceInvitation       `protobuf:"bytes,2,opt,name=space_invitation,json=spaceInvitation,proto3" json:"space_invitation,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -1248,12 +1209,9 @@ func (x *CreateSpaceInvitationRequest) GetSpaceInvitation() *SpaceInvitation {
 	return nil
 }
 
-// Request message for SpaceService.DeleteSpaceInvitation.
 type DeleteSpaceInvitationRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The resource name of the invitation.
-	// Format: spaces/{space}/invitations/{invitation}
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1295,12 +1253,9 @@ func (x *DeleteSpaceInvitationRequest) GetName() string {
 	return ""
 }
 
-// Request message for SpaceService.AcceptSpaceInvitation.
 type AcceptSpaceInvitationRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The resource name of the invitation.
-	// Format: spaces/{space}/invitations/{invitation}
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1342,12 +1297,9 @@ func (x *AcceptSpaceInvitationRequest) GetName() string {
 	return ""
 }
 
-// Request message for SpaceService.DeclineSpaceInvitation.
 type DeclineSpaceInvitationRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The resource name of the invitation.
-	// Format: spaces/{space}/invitations/{invitation}
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1389,11 +1341,560 @@ func (x *DeclineSpaceInvitationRequest) GetName() string {
 	return ""
 }
 
-// Icon is the display icon of a space.
+type SpaceHandover struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Space         string                 `protobuf:"bytes,2,opt,name=space,proto3" json:"space,omitempty"`
+	FromUser      string                 `protobuf:"bytes,3,opt,name=from_user,json=fromUser,proto3" json:"from_user,omitempty"`
+	ToUser        string                 `protobuf:"bytes,4,opt,name=to_user,json=toUser,proto3" json:"to_user,omitempty"`
+	Status        SpaceHandover_Status   `protobuf:"varint,5,opt,name=status,proto3,enum=memos.api.SpaceHandover_Status" json:"status,omitempty"`
+	SpaceDetail   *Space                 `protobuf:"bytes,6,opt,name=space_detail,json=spaceDetail,proto3" json:"space_detail,omitempty"`
+	CreateTime    *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
+	ResolveTime   *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=resolve_time,json=resolveTime,proto3" json:"resolve_time,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SpaceHandover) Reset() {
+	*x = SpaceHandover{}
+	mi := &file_api_space_service_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SpaceHandover) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SpaceHandover) ProtoMessage() {}
+
+func (x *SpaceHandover) ProtoReflect() protoreflect.Message {
+	mi := &file_api_space_service_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SpaceHandover.ProtoReflect.Descriptor instead.
+func (*SpaceHandover) Descriptor() ([]byte, []int) {
+	return file_api_space_service_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *SpaceHandover) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *SpaceHandover) GetSpace() string {
+	if x != nil {
+		return x.Space
+	}
+	return ""
+}
+
+func (x *SpaceHandover) GetFromUser() string {
+	if x != nil {
+		return x.FromUser
+	}
+	return ""
+}
+
+func (x *SpaceHandover) GetToUser() string {
+	if x != nil {
+		return x.ToUser
+	}
+	return ""
+}
+
+func (x *SpaceHandover) GetStatus() SpaceHandover_Status {
+	if x != nil {
+		return x.Status
+	}
+	return SpaceHandover_STATUS_UNSPECIFIED
+}
+
+func (x *SpaceHandover) GetSpaceDetail() *Space {
+	if x != nil {
+		return x.SpaceDetail
+	}
+	return nil
+}
+
+func (x *SpaceHandover) GetCreateTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreateTime
+	}
+	return nil
+}
+
+func (x *SpaceHandover) GetResolveTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ResolveTime
+	}
+	return nil
+}
+
+type CreateSpaceHandoverRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Parent        string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	SpaceHandover *SpaceHandover         `protobuf:"bytes,2,opt,name=space_handover,json=spaceHandover,proto3" json:"space_handover,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateSpaceHandoverRequest) Reset() {
+	*x = CreateSpaceHandoverRequest{}
+	mi := &file_api_space_service_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateSpaceHandoverRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateSpaceHandoverRequest) ProtoMessage() {}
+
+func (x *CreateSpaceHandoverRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_space_service_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateSpaceHandoverRequest.ProtoReflect.Descriptor instead.
+func (*CreateSpaceHandoverRequest) Descriptor() ([]byte, []int) {
+	return file_api_space_service_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *CreateSpaceHandoverRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *CreateSpaceHandoverRequest) GetSpaceHandover() *SpaceHandover {
+	if x != nil {
+		return x.SpaceHandover
+	}
+	return nil
+}
+
+type GetSpaceHandoverRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetSpaceHandoverRequest) Reset() {
+	*x = GetSpaceHandoverRequest{}
+	mi := &file_api_space_service_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetSpaceHandoverRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetSpaceHandoverRequest) ProtoMessage() {}
+
+func (x *GetSpaceHandoverRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_space_service_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetSpaceHandoverRequest.ProtoReflect.Descriptor instead.
+func (*GetSpaceHandoverRequest) Descriptor() ([]byte, []int) {
+	return file_api_space_service_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *GetSpaceHandoverRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+type ListSpaceHandoversRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Parent        string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	PageSize      int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken     string                 `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListSpaceHandoversRequest) Reset() {
+	*x = ListSpaceHandoversRequest{}
+	mi := &file_api_space_service_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListSpaceHandoversRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListSpaceHandoversRequest) ProtoMessage() {}
+
+func (x *ListSpaceHandoversRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_space_service_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListSpaceHandoversRequest.ProtoReflect.Descriptor instead.
+func (*ListSpaceHandoversRequest) Descriptor() ([]byte, []int) {
+	return file_api_space_service_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *ListSpaceHandoversRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *ListSpaceHandoversRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListSpaceHandoversRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+type ListSpaceHandoversResponse struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	SpaceHandovers []*SpaceHandover       `protobuf:"bytes,1,rep,name=space_handovers,json=spaceHandovers,proto3" json:"space_handovers,omitempty"`
+	NextPageToken  string                 `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *ListSpaceHandoversResponse) Reset() {
+	*x = ListSpaceHandoversResponse{}
+	mi := &file_api_space_service_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListSpaceHandoversResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListSpaceHandoversResponse) ProtoMessage() {}
+
+func (x *ListSpaceHandoversResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_api_space_service_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListSpaceHandoversResponse.ProtoReflect.Descriptor instead.
+func (*ListSpaceHandoversResponse) Descriptor() ([]byte, []int) {
+	return file_api_space_service_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *ListSpaceHandoversResponse) GetSpaceHandovers() []*SpaceHandover {
+	if x != nil {
+		return x.SpaceHandovers
+	}
+	return nil
+}
+
+func (x *ListSpaceHandoversResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+type ListUserSpaceHandoversRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Parent        string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	PageSize      int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken     string                 `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListUserSpaceHandoversRequest) Reset() {
+	*x = ListUserSpaceHandoversRequest{}
+	mi := &file_api_space_service_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListUserSpaceHandoversRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListUserSpaceHandoversRequest) ProtoMessage() {}
+
+func (x *ListUserSpaceHandoversRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_space_service_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListUserSpaceHandoversRequest.ProtoReflect.Descriptor instead.
+func (*ListUserSpaceHandoversRequest) Descriptor() ([]byte, []int) {
+	return file_api_space_service_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *ListUserSpaceHandoversRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *ListUserSpaceHandoversRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListUserSpaceHandoversRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+type ListUserSpaceHandoversResponse struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	SpaceHandovers []*SpaceHandover       `protobuf:"bytes,1,rep,name=space_handovers,json=spaceHandovers,proto3" json:"space_handovers,omitempty"`
+	NextPageToken  string                 `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *ListUserSpaceHandoversResponse) Reset() {
+	*x = ListUserSpaceHandoversResponse{}
+	mi := &file_api_space_service_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListUserSpaceHandoversResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListUserSpaceHandoversResponse) ProtoMessage() {}
+
+func (x *ListUserSpaceHandoversResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_api_space_service_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListUserSpaceHandoversResponse.ProtoReflect.Descriptor instead.
+func (*ListUserSpaceHandoversResponse) Descriptor() ([]byte, []int) {
+	return file_api_space_service_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *ListUserSpaceHandoversResponse) GetSpaceHandovers() []*SpaceHandover {
+	if x != nil {
+		return x.SpaceHandovers
+	}
+	return nil
+}
+
+func (x *ListUserSpaceHandoversResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+type AcceptSpaceHandoverRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AcceptSpaceHandoverRequest) Reset() {
+	*x = AcceptSpaceHandoverRequest{}
+	mi := &file_api_space_service_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AcceptSpaceHandoverRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AcceptSpaceHandoverRequest) ProtoMessage() {}
+
+func (x *AcceptSpaceHandoverRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_space_service_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AcceptSpaceHandoverRequest.ProtoReflect.Descriptor instead.
+func (*AcceptSpaceHandoverRequest) Descriptor() ([]byte, []int) {
+	return file_api_space_service_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *AcceptSpaceHandoverRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+type RejectSpaceHandoverRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RejectSpaceHandoverRequest) Reset() {
+	*x = RejectSpaceHandoverRequest{}
+	mi := &file_api_space_service_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RejectSpaceHandoverRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RejectSpaceHandoverRequest) ProtoMessage() {}
+
+func (x *RejectSpaceHandoverRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_space_service_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RejectSpaceHandoverRequest.ProtoReflect.Descriptor instead.
+func (*RejectSpaceHandoverRequest) Descriptor() ([]byte, []int) {
+	return file_api_space_service_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *RejectSpaceHandoverRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+type CancelSpaceHandoverRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CancelSpaceHandoverRequest) Reset() {
+	*x = CancelSpaceHandoverRequest{}
+	mi := &file_api_space_service_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CancelSpaceHandoverRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CancelSpaceHandoverRequest) ProtoMessage() {}
+
+func (x *CancelSpaceHandoverRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_space_service_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CancelSpaceHandoverRequest.ProtoReflect.Descriptor instead.
+func (*CancelSpaceHandoverRequest) Descriptor() ([]byte, []int) {
+	return file_api_space_service_proto_rawDescGZIP(), []int{32}
+}
+
+func (x *CancelSpaceHandoverRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
 type Space_Icon struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The icon value.
-	//
 	// Types that are valid to be assigned to Value:
 	//
 	//	*Space_Icon_Emoji
@@ -1405,7 +1906,7 @@ type Space_Icon struct {
 
 func (x *Space_Icon) Reset() {
 	*x = Space_Icon{}
-	mi := &file_api_space_service_proto_msgTypes[23]
+	mi := &file_api_space_service_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1417,7 +1918,7 @@ func (x *Space_Icon) String() string {
 func (*Space_Icon) ProtoMessage() {}
 
 func (x *Space_Icon) ProtoReflect() protoreflect.Message {
-	mi := &file_api_space_service_proto_msgTypes[23]
+	mi := &file_api_space_service_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1463,12 +1964,10 @@ type isSpace_Icon_Value interface {
 }
 
 type Space_Icon_Emoji struct {
-	// A Unicode emoji sequence.
 	Emoji string `protobuf:"bytes,1,opt,name=emoji,proto3,oneof"`
 }
 
 type Space_Icon_Lucide struct {
-	// A canonical Lucide icon name, such as "leaf".
 	Lucide string `protobuf:"bytes,2,opt,name=lucide,proto3,oneof"`
 }
 
@@ -1480,106 +1979,158 @@ var File_api_space_service_proto protoreflect.FileDescriptor
 
 const file_api_space_service_proto_rawDesc = "" +
 	"\n" +
-	"\x17api/space_service.proto\x12\tmemos.api\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\x80\x03\n" +
-	"\x05Space\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12\x19\n" +
-	"\x05title\x18\x02 \x01(\tB\x03\xe0A\x02R\x05title\x12%\n" +
-	"\vdescription\x18\x03 \x01(\tB\x03\xe0A\x01R\vdescription\x12.\n" +
-	"\x04icon\x18\x04 \x01(\v2\x15.memos.api.Space.IconB\x03\xe0A\x01R\x04icon\x12L\n" +
-	"\x11current_user_role\x18\x05 \x01(\x0e2\x1b.memos.api.SpaceMember.RoleB\x03\xe0A\x03R\x0fcurrentUserRole\x12&\n" +
-	"\fmember_count\x18\x06 \x01(\x05B\x03\xe0A\x03R\vmemberCount\x1aA\n" +
+	"\x17api/space_service.proto\x12\tmemos.api\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x86\x03\n" +
+	"\x05Space\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12\x1a\n" +
+	"\x05title\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x05title\x12&\n" +
+	"\vdescription\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\vdescription\x12/\n" +
+	"\x04icon\x18\x04 \x01(\v2\x15.memos.api.Space.IconB\x04\xe2A\x01\x01R\x04icon\x12M\n" +
+	"\x11current_user_role\x18\x05 \x01(\x0e2\x1b.memos.api.SpaceMember.RoleB\x04\xe2A\x01\x03R\x0fcurrentUserRole\x12'\n" +
+	"\fmember_count\x18\x06 \x01(\x05B\x04\xe2A\x01\x03R\vmemberCount\x1aA\n" +
 	"\x04Icon\x12\x16\n" +
 	"\x05emoji\x18\x01 \x01(\tH\x00R\x05emoji\x12\x18\n" +
 	"\x06lucide\x18\x02 \x01(\tH\x00R\x06lucideB\a\n" +
 	"\x05value:3\xeaA0\n" +
-	"\x0fmemos.api/Space\x12\x0espaces/{space}*\x06spaces2\x05space\"Y\n" +
-	"\x11ListSpacesRequest\x12 \n" +
-	"\tpage_size\x18\x01 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x0fmemos.api/Space\x12\x0espaces/{space}*\x06spaces2\x05space\"[\n" +
+	"\x11ListSpacesRequest\x12!\n" +
+	"\tpage_size\x18\x01 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x02 \x01(\tB\x03\xe0A\x01R\tpageToken\"f\n" +
+	"page_token\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"f\n" +
 	"\x12ListSpacesResponse\x12(\n" +
 	"\x06spaces\x18\x01 \x03(\v2\x10.memos.api.SpaceR\x06spaces\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\">\n" +
-	"\x0fGetSpaceRequest\x12+\n" +
-	"\x04name\x18\x01 \x01(\tB\x17\xe0A\x02\xfaA\x11\n" +
-	"\x0fmemos.api/SpaceR\x04name\"a\n" +
-	"\x12CreateSpaceRequest\x12+\n" +
-	"\x05space\x18\x01 \x01(\v2\x10.memos.api.SpaceB\x03\xe0A\x02R\x05space\x12\x1e\n" +
-	"\bspace_id\x18\x02 \x01(\tB\x03\xe0A\x01R\aspaceId\"\x83\x01\n" +
-	"\x12UpdateSpaceRequest\x12+\n" +
-	"\x05space\x18\x01 \x01(\v2\x10.memos.api.SpaceB\x03\xe0A\x02R\x05space\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\"A\n" +
-	"\x12DeleteSpaceRequest\x12+\n" +
-	"\x04name\x18\x01 \x01(\tB\x17\xe0A\x02\xfaA\x11\n" +
-	"\x0fmemos.api/SpaceR\x04name\"\x93\x02\n" +
-	"\vSpaceMember\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12*\n" +
-	"\x04user\x18\x02 \x01(\tB\x16\xe0A\x02\xfaA\x10\n" +
-	"\x0ememos.api/UserR\x04user\x124\n" +
-	"\x04role\x18\x03 \x01(\x0e2\x1b.memos.api.SpaceMember.RoleB\x03\xe0A\x02R\x04role\"1\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"?\n" +
+	"\x0fGetSpaceRequest\x12,\n" +
+	"\x04name\x18\x01 \x01(\tB\x18\xe2A\x01\x02\xfaA\x11\n" +
+	"\x0fmemos.api/SpaceR\x04name\"c\n" +
+	"\x12CreateSpaceRequest\x12,\n" +
+	"\x05space\x18\x01 \x01(\v2\x10.memos.api.SpaceB\x04\xe2A\x01\x02R\x05space\x12\x1f\n" +
+	"\bspace_id\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\aspaceId\"\x85\x01\n" +
+	"\x12UpdateSpaceRequest\x12,\n" +
+	"\x05space\x18\x01 \x01(\v2\x10.memos.api.SpaceB\x04\xe2A\x01\x02R\x05space\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\"B\n" +
+	"\x12DeleteSpaceRequest\x12,\n" +
+	"\x04name\x18\x01 \x01(\tB\x18\xe2A\x01\x02\xfaA\x11\n" +
+	"\x0fmemos.api/SpaceR\x04name\"\x96\x02\n" +
+	"\vSpaceMember\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12+\n" +
+	"\x04user\x18\x02 \x01(\tB\x17\xe2A\x01\x02\xfaA\x10\n" +
+	"\x0ememos.api/UserR\x04user\x125\n" +
+	"\x04role\x18\x03 \x01(\x0e2\x1b.memos.api.SpaceMember.RoleB\x04\xe2A\x01\x02R\x04role\"1\n" +
 	"\x04Role\x12\x14\n" +
 	"\x10ROLE_UNSPECIFIED\x10\x00\x12\t\n" +
 	"\x05ADMIN\x10\x01\x12\b\n" +
 	"\x04USER\x10\x02:V\xeaAS\n" +
-	"\x15memos.api/SpaceMember\x12\x1fspaces/{space}/members/{member}*\fspaceMembers2\vspaceMember\"\x96\x01\n" +
-	"\x17ListSpaceMembersRequest\x125\n" +
-	"\x06parent\x18\x01 \x01(\tB\x1d\xe0A\x02\xfaA\x17\x12\x15memos.api/SpaceMemberR\x06parent\x12 \n" +
-	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x15memos.api/SpaceMember\x12\x1fspaces/{space}/members/{member}*\fspaceMembers2\vspaceMember\"\x99\x01\n" +
+	"\x17ListSpaceMembersRequest\x126\n" +
+	"\x06parent\x18\x01 \x01(\tB\x1e\xe2A\x01\x02\xfaA\x17\x12\x15memos.api/SpaceMemberR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\"\x7f\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\x7f\n" +
 	"\x18ListSpaceMembersResponse\x12;\n" +
 	"\rspace_members\x18\x01 \x03(\v2\x16.memos.api.SpaceMemberR\fspaceMembers\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"J\n" +
-	"\x15GetSpaceMemberRequest\x121\n" +
-	"\x04name\x18\x01 \x01(\tB\x1d\xe0A\x02\xfaA\x17\n" +
-	"\x15memos.api/SpaceMemberR\x04name\"\x9c\x01\n" +
-	"\x18UpdateSpaceMemberRequest\x12>\n" +
-	"\fspace_member\x18\x01 \x01(\v2\x16.memos.api.SpaceMemberB\x03\xe0A\x02R\vspaceMember\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\"M\n" +
-	"\x18DeleteSpaceMemberRequest\x121\n" +
-	"\x04name\x18\x01 \x01(\tB\x1d\xe0A\x02\xfaA\x17\n" +
-	"\x15memos.api/SpaceMemberR\x04name\"\xab\x02\n" +
-	"\x0fSpaceInvitation\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x120\n" +
-	"\ainvitee\x18\x02 \x01(\tB\x16\xe0A\x02\xfaA\x10\n" +
-	"\x0ememos.api/UserR\ainvitee\x124\n" +
-	"\x04role\x18\x03 \x01(\x0e2\x1b.memos.api.SpaceMember.RoleB\x03\xe0A\x02R\x04role\x12+\n" +
-	"\x05space\x18\x04 \x01(\v2\x10.memos.api.SpaceB\x03\xe0A\x03R\x05space:j\xeaAg\n" +
-	"\x19memos.api/SpaceInvitation\x12'spaces/{space}/invitations/{invitation}*\x10spaceInvitations2\x0fspaceInvitation\"\x9e\x01\n" +
-	"\x1bListSpaceInvitationsRequest\x129\n" +
-	"\x06parent\x18\x01 \x01(\tB!\xe0A\x02\xfaA\x1b\x12\x19memos.api/SpaceInvitationR\x06parent\x12 \n" +
-	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"K\n" +
+	"\x15GetSpaceMemberRequest\x122\n" +
+	"\x04name\x18\x01 \x01(\tB\x1e\xe2A\x01\x02\xfaA\x17\n" +
+	"\x15memos.api/SpaceMemberR\x04name\"\x9e\x01\n" +
+	"\x18UpdateSpaceMemberRequest\x12?\n" +
+	"\fspace_member\x18\x01 \x01(\v2\x16.memos.api.SpaceMemberB\x04\xe2A\x01\x02R\vspaceMember\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\"N\n" +
+	"\x18DeleteSpaceMemberRequest\x122\n" +
+	"\x04name\x18\x01 \x01(\tB\x1e\xe2A\x01\x02\xfaA\x17\n" +
+	"\x15memos.api/SpaceMemberR\x04name\"\xaf\x02\n" +
+	"\x0fSpaceInvitation\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x121\n" +
+	"\ainvitee\x18\x02 \x01(\tB\x17\xe2A\x01\x02\xfaA\x10\n" +
+	"\x0ememos.api/UserR\ainvitee\x125\n" +
+	"\x04role\x18\x03 \x01(\x0e2\x1b.memos.api.SpaceMember.RoleB\x04\xe2A\x01\x02R\x04role\x12,\n" +
+	"\x05space\x18\x04 \x01(\v2\x10.memos.api.SpaceB\x04\xe2A\x01\x03R\x05space:j\xeaAg\n" +
+	"\x19memos.api/SpaceInvitation\x12'spaces/{space}/invitations/{invitation}*\x10spaceInvitations2\x0fspaceInvitation\"\xa1\x01\n" +
+	"\x1bListSpaceInvitationsRequest\x12:\n" +
+	"\x06parent\x18\x01 \x01(\tB\"\xe2A\x01\x02\xfaA\x1b\x12\x19memos.api/SpaceInvitationR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\"\x8f\x01\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\x8f\x01\n" +
 	"\x1cListSpaceInvitationsResponse\x12G\n" +
 	"\x11space_invitations\x18\x01 \x03(\v2\x1a.memos.api.SpaceInvitationR\x10spaceInvitations\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x97\x01\n" +
-	"\x1fListUserSpaceInvitationsRequest\x12.\n" +
-	"\x06parent\x18\x01 \x01(\tB\x16\xe0A\x02\xfaA\x10\n" +
-	"\x0ememos.api/UserR\x06parent\x12 \n" +
-	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x9a\x01\n" +
+	"\x1fListUserSpaceInvitationsRequest\x12/\n" +
+	"\x06parent\x18\x01 \x01(\tB\x17\xe2A\x01\x02\xfaA\x10\n" +
+	"\x0ememos.api/UserR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\"\x93\x01\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\x93\x01\n" +
 	" ListUserSpaceInvitationsResponse\x12G\n" +
 	"\x11space_invitations\x18\x01 \x03(\v2\x1a.memos.api.SpaceInvitationR\x10spaceInvitations\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"R\n" +
-	"\x19GetSpaceInvitationRequest\x125\n" +
-	"\x04name\x18\x01 \x01(\tB!\xe0A\x02\xfaA\x1b\n" +
-	"\x19memos.api/SpaceInvitationR\x04name\"\xa5\x01\n" +
-	"\x1cCreateSpaceInvitationRequest\x129\n" +
-	"\x06parent\x18\x01 \x01(\tB!\xe0A\x02\xfaA\x1b\x12\x19memos.api/SpaceInvitationR\x06parent\x12J\n" +
-	"\x10space_invitation\x18\x02 \x01(\v2\x1a.memos.api.SpaceInvitationB\x03\xe0A\x02R\x0fspaceInvitation\"U\n" +
-	"\x1cDeleteSpaceInvitationRequest\x125\n" +
-	"\x04name\x18\x01 \x01(\tB!\xe0A\x02\xfaA\x1b\n" +
-	"\x19memos.api/SpaceInvitationR\x04name\"U\n" +
-	"\x1cAcceptSpaceInvitationRequest\x125\n" +
-	"\x04name\x18\x01 \x01(\tB!\xe0A\x02\xfaA\x1b\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"S\n" +
+	"\x19GetSpaceInvitationRequest\x126\n" +
+	"\x04name\x18\x01 \x01(\tB\"\xe2A\x01\x02\xfaA\x1b\n" +
+	"\x19memos.api/SpaceInvitationR\x04name\"\xa7\x01\n" +
+	"\x1cCreateSpaceInvitationRequest\x12:\n" +
+	"\x06parent\x18\x01 \x01(\tB\"\xe2A\x01\x02\xfaA\x1b\x12\x19memos.api/SpaceInvitationR\x06parent\x12K\n" +
+	"\x10space_invitation\x18\x02 \x01(\v2\x1a.memos.api.SpaceInvitationB\x04\xe2A\x01\x02R\x0fspaceInvitation\"V\n" +
+	"\x1cDeleteSpaceInvitationRequest\x126\n" +
+	"\x04name\x18\x01 \x01(\tB\"\xe2A\x01\x02\xfaA\x1b\n" +
 	"\x19memos.api/SpaceInvitationR\x04name\"V\n" +
-	"\x1dDeclineSpaceInvitationRequest\x125\n" +
-	"\x04name\x18\x01 \x01(\tB!\xe0A\x02\xfaA\x1b\n" +
-	"\x19memos.api/SpaceInvitationR\x04name2\xac\x11\n" +
+	"\x1cAcceptSpaceInvitationRequest\x126\n" +
+	"\x04name\x18\x01 \x01(\tB\"\xe2A\x01\x02\xfaA\x1b\n" +
+	"\x19memos.api/SpaceInvitationR\x04name\"W\n" +
+	"\x1dDeclineSpaceInvitationRequest\x126\n" +
+	"\x04name\x18\x01 \x01(\tB\"\xe2A\x01\x02\xfaA\x1b\n" +
+	"\x19memos.api/SpaceInvitationR\x04name\"\xff\x04\n" +
+	"\rSpaceHandover\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12.\n" +
+	"\x05space\x18\x02 \x01(\tB\x18\xe2A\x01\x03\xfaA\x11\n" +
+	"\x0fmemos.api/SpaceR\x05space\x124\n" +
+	"\tfrom_user\x18\x03 \x01(\tB\x17\xe2A\x01\x03\xfaA\x10\n" +
+	"\x0ememos.api/UserR\bfromUser\x120\n" +
+	"\ato_user\x18\x04 \x01(\tB\x17\xe2A\x01\x02\xfaA\x10\n" +
+	"\x0ememos.api/UserR\x06toUser\x12=\n" +
+	"\x06status\x18\x05 \x01(\x0e2\x1f.memos.api.SpaceHandover.StatusB\x04\xe2A\x01\x03R\x06status\x129\n" +
+	"\fspace_detail\x18\x06 \x01(\v2\x10.memos.api.SpaceB\x04\xe2A\x01\x03R\vspaceDetail\x12A\n" +
+	"\vcreate_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12C\n" +
+	"\fresolve_time\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\vresolveTime\"X\n" +
+	"\x06Status\x12\x16\n" +
+	"\x12STATUS_UNSPECIFIED\x10\x00\x12\v\n" +
+	"\aPENDING\x10\x01\x12\f\n" +
+	"\bACCEPTED\x10\x02\x12\f\n" +
+	"\bREJECTED\x10\x03\x12\r\n" +
+	"\tCANCELLED\x10\x04:`\xeaA]\n" +
+	"\x17memos.api/SpaceHandover\x12#spaces/{space}/handovers/{handover}*\x0espaceHandovers2\rspaceHandover\"\x9d\x01\n" +
+	"\x1aCreateSpaceHandoverRequest\x128\n" +
+	"\x06parent\x18\x01 \x01(\tB \xe2A\x01\x02\xfaA\x19\x12\x17memos.api/SpaceHandoverR\x06parent\x12E\n" +
+	"\x0espace_handover\x18\x02 \x01(\v2\x18.memos.api.SpaceHandoverB\x04\xe2A\x01\x02R\rspaceHandover\"O\n" +
+	"\x17GetSpaceHandoverRequest\x124\n" +
+	"\x04name\x18\x01 \x01(\tB \xe2A\x01\x02\xfaA\x19\n" +
+	"\x17memos.api/SpaceHandoverR\x04name\"\x9d\x01\n" +
+	"\x19ListSpaceHandoversRequest\x128\n" +
+	"\x06parent\x18\x01 \x01(\tB \xe2A\x01\x02\xfaA\x19\x12\x17memos.api/SpaceHandoverR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
+	"\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\x87\x01\n" +
+	"\x1aListSpaceHandoversResponse\x12A\n" +
+	"\x0fspace_handovers\x18\x01 \x03(\v2\x18.memos.api.SpaceHandoverR\x0espaceHandovers\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x98\x01\n" +
+	"\x1dListUserSpaceHandoversRequest\x12/\n" +
+	"\x06parent\x18\x01 \x01(\tB\x17\xe2A\x01\x02\xfaA\x10\n" +
+	"\x0ememos.api/UserR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
+	"\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\x8b\x01\n" +
+	"\x1eListUserSpaceHandoversResponse\x12A\n" +
+	"\x0fspace_handovers\x18\x01 \x03(\v2\x18.memos.api.SpaceHandoverR\x0espaceHandovers\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"R\n" +
+	"\x1aAcceptSpaceHandoverRequest\x124\n" +
+	"\x04name\x18\x01 \x01(\tB \xe2A\x01\x02\xfaA\x19\n" +
+	"\x17memos.api/SpaceHandoverR\x04name\"R\n" +
+	"\x1aRejectSpaceHandoverRequest\x124\n" +
+	"\x04name\x18\x01 \x01(\tB \xe2A\x01\x02\xfaA\x19\n" +
+	"\x17memos.api/SpaceHandoverR\x04name\"R\n" +
+	"\x1aCancelSpaceHandoverRequest\x124\n" +
+	"\x04name\x18\x01 \x01(\tB \xe2A\x01\x02\xfaA\x19\n" +
+	"\x17memos.api/SpaceHandoverR\x04name2\xd1\x19\n" +
 	"\fSpaceService\x12a\n" +
 	"\n" +
 	"ListSpaces\x12\x1c.memos.api.ListSpacesRequest\x1a\x1d.memos.api.ListSpacesResponse\"\x16\xdaA\x00\x82\xd3\xe4\x93\x02\r\x12\v/api/spaces\x12]\n" +
@@ -1597,7 +2148,14 @@ const file_api_space_service_proto_rawDesc = "" +
 	"\x15CreateSpaceInvitation\x12'.memos.api.CreateSpaceInvitationRequest\x1a\x1a.memos.api.SpaceInvitation\"V\xdaA\x17parent,space_invitation\x82\xd3\xe4\x93\x026:\x10space_invitation\"\"/api/{parent=spaces/*}/invitations\x12\x8b\x01\n" +
 	"\x15DeleteSpaceInvitation\x12'.memos.api.DeleteSpaceInvitationRequest\x1a\x16.google.protobuf.Empty\"1\xdaA\x04name\x82\xd3\xe4\x93\x02$*\"/api/{name=spaces/*/invitations/*}\x12\x95\x01\n" +
 	"\x15AcceptSpaceInvitation\x12'.memos.api.AcceptSpaceInvitationRequest\x1a\x16.memos.api.SpaceMember\";\xdaA\x04name\x82\xd3\xe4\x93\x02.:\x01*\")/api/{name=spaces/*/invitations/*}:accept\x12\x98\x01\n" +
-	"\x16DeclineSpaceInvitation\x12(.memos.api.DeclineSpaceInvitationRequest\x1a\x16.google.protobuf.Empty\"<\xdaA\x04name\x82\xd3\xe4\x93\x02/:\x01*\"*/api/{name=spaces/*/invitations/*}:declineB\x90\x01\n" +
+	"\x16DeclineSpaceInvitation\x12(.memos.api.DeclineSpaceInvitationRequest\x1a\x16.google.protobuf.Empty\"<\xdaA\x04name\x82\xd3\xe4\x93\x02/:\x01*\"*/api/{name=spaces/*/invitations/*}:decline\x12\xa8\x01\n" +
+	"\x13CreateSpaceHandover\x12%.memos.api.CreateSpaceHandoverRequest\x1a\x18.memos.api.SpaceHandover\"P\xdaA\x15parent,space_handover\x82\xd3\xe4\x93\x022:\x0espace_handover\" /api/{parent=spaces/*}/handovers\x12\x81\x01\n" +
+	"\x10GetSpaceHandover\x12\".memos.api.GetSpaceHandoverRequest\x1a\x18.memos.api.SpaceHandover\"/\xdaA\x04name\x82\xd3\xe4\x93\x02\"\x12 /api/{name=spaces/*/handovers/*}\x12\x94\x01\n" +
+	"\x12ListSpaceHandovers\x12$.memos.api.ListSpaceHandoversRequest\x1a%.memos.api.ListSpaceHandoversResponse\"1\xdaA\x06parent\x82\xd3\xe4\x93\x02\"\x12 /api/{parent=spaces/*}/handovers\x12\xa4\x01\n" +
+	"\x16ListUserSpaceHandovers\x12(.memos.api.ListUserSpaceHandoversRequest\x1a).memos.api.ListUserSpaceHandoversResponse\"5\xdaA\x06parent\x82\xd3\xe4\x93\x02&\x12$/api/{parent=users/*}/spaceHandovers\x12\x8f\x01\n" +
+	"\x13AcceptSpaceHandover\x12%.memos.api.AcceptSpaceHandoverRequest\x1a\x16.memos.api.SpaceMember\"9\xdaA\x04name\x82\xd3\xe4\x93\x02,:\x01*\"'/api/{name=spaces/*/handovers/*}:accept\x12\x8f\x01\n" +
+	"\x13RejectSpaceHandover\x12%.memos.api.RejectSpaceHandoverRequest\x1a\x16.google.protobuf.Empty\"9\xdaA\x04name\x82\xd3\xe4\x93\x02,:\x01*\"'/api/{name=spaces/*/handovers/*}:reject\x12\x91\x01\n" +
+	"\x13CancelSpaceHandover\x12%.memos.api.CancelSpaceHandoverRequest\x1a\x18.memos.api.SpaceHandover\"9\xdaA\x04name\x82\xd3\xe4\x93\x02,:\x01*\"'/api/{name=spaces/*/handovers/*}:cancelB\x90\x01\n" +
 	"\rcom.memos.apiB\x11SpaceServiceProtoP\x01Z'github.com/usememos/memos/proto/gen/api\xa2\x02\x03MAX\xaa\x02\tMemos.Api\xca\x02\tMemos\\Api\xe2\x02\x15Memos\\Api\\GPBMetadata\xea\x02\n" +
 	"Memos::Apib\x06proto3"
 
@@ -1613,90 +2171,123 @@ func file_api_space_service_proto_rawDescGZIP() []byte {
 	return file_api_space_service_proto_rawDescData
 }
 
-var file_api_space_service_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_api_space_service_proto_msgTypes = make([]protoimpl.MessageInfo, 24)
+var file_api_space_service_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
+var file_api_space_service_proto_msgTypes = make([]protoimpl.MessageInfo, 34)
 var file_api_space_service_proto_goTypes = []any{
 	(SpaceMember_Role)(0),                    // 0: memos.api.SpaceMember.Role
-	(*Space)(nil),                            // 1: memos.api.Space
-	(*ListSpacesRequest)(nil),                // 2: memos.api.ListSpacesRequest
-	(*ListSpacesResponse)(nil),               // 3: memos.api.ListSpacesResponse
-	(*GetSpaceRequest)(nil),                  // 4: memos.api.GetSpaceRequest
-	(*CreateSpaceRequest)(nil),               // 5: memos.api.CreateSpaceRequest
-	(*UpdateSpaceRequest)(nil),               // 6: memos.api.UpdateSpaceRequest
-	(*DeleteSpaceRequest)(nil),               // 7: memos.api.DeleteSpaceRequest
-	(*SpaceMember)(nil),                      // 8: memos.api.SpaceMember
-	(*ListSpaceMembersRequest)(nil),          // 9: memos.api.ListSpaceMembersRequest
-	(*ListSpaceMembersResponse)(nil),         // 10: memos.api.ListSpaceMembersResponse
-	(*GetSpaceMemberRequest)(nil),            // 11: memos.api.GetSpaceMemberRequest
-	(*UpdateSpaceMemberRequest)(nil),         // 12: memos.api.UpdateSpaceMemberRequest
-	(*DeleteSpaceMemberRequest)(nil),         // 13: memos.api.DeleteSpaceMemberRequest
-	(*SpaceInvitation)(nil),                  // 14: memos.api.SpaceInvitation
-	(*ListSpaceInvitationsRequest)(nil),      // 15: memos.api.ListSpaceInvitationsRequest
-	(*ListSpaceInvitationsResponse)(nil),     // 16: memos.api.ListSpaceInvitationsResponse
-	(*ListUserSpaceInvitationsRequest)(nil),  // 17: memos.api.ListUserSpaceInvitationsRequest
-	(*ListUserSpaceInvitationsResponse)(nil), // 18: memos.api.ListUserSpaceInvitationsResponse
-	(*GetSpaceInvitationRequest)(nil),        // 19: memos.api.GetSpaceInvitationRequest
-	(*CreateSpaceInvitationRequest)(nil),     // 20: memos.api.CreateSpaceInvitationRequest
-	(*DeleteSpaceInvitationRequest)(nil),     // 21: memos.api.DeleteSpaceInvitationRequest
-	(*AcceptSpaceInvitationRequest)(nil),     // 22: memos.api.AcceptSpaceInvitationRequest
-	(*DeclineSpaceInvitationRequest)(nil),    // 23: memos.api.DeclineSpaceInvitationRequest
-	(*Space_Icon)(nil),                       // 24: memos.api.Space.Icon
-	(*fieldmaskpb.FieldMask)(nil),            // 25: google.protobuf.FieldMask
-	(*emptypb.Empty)(nil),                    // 26: google.protobuf.Empty
+	(SpaceHandover_Status)(0),                // 1: memos.api.SpaceHandover.Status
+	(*Space)(nil),                            // 2: memos.api.Space
+	(*ListSpacesRequest)(nil),                // 3: memos.api.ListSpacesRequest
+	(*ListSpacesResponse)(nil),               // 4: memos.api.ListSpacesResponse
+	(*GetSpaceRequest)(nil),                  // 5: memos.api.GetSpaceRequest
+	(*CreateSpaceRequest)(nil),               // 6: memos.api.CreateSpaceRequest
+	(*UpdateSpaceRequest)(nil),               // 7: memos.api.UpdateSpaceRequest
+	(*DeleteSpaceRequest)(nil),               // 8: memos.api.DeleteSpaceRequest
+	(*SpaceMember)(nil),                      // 9: memos.api.SpaceMember
+	(*ListSpaceMembersRequest)(nil),          // 10: memos.api.ListSpaceMembersRequest
+	(*ListSpaceMembersResponse)(nil),         // 11: memos.api.ListSpaceMembersResponse
+	(*GetSpaceMemberRequest)(nil),            // 12: memos.api.GetSpaceMemberRequest
+	(*UpdateSpaceMemberRequest)(nil),         // 13: memos.api.UpdateSpaceMemberRequest
+	(*DeleteSpaceMemberRequest)(nil),         // 14: memos.api.DeleteSpaceMemberRequest
+	(*SpaceInvitation)(nil),                  // 15: memos.api.SpaceInvitation
+	(*ListSpaceInvitationsRequest)(nil),      // 16: memos.api.ListSpaceInvitationsRequest
+	(*ListSpaceInvitationsResponse)(nil),     // 17: memos.api.ListSpaceInvitationsResponse
+	(*ListUserSpaceInvitationsRequest)(nil),  // 18: memos.api.ListUserSpaceInvitationsRequest
+	(*ListUserSpaceInvitationsResponse)(nil), // 19: memos.api.ListUserSpaceInvitationsResponse
+	(*GetSpaceInvitationRequest)(nil),        // 20: memos.api.GetSpaceInvitationRequest
+	(*CreateSpaceInvitationRequest)(nil),     // 21: memos.api.CreateSpaceInvitationRequest
+	(*DeleteSpaceInvitationRequest)(nil),     // 22: memos.api.DeleteSpaceInvitationRequest
+	(*AcceptSpaceInvitationRequest)(nil),     // 23: memos.api.AcceptSpaceInvitationRequest
+	(*DeclineSpaceInvitationRequest)(nil),    // 24: memos.api.DeclineSpaceInvitationRequest
+	(*SpaceHandover)(nil),                    // 25: memos.api.SpaceHandover
+	(*CreateSpaceHandoverRequest)(nil),       // 26: memos.api.CreateSpaceHandoverRequest
+	(*GetSpaceHandoverRequest)(nil),          // 27: memos.api.GetSpaceHandoverRequest
+	(*ListSpaceHandoversRequest)(nil),        // 28: memos.api.ListSpaceHandoversRequest
+	(*ListSpaceHandoversResponse)(nil),       // 29: memos.api.ListSpaceHandoversResponse
+	(*ListUserSpaceHandoversRequest)(nil),    // 30: memos.api.ListUserSpaceHandoversRequest
+	(*ListUserSpaceHandoversResponse)(nil),   // 31: memos.api.ListUserSpaceHandoversResponse
+	(*AcceptSpaceHandoverRequest)(nil),       // 32: memos.api.AcceptSpaceHandoverRequest
+	(*RejectSpaceHandoverRequest)(nil),       // 33: memos.api.RejectSpaceHandoverRequest
+	(*CancelSpaceHandoverRequest)(nil),       // 34: memos.api.CancelSpaceHandoverRequest
+	(*Space_Icon)(nil),                       // 35: memos.api.Space.Icon
+	(*fieldmaskpb.FieldMask)(nil),            // 36: google.protobuf.FieldMask
+	(*timestamppb.Timestamp)(nil),            // 37: google.protobuf.Timestamp
+	(*emptypb.Empty)(nil),                    // 38: google.protobuf.Empty
 }
 var file_api_space_service_proto_depIdxs = []int32{
-	24, // 0: memos.api.Space.icon:type_name -> memos.api.Space.Icon
+	35, // 0: memos.api.Space.icon:type_name -> memos.api.Space.Icon
 	0,  // 1: memos.api.Space.current_user_role:type_name -> memos.api.SpaceMember.Role
-	1,  // 2: memos.api.ListSpacesResponse.spaces:type_name -> memos.api.Space
-	1,  // 3: memos.api.CreateSpaceRequest.space:type_name -> memos.api.Space
-	1,  // 4: memos.api.UpdateSpaceRequest.space:type_name -> memos.api.Space
-	25, // 5: memos.api.UpdateSpaceRequest.update_mask:type_name -> google.protobuf.FieldMask
+	2,  // 2: memos.api.ListSpacesResponse.spaces:type_name -> memos.api.Space
+	2,  // 3: memos.api.CreateSpaceRequest.space:type_name -> memos.api.Space
+	2,  // 4: memos.api.UpdateSpaceRequest.space:type_name -> memos.api.Space
+	36, // 5: memos.api.UpdateSpaceRequest.update_mask:type_name -> google.protobuf.FieldMask
 	0,  // 6: memos.api.SpaceMember.role:type_name -> memos.api.SpaceMember.Role
-	8,  // 7: memos.api.ListSpaceMembersResponse.space_members:type_name -> memos.api.SpaceMember
-	8,  // 8: memos.api.UpdateSpaceMemberRequest.space_member:type_name -> memos.api.SpaceMember
-	25, // 9: memos.api.UpdateSpaceMemberRequest.update_mask:type_name -> google.protobuf.FieldMask
+	9,  // 7: memos.api.ListSpaceMembersResponse.space_members:type_name -> memos.api.SpaceMember
+	9,  // 8: memos.api.UpdateSpaceMemberRequest.space_member:type_name -> memos.api.SpaceMember
+	36, // 9: memos.api.UpdateSpaceMemberRequest.update_mask:type_name -> google.protobuf.FieldMask
 	0,  // 10: memos.api.SpaceInvitation.role:type_name -> memos.api.SpaceMember.Role
-	1,  // 11: memos.api.SpaceInvitation.space:type_name -> memos.api.Space
-	14, // 12: memos.api.ListSpaceInvitationsResponse.space_invitations:type_name -> memos.api.SpaceInvitation
-	14, // 13: memos.api.ListUserSpaceInvitationsResponse.space_invitations:type_name -> memos.api.SpaceInvitation
-	14, // 14: memos.api.CreateSpaceInvitationRequest.space_invitation:type_name -> memos.api.SpaceInvitation
-	2,  // 15: memos.api.SpaceService.ListSpaces:input_type -> memos.api.ListSpacesRequest
-	4,  // 16: memos.api.SpaceService.GetSpace:input_type -> memos.api.GetSpaceRequest
-	5,  // 17: memos.api.SpaceService.CreateSpace:input_type -> memos.api.CreateSpaceRequest
-	6,  // 18: memos.api.SpaceService.UpdateSpace:input_type -> memos.api.UpdateSpaceRequest
-	7,  // 19: memos.api.SpaceService.DeleteSpace:input_type -> memos.api.DeleteSpaceRequest
-	9,  // 20: memos.api.SpaceService.ListSpaceMembers:input_type -> memos.api.ListSpaceMembersRequest
-	11, // 21: memos.api.SpaceService.GetSpaceMember:input_type -> memos.api.GetSpaceMemberRequest
-	12, // 22: memos.api.SpaceService.UpdateSpaceMember:input_type -> memos.api.UpdateSpaceMemberRequest
-	13, // 23: memos.api.SpaceService.DeleteSpaceMember:input_type -> memos.api.DeleteSpaceMemberRequest
-	15, // 24: memos.api.SpaceService.ListSpaceInvitations:input_type -> memos.api.ListSpaceInvitationsRequest
-	17, // 25: memos.api.SpaceService.ListUserSpaceInvitations:input_type -> memos.api.ListUserSpaceInvitationsRequest
-	19, // 26: memos.api.SpaceService.GetSpaceInvitation:input_type -> memos.api.GetSpaceInvitationRequest
-	20, // 27: memos.api.SpaceService.CreateSpaceInvitation:input_type -> memos.api.CreateSpaceInvitationRequest
-	21, // 28: memos.api.SpaceService.DeleteSpaceInvitation:input_type -> memos.api.DeleteSpaceInvitationRequest
-	22, // 29: memos.api.SpaceService.AcceptSpaceInvitation:input_type -> memos.api.AcceptSpaceInvitationRequest
-	23, // 30: memos.api.SpaceService.DeclineSpaceInvitation:input_type -> memos.api.DeclineSpaceInvitationRequest
-	3,  // 31: memos.api.SpaceService.ListSpaces:output_type -> memos.api.ListSpacesResponse
-	1,  // 32: memos.api.SpaceService.GetSpace:output_type -> memos.api.Space
-	1,  // 33: memos.api.SpaceService.CreateSpace:output_type -> memos.api.Space
-	1,  // 34: memos.api.SpaceService.UpdateSpace:output_type -> memos.api.Space
-	26, // 35: memos.api.SpaceService.DeleteSpace:output_type -> google.protobuf.Empty
-	10, // 36: memos.api.SpaceService.ListSpaceMembers:output_type -> memos.api.ListSpaceMembersResponse
-	8,  // 37: memos.api.SpaceService.GetSpaceMember:output_type -> memos.api.SpaceMember
-	8,  // 38: memos.api.SpaceService.UpdateSpaceMember:output_type -> memos.api.SpaceMember
-	26, // 39: memos.api.SpaceService.DeleteSpaceMember:output_type -> google.protobuf.Empty
-	16, // 40: memos.api.SpaceService.ListSpaceInvitations:output_type -> memos.api.ListSpaceInvitationsResponse
-	18, // 41: memos.api.SpaceService.ListUserSpaceInvitations:output_type -> memos.api.ListUserSpaceInvitationsResponse
-	14, // 42: memos.api.SpaceService.GetSpaceInvitation:output_type -> memos.api.SpaceInvitation
-	14, // 43: memos.api.SpaceService.CreateSpaceInvitation:output_type -> memos.api.SpaceInvitation
-	26, // 44: memos.api.SpaceService.DeleteSpaceInvitation:output_type -> google.protobuf.Empty
-	8,  // 45: memos.api.SpaceService.AcceptSpaceInvitation:output_type -> memos.api.SpaceMember
-	26, // 46: memos.api.SpaceService.DeclineSpaceInvitation:output_type -> google.protobuf.Empty
-	31, // [31:47] is the sub-list for method output_type
-	15, // [15:31] is the sub-list for method input_type
-	15, // [15:15] is the sub-list for extension type_name
-	15, // [15:15] is the sub-list for extension extendee
-	0,  // [0:15] is the sub-list for field type_name
+	2,  // 11: memos.api.SpaceInvitation.space:type_name -> memos.api.Space
+	15, // 12: memos.api.ListSpaceInvitationsResponse.space_invitations:type_name -> memos.api.SpaceInvitation
+	15, // 13: memos.api.ListUserSpaceInvitationsResponse.space_invitations:type_name -> memos.api.SpaceInvitation
+	15, // 14: memos.api.CreateSpaceInvitationRequest.space_invitation:type_name -> memos.api.SpaceInvitation
+	1,  // 15: memos.api.SpaceHandover.status:type_name -> memos.api.SpaceHandover.Status
+	2,  // 16: memos.api.SpaceHandover.space_detail:type_name -> memos.api.Space
+	37, // 17: memos.api.SpaceHandover.create_time:type_name -> google.protobuf.Timestamp
+	37, // 18: memos.api.SpaceHandover.resolve_time:type_name -> google.protobuf.Timestamp
+	25, // 19: memos.api.CreateSpaceHandoverRequest.space_handover:type_name -> memos.api.SpaceHandover
+	25, // 20: memos.api.ListSpaceHandoversResponse.space_handovers:type_name -> memos.api.SpaceHandover
+	25, // 21: memos.api.ListUserSpaceHandoversResponse.space_handovers:type_name -> memos.api.SpaceHandover
+	3,  // 22: memos.api.SpaceService.ListSpaces:input_type -> memos.api.ListSpacesRequest
+	5,  // 23: memos.api.SpaceService.GetSpace:input_type -> memos.api.GetSpaceRequest
+	6,  // 24: memos.api.SpaceService.CreateSpace:input_type -> memos.api.CreateSpaceRequest
+	7,  // 25: memos.api.SpaceService.UpdateSpace:input_type -> memos.api.UpdateSpaceRequest
+	8,  // 26: memos.api.SpaceService.DeleteSpace:input_type -> memos.api.DeleteSpaceRequest
+	10, // 27: memos.api.SpaceService.ListSpaceMembers:input_type -> memos.api.ListSpaceMembersRequest
+	12, // 28: memos.api.SpaceService.GetSpaceMember:input_type -> memos.api.GetSpaceMemberRequest
+	13, // 29: memos.api.SpaceService.UpdateSpaceMember:input_type -> memos.api.UpdateSpaceMemberRequest
+	14, // 30: memos.api.SpaceService.DeleteSpaceMember:input_type -> memos.api.DeleteSpaceMemberRequest
+	16, // 31: memos.api.SpaceService.ListSpaceInvitations:input_type -> memos.api.ListSpaceInvitationsRequest
+	18, // 32: memos.api.SpaceService.ListUserSpaceInvitations:input_type -> memos.api.ListUserSpaceInvitationsRequest
+	20, // 33: memos.api.SpaceService.GetSpaceInvitation:input_type -> memos.api.GetSpaceInvitationRequest
+	21, // 34: memos.api.SpaceService.CreateSpaceInvitation:input_type -> memos.api.CreateSpaceInvitationRequest
+	22, // 35: memos.api.SpaceService.DeleteSpaceInvitation:input_type -> memos.api.DeleteSpaceInvitationRequest
+	23, // 36: memos.api.SpaceService.AcceptSpaceInvitation:input_type -> memos.api.AcceptSpaceInvitationRequest
+	24, // 37: memos.api.SpaceService.DeclineSpaceInvitation:input_type -> memos.api.DeclineSpaceInvitationRequest
+	26, // 38: memos.api.SpaceService.CreateSpaceHandover:input_type -> memos.api.CreateSpaceHandoverRequest
+	27, // 39: memos.api.SpaceService.GetSpaceHandover:input_type -> memos.api.GetSpaceHandoverRequest
+	28, // 40: memos.api.SpaceService.ListSpaceHandovers:input_type -> memos.api.ListSpaceHandoversRequest
+	30, // 41: memos.api.SpaceService.ListUserSpaceHandovers:input_type -> memos.api.ListUserSpaceHandoversRequest
+	32, // 42: memos.api.SpaceService.AcceptSpaceHandover:input_type -> memos.api.AcceptSpaceHandoverRequest
+	33, // 43: memos.api.SpaceService.RejectSpaceHandover:input_type -> memos.api.RejectSpaceHandoverRequest
+	34, // 44: memos.api.SpaceService.CancelSpaceHandover:input_type -> memos.api.CancelSpaceHandoverRequest
+	4,  // 45: memos.api.SpaceService.ListSpaces:output_type -> memos.api.ListSpacesResponse
+	2,  // 46: memos.api.SpaceService.GetSpace:output_type -> memos.api.Space
+	2,  // 47: memos.api.SpaceService.CreateSpace:output_type -> memos.api.Space
+	2,  // 48: memos.api.SpaceService.UpdateSpace:output_type -> memos.api.Space
+	38, // 49: memos.api.SpaceService.DeleteSpace:output_type -> google.protobuf.Empty
+	11, // 50: memos.api.SpaceService.ListSpaceMembers:output_type -> memos.api.ListSpaceMembersResponse
+	9,  // 51: memos.api.SpaceService.GetSpaceMember:output_type -> memos.api.SpaceMember
+	9,  // 52: memos.api.SpaceService.UpdateSpaceMember:output_type -> memos.api.SpaceMember
+	38, // 53: memos.api.SpaceService.DeleteSpaceMember:output_type -> google.protobuf.Empty
+	17, // 54: memos.api.SpaceService.ListSpaceInvitations:output_type -> memos.api.ListSpaceInvitationsResponse
+	19, // 55: memos.api.SpaceService.ListUserSpaceInvitations:output_type -> memos.api.ListUserSpaceInvitationsResponse
+	15, // 56: memos.api.SpaceService.GetSpaceInvitation:output_type -> memos.api.SpaceInvitation
+	15, // 57: memos.api.SpaceService.CreateSpaceInvitation:output_type -> memos.api.SpaceInvitation
+	38, // 58: memos.api.SpaceService.DeleteSpaceInvitation:output_type -> google.protobuf.Empty
+	9,  // 59: memos.api.SpaceService.AcceptSpaceInvitation:output_type -> memos.api.SpaceMember
+	38, // 60: memos.api.SpaceService.DeclineSpaceInvitation:output_type -> google.protobuf.Empty
+	25, // 61: memos.api.SpaceService.CreateSpaceHandover:output_type -> memos.api.SpaceHandover
+	25, // 62: memos.api.SpaceService.GetSpaceHandover:output_type -> memos.api.SpaceHandover
+	29, // 63: memos.api.SpaceService.ListSpaceHandovers:output_type -> memos.api.ListSpaceHandoversResponse
+	31, // 64: memos.api.SpaceService.ListUserSpaceHandovers:output_type -> memos.api.ListUserSpaceHandoversResponse
+	9,  // 65: memos.api.SpaceService.AcceptSpaceHandover:output_type -> memos.api.SpaceMember
+	38, // 66: memos.api.SpaceService.RejectSpaceHandover:output_type -> google.protobuf.Empty
+	25, // 67: memos.api.SpaceService.CancelSpaceHandover:output_type -> memos.api.SpaceHandover
+	45, // [45:68] is the sub-list for method output_type
+	22, // [22:45] is the sub-list for method input_type
+	22, // [22:22] is the sub-list for extension type_name
+	22, // [22:22] is the sub-list for extension extendee
+	0,  // [0:22] is the sub-list for field type_name
 }
 
 func init() { file_api_space_service_proto_init() }
@@ -1704,7 +2295,7 @@ func file_api_space_service_proto_init() {
 	if File_api_space_service_proto != nil {
 		return
 	}
-	file_api_space_service_proto_msgTypes[23].OneofWrappers = []any{
+	file_api_space_service_proto_msgTypes[33].OneofWrappers = []any{
 		(*Space_Icon_Emoji)(nil),
 		(*Space_Icon_Lucide)(nil),
 	}
@@ -1713,8 +2304,8 @@ func file_api_space_service_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_api_space_service_proto_rawDesc), len(file_api_space_service_proto_rawDesc)),
-			NumEnums:      1,
-			NumMessages:   24,
+			NumEnums:      2,
+			NumMessages:   34,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

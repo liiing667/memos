@@ -8,15 +8,15 @@ import { file_google_api_annotations } from "../google/api/annotations_pb";
 import { file_google_api_client } from "../google/api/client_pb";
 import { file_google_api_field_behavior } from "../google/api/field_behavior_pb";
 import { file_google_api_resource } from "../google/api/resource_pb";
-import type { EmptySchema, FieldMask } from "@bufbuild/protobuf/wkt";
-import { file_google_protobuf_empty, file_google_protobuf_field_mask } from "@bufbuild/protobuf/wkt";
+import type { EmptySchema, FieldMask, Timestamp } from "@bufbuild/protobuf/wkt";
+import { file_google_protobuf_empty, file_google_protobuf_field_mask, file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file api/space_service.proto.
  */
 export const file_api_space_service: GenFile = /*@__PURE__*/
-  fileDesc("ChdhcGkvc3BhY2Vfc2VydmljZS5wcm90bxIJbWVtb3MuYXBpIrMCCgVTcGFjZRIRCgRuYW1lGAEgASgJQgPgQQgSEgoFdGl0bGUYAiABKAlCA+BBAhIYCgtkZXNjcmlwdGlvbhgDIAEoCUID4EEBEigKBGljb24YBCABKAsyFS5tZW1vcy5hcGkuU3BhY2UuSWNvbkID4EEBEjsKEWN1cnJlbnRfdXNlcl9yb2xlGAUgASgOMhsubWVtb3MuYXBpLlNwYWNlTWVtYmVyLlJvbGVCA+BBAxIZCgxtZW1iZXJfY291bnQYBiABKAVCA+BBAxoyCgRJY29uEg8KBWVtb2ppGAEgASgJSAASEAoGbHVjaWRlGAIgASgJSABCBwoFdmFsdWU6M+pBMAoPbWVtb3MuYXBpL1NwYWNlEg5zcGFjZXMve3NwYWNlfSoGc3BhY2VzMgVzcGFjZSJEChFMaXN0U3BhY2VzUmVxdWVzdBIWCglwYWdlX3NpemUYASABKAVCA+BBARIXCgpwYWdlX3Rva2VuGAIgASgJQgPgQQEiTwoSTGlzdFNwYWNlc1Jlc3BvbnNlEiAKBnNwYWNlcxgBIAMoCzIQLm1lbW9zLmFwaS5TcGFjZRIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiOAoPR2V0U3BhY2VSZXF1ZXN0EiUKBG5hbWUYASABKAlCF+BBAvpBEQoPbWVtb3MuYXBpL1NwYWNlIlEKEkNyZWF0ZVNwYWNlUmVxdWVzdBIkCgVzcGFjZRgBIAEoCzIQLm1lbW9zLmFwaS5TcGFjZUID4EECEhUKCHNwYWNlX2lkGAIgASgJQgPgQQEicAoSVXBkYXRlU3BhY2VSZXF1ZXN0EiQKBXNwYWNlGAEgASgLMhAubWVtb3MuYXBpLlNwYWNlQgPgQQISNAoLdXBkYXRlX21hc2sYAiABKAsyGi5nb29nbGUucHJvdG9idWYuRmllbGRNYXNrQgPgQQIiOwoSRGVsZXRlU3BhY2VSZXF1ZXN0EiUKBG5hbWUYASABKAlCF+BBAvpBEQoPbWVtb3MuYXBpL1NwYWNlIoECCgtTcGFjZU1lbWJlchIRCgRuYW1lGAEgASgJQgPgQQgSJAoEdXNlchgCIAEoCUIW4EEC+kEQCg5tZW1vcy5hcGkvVXNlchIuCgRyb2xlGAMgASgOMhsubWVtb3MuYXBpLlNwYWNlTWVtYmVyLlJvbGVCA+BBAiIxCgRSb2xlEhQKEFJPTEVfVU5TUEVDSUZJRUQQABIJCgVBRE1JThABEggKBFVTRVIQAjpW6kFTChVtZW1vcy5hcGkvU3BhY2VNZW1iZXISH3NwYWNlcy97c3BhY2V9L21lbWJlcnMve21lbWJlcn0qDHNwYWNlTWVtYmVyczILc3BhY2VNZW1iZXIieQoXTGlzdFNwYWNlTWVtYmVyc1JlcXVlc3QSLQoGcGFyZW50GAEgASgJQh3gQQL6QRcSFW1lbW9zLmFwaS9TcGFjZU1lbWJlchIWCglwYWdlX3NpemUYAiABKAVCA+BBARIXCgpwYWdlX3Rva2VuGAMgASgJQgPgQQEiYgoYTGlzdFNwYWNlTWVtYmVyc1Jlc3BvbnNlEi0KDXNwYWNlX21lbWJlcnMYASADKAsyFi5tZW1vcy5hcGkuU3BhY2VNZW1iZXISFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIkQKFUdldFNwYWNlTWVtYmVyUmVxdWVzdBIrCgRuYW1lGAEgASgJQh3gQQL6QRcKFW1lbW9zLmFwaS9TcGFjZU1lbWJlciKDAQoYVXBkYXRlU3BhY2VNZW1iZXJSZXF1ZXN0EjEKDHNwYWNlX21lbWJlchgBIAEoCzIWLm1lbW9zLmFwaS5TcGFjZU1lbWJlckID4EECEjQKC3VwZGF0ZV9tYXNrGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLkZpZWxkTWFza0ID4EECIkcKGERlbGV0ZVNwYWNlTWVtYmVyUmVxdWVzdBIrCgRuYW1lGAEgASgJQh3gQQL6QRcKFW1lbW9zLmFwaS9TcGFjZU1lbWJlciKPAgoPU3BhY2VJbnZpdGF0aW9uEhEKBG5hbWUYASABKAlCA+BBCBInCgdpbnZpdGVlGAIgASgJQhbgQQL6QRAKDm1lbW9zLmFwaS9Vc2VyEi4KBHJvbGUYAyABKA4yGy5tZW1vcy5hcGkuU3BhY2VNZW1iZXIuUm9sZUID4EECEiQKBXNwYWNlGAQgASgLMhAubWVtb3MuYXBpLlNwYWNlQgPgQQM6aupBZwoZbWVtb3MuYXBpL1NwYWNlSW52aXRhdGlvbhInc3BhY2VzL3tzcGFjZX0vaW52aXRhdGlvbnMve2ludml0YXRpb259KhBzcGFjZUludml0YXRpb25zMg9zcGFjZUludml0YXRpb24igQEKG0xpc3RTcGFjZUludml0YXRpb25zUmVxdWVzdBIxCgZwYXJlbnQYASABKAlCIeBBAvpBGxIZbWVtb3MuYXBpL1NwYWNlSW52aXRhdGlvbhIWCglwYWdlX3NpemUYAiABKAVCA+BBARIXCgpwYWdlX3Rva2VuGAMgASgJQgPgQQEibgocTGlzdFNwYWNlSW52aXRhdGlvbnNSZXNwb25zZRI1ChFzcGFjZV9pbnZpdGF0aW9ucxgBIAMoCzIaLm1lbW9zLmFwaS5TcGFjZUludml0YXRpb24SFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJInoKH0xpc3RVc2VyU3BhY2VJbnZpdGF0aW9uc1JlcXVlc3QSJgoGcGFyZW50GAEgASgJQhbgQQL6QRAKDm1lbW9zLmFwaS9Vc2VyEhYKCXBhZ2Vfc2l6ZRgCIAEoBUID4EEBEhcKCnBhZ2VfdG9rZW4YAyABKAlCA+BBASJyCiBMaXN0VXNlclNwYWNlSW52aXRhdGlvbnNSZXNwb25zZRI1ChFzcGFjZV9pbnZpdGF0aW9ucxgBIAMoCzIaLm1lbW9zLmFwaS5TcGFjZUludml0YXRpb24SFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIkwKGUdldFNwYWNlSW52aXRhdGlvblJlcXVlc3QSLwoEbmFtZRgBIAEoCUIh4EEC+kEbChltZW1vcy5hcGkvU3BhY2VJbnZpdGF0aW9uIowBChxDcmVhdGVTcGFjZUludml0YXRpb25SZXF1ZXN0EjEKBnBhcmVudBgBIAEoCUIh4EEC+kEbEhltZW1vcy5hcGkvU3BhY2VJbnZpdGF0aW9uEjkKEHNwYWNlX2ludml0YXRpb24YAiABKAsyGi5tZW1vcy5hcGkuU3BhY2VJbnZpdGF0aW9uQgPgQQIiTwocRGVsZXRlU3BhY2VJbnZpdGF0aW9uUmVxdWVzdBIvCgRuYW1lGAEgASgJQiHgQQL6QRsKGW1lbW9zLmFwaS9TcGFjZUludml0YXRpb24iTwocQWNjZXB0U3BhY2VJbnZpdGF0aW9uUmVxdWVzdBIvCgRuYW1lGAEgASgJQiHgQQL6QRsKGW1lbW9zLmFwaS9TcGFjZUludml0YXRpb24iUAodRGVjbGluZVNwYWNlSW52aXRhdGlvblJlcXVlc3QSLwoEbmFtZRgBIAEoCUIh4EEC+kEbChltZW1vcy5hcGkvU3BhY2VJbnZpdGF0aW9uMqwRCgxTcGFjZVNlcnZpY2USYQoKTGlzdFNwYWNlcxIcLm1lbW9zLmFwaS5MaXN0U3BhY2VzUmVxdWVzdBodLm1lbW9zLmFwaS5MaXN0U3BhY2VzUmVzcG9uc2UiFtpBAILT5JMCDRILL2FwaS9zcGFjZXMSXQoIR2V0U3BhY2USGi5tZW1vcy5hcGkuR2V0U3BhY2VSZXF1ZXN0GhAubWVtb3MuYXBpLlNwYWNlIiPaQQRuYW1lgtPkkwIWEhQvYXBpL3tuYW1lPXNwYWNlcy8qfRJiCgtDcmVhdGVTcGFjZRIdLm1lbW9zLmFwaS5DcmVhdGVTcGFjZVJlcXVlc3QaEC5tZW1vcy5hcGkuU3BhY2UiItpBBXNwYWNlgtPkkwIUOgVzcGFjZSILL2FwaS9zcGFjZXMSfQoLVXBkYXRlU3BhY2USHS5tZW1vcy5hcGkuVXBkYXRlU3BhY2VSZXF1ZXN0GhAubWVtb3MuYXBpLlNwYWNlIj3aQRFzcGFjZSx1cGRhdGVfbWFza4LT5JMCIzoFc3BhY2UyGi9hcGkve3NwYWNlLm5hbWU9c3BhY2VzLyp9EmkKC0RlbGV0ZVNwYWNlEh0ubWVtb3MuYXBpLkRlbGV0ZVNwYWNlUmVxdWVzdBoWLmdvb2dsZS5wcm90b2J1Zi5FbXB0eSIj2kEEbmFtZYLT5JMCFioUL2FwaS97bmFtZT1zcGFjZXMvKn0SjAEKEExpc3RTcGFjZU1lbWJlcnMSIi5tZW1vcy5hcGkuTGlzdFNwYWNlTWVtYmVyc1JlcXVlc3QaIy5tZW1vcy5hcGkuTGlzdFNwYWNlTWVtYmVyc1Jlc3BvbnNlIi/aQQZwYXJlbnSC0+STAiASHi9hcGkve3BhcmVudD1zcGFjZXMvKn0vbWVtYmVycxJ5Cg5HZXRTcGFjZU1lbWJlchIgLm1lbW9zLmFwaS5HZXRTcGFjZU1lbWJlclJlcXVlc3QaFi5tZW1vcy5hcGkuU3BhY2VNZW1iZXIiLdpBBG5hbWWC0+STAiASHi9hcGkve25hbWU9c3BhY2VzLyovbWVtYmVycy8qfRKuAQoRVXBkYXRlU3BhY2VNZW1iZXISIy5tZW1vcy5hcGkuVXBkYXRlU3BhY2VNZW1iZXJSZXF1ZXN0GhYubWVtb3MuYXBpLlNwYWNlTWVtYmVyIlzaQRhzcGFjZV9tZW1iZXIsdXBkYXRlX21hc2uC0+STAjs6DHNwYWNlX21lbWJlcjIrL2FwaS97c3BhY2VfbWVtYmVyLm5hbWU9c3BhY2VzLyovbWVtYmVycy8qfRJ/ChFEZWxldGVTcGFjZU1lbWJlchIjLm1lbW9zLmFwaS5EZWxldGVTcGFjZU1lbWJlclJlcXVlc3QaFi5nb29nbGUucHJvdG9idWYuRW1wdHkiLdpBBG5hbWWC0+STAiAqHi9hcGkve25hbWU9c3BhY2VzLyovbWVtYmVycy8qfRKcAQoUTGlzdFNwYWNlSW52aXRhdGlvbnMSJi5tZW1vcy5hcGkuTGlzdFNwYWNlSW52aXRhdGlvbnNSZXF1ZXN0GicubWVtb3MuYXBpLkxpc3RTcGFjZUludml0YXRpb25zUmVzcG9uc2UiM9pBBnBhcmVudILT5JMCJBIiL2FwaS97cGFyZW50PXNwYWNlcy8qfS9pbnZpdGF0aW9ucxKsAQoYTGlzdFVzZXJTcGFjZUludml0YXRpb25zEioubWVtb3MuYXBpLkxpc3RVc2VyU3BhY2VJbnZpdGF0aW9uc1JlcXVlc3QaKy5tZW1vcy5hcGkuTGlzdFVzZXJTcGFjZUludml0YXRpb25zUmVzcG9uc2UiN9pBBnBhcmVudILT5JMCKBImL2FwaS97cGFyZW50PXVzZXJzLyp9L3NwYWNlSW52aXRhdGlvbnMSiQEKEkdldFNwYWNlSW52aXRhdGlvbhIkLm1lbW9zLmFwaS5HZXRTcGFjZUludml0YXRpb25SZXF1ZXN0GhoubWVtb3MuYXBpLlNwYWNlSW52aXRhdGlvbiIx2kEEbmFtZYLT5JMCJBIiL2FwaS97bmFtZT1zcGFjZXMvKi9pbnZpdGF0aW9ucy8qfRK0AQoVQ3JlYXRlU3BhY2VJbnZpdGF0aW9uEicubWVtb3MuYXBpLkNyZWF0ZVNwYWNlSW52aXRhdGlvblJlcXVlc3QaGi5tZW1vcy5hcGkuU3BhY2VJbnZpdGF0aW9uIlbaQRdwYXJlbnQsc3BhY2VfaW52aXRhdGlvboLT5JMCNjoQc3BhY2VfaW52aXRhdGlvbiIiL2FwaS97cGFyZW50PXNwYWNlcy8qfS9pbnZpdGF0aW9ucxKLAQoVRGVsZXRlU3BhY2VJbnZpdGF0aW9uEicubWVtb3MuYXBpLkRlbGV0ZVNwYWNlSW52aXRhdGlvblJlcXVlc3QaFi5nb29nbGUucHJvdG9idWYuRW1wdHkiMdpBBG5hbWWC0+STAiQqIi9hcGkve25hbWU9c3BhY2VzLyovaW52aXRhdGlvbnMvKn0SlQEKFUFjY2VwdFNwYWNlSW52aXRhdGlvbhInLm1lbW9zLmFwaS5BY2NlcHRTcGFjZUludml0YXRpb25SZXF1ZXN0GhYubWVtb3MuYXBpLlNwYWNlTWVtYmVyIjvaQQRuYW1lgtPkkwIuOgEqIikvYXBpL3tuYW1lPXNwYWNlcy8qL2ludml0YXRpb25zLyp9OmFjY2VwdBKYAQoWRGVjbGluZVNwYWNlSW52aXRhdGlvbhIoLm1lbW9zLmFwaS5EZWNsaW5lU3BhY2VJbnZpdGF0aW9uUmVxdWVzdBoWLmdvb2dsZS5wcm90b2J1Zi5FbXB0eSI82kEEbmFtZYLT5JMCLzoBKiIqL2FwaS97bmFtZT1zcGFjZXMvKi9pbnZpdGF0aW9ucy8qfTpkZWNsaW5lQpABCg1jb20ubWVtb3MuYXBpQhFTcGFjZVNlcnZpY2VQcm90b1ABWidnaXRodWIuY29tL3VzZW1lbW9zL21lbW9zL3Byb3RvL2dlbi9hcGmiAgNNQViqAglNZW1vcy5BcGnKAglNZW1vc1xBcGniAhVNZW1vc1xBcGlcR1BCTWV0YWRhdGHqAgpNZW1vczo6QXBpYgZwcm90bzM", [file_google_api_annotations, file_google_api_client, file_google_api_field_behavior, file_google_api_resource, file_google_protobuf_empty, file_google_protobuf_field_mask]);
+  fileDesc("ChdhcGkvc3BhY2Vfc2VydmljZS5wcm90bxIJbWVtb3MuYXBpGhxnb29nbGUvYXBpL2Fubm90YXRpb25zLnByb3RvGhdnb29nbGUvYXBpL2NsaWVudC5wcm90bxofZ29vZ2xlL2FwaS9maWVsZF9iZWhhdmlvci5wcm90bxoZZ29vZ2xlL2FwaS9yZXNvdXJjZS5wcm90bxobZ29vZ2xlL3Byb3RvYnVmL2VtcHR5LnByb3RvGiBnb29nbGUvcHJvdG9idWYvZmllbGRfbWFzay5wcm90bxofZ29vZ2xlL3Byb3RvYnVmL3RpbWVzdGFtcC5wcm90byKGAwoFU3BhY2USGAoEbmFtZRgBIAEoCUIE4kEBCFIEbmFtZRIaCgV0aXRsZRgCIAEoCUIE4kEBAlIFdGl0bGUSJgoLZGVzY3JpcHRpb24YAyABKAlCBOJBAQFSC2Rlc2NyaXB0aW9uEi8KBGljb24YBCABKAsyFS5tZW1vcy5hcGkuU3BhY2UuSWNvbkIE4kEBAVIEaWNvbhJNChFjdXJyZW50X3VzZXJfcm9sZRgFIAEoDjIbLm1lbW9zLmFwaS5TcGFjZU1lbWJlci5Sb2xlQgTiQQEDUg9jdXJyZW50VXNlclJvbGUSJwoMbWVtYmVyX2NvdW50GAYgASgFQgTiQQEDUgttZW1iZXJDb3VudBpBCgRJY29uEhYKBWVtb2ppGAEgASgJSABSBWVtb2ppEhgKBmx1Y2lkZRgCIAEoCUgAUgZsdWNpZGVCBwoFdmFsdWU6M+pBMAoPbWVtb3MuYXBpL1NwYWNlEg5zcGFjZXMve3NwYWNlfSoGc3BhY2VzMgVzcGFjZSJbChFMaXN0U3BhY2VzUmVxdWVzdBIhCglwYWdlX3NpemUYASABKAVCBOJBAQFSCHBhZ2VTaXplEiMKCnBhZ2VfdG9rZW4YAiABKAlCBOJBAQFSCXBhZ2VUb2tlbiJmChJMaXN0U3BhY2VzUmVzcG9uc2USKAoGc3BhY2VzGAEgAygLMhAubWVtb3MuYXBpLlNwYWNlUgZzcGFjZXMSJgoPbmV4dF9wYWdlX3Rva2VuGAIgASgJUg1uZXh0UGFnZVRva2VuIj8KD0dldFNwYWNlUmVxdWVzdBIsCgRuYW1lGAEgASgJQhjiQQEC+kERCg9tZW1vcy5hcGkvU3BhY2VSBG5hbWUiYwoSQ3JlYXRlU3BhY2VSZXF1ZXN0EiwKBXNwYWNlGAEgASgLMhAubWVtb3MuYXBpLlNwYWNlQgTiQQECUgVzcGFjZRIfCghzcGFjZV9pZBgCIAEoCUIE4kEBAVIHc3BhY2VJZCKFAQoSVXBkYXRlU3BhY2VSZXF1ZXN0EiwKBXNwYWNlGAEgASgLMhAubWVtb3MuYXBpLlNwYWNlQgTiQQECUgVzcGFjZRJBCgt1cGRhdGVfbWFzaxgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5GaWVsZE1hc2tCBOJBAQJSCnVwZGF0ZU1hc2siQgoSRGVsZXRlU3BhY2VSZXF1ZXN0EiwKBG5hbWUYASABKAlCGOJBAQL6QREKD21lbW9zLmFwaS9TcGFjZVIEbmFtZSKWAgoLU3BhY2VNZW1iZXISGAoEbmFtZRgBIAEoCUIE4kEBCFIEbmFtZRIrCgR1c2VyGAIgASgJQhfiQQEC+kEQCg5tZW1vcy5hcGkvVXNlclIEdXNlchI1CgRyb2xlGAMgASgOMhsubWVtb3MuYXBpLlNwYWNlTWVtYmVyLlJvbGVCBOJBAQJSBHJvbGUiMQoEUm9sZRIUChBST0xFX1VOU1BFQ0lGSUVEEAASCQoFQURNSU4QARIICgRVU0VSEAI6VupBUwoVbWVtb3MuYXBpL1NwYWNlTWVtYmVyEh9zcGFjZXMve3NwYWNlfS9tZW1iZXJzL3ttZW1iZXJ9KgxzcGFjZU1lbWJlcnMyC3NwYWNlTWVtYmVyIpkBChdMaXN0U3BhY2VNZW1iZXJzUmVxdWVzdBI2CgZwYXJlbnQYASABKAlCHuJBAQL6QRcSFW1lbW9zLmFwaS9TcGFjZU1lbWJlclIGcGFyZW50EiEKCXBhZ2Vfc2l6ZRgCIAEoBUIE4kEBAVIIcGFnZVNpemUSIwoKcGFnZV90b2tlbhgDIAEoCUIE4kEBAVIJcGFnZVRva2VuIn8KGExpc3RTcGFjZU1lbWJlcnNSZXNwb25zZRI7Cg1zcGFjZV9tZW1iZXJzGAEgAygLMhYubWVtb3MuYXBpLlNwYWNlTWVtYmVyUgxzcGFjZU1lbWJlcnMSJgoPbmV4dF9wYWdlX3Rva2VuGAIgASgJUg1uZXh0UGFnZVRva2VuIksKFUdldFNwYWNlTWVtYmVyUmVxdWVzdBIyCgRuYW1lGAEgASgJQh7iQQEC+kEXChVtZW1vcy5hcGkvU3BhY2VNZW1iZXJSBG5hbWUingEKGFVwZGF0ZVNwYWNlTWVtYmVyUmVxdWVzdBI/CgxzcGFjZV9tZW1iZXIYASABKAsyFi5tZW1vcy5hcGkuU3BhY2VNZW1iZXJCBOJBAQJSC3NwYWNlTWVtYmVyEkEKC3VwZGF0ZV9tYXNrGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLkZpZWxkTWFza0IE4kEBAlIKdXBkYXRlTWFzayJOChhEZWxldGVTcGFjZU1lbWJlclJlcXVlc3QSMgoEbmFtZRgBIAEoCUIe4kEBAvpBFwoVbWVtb3MuYXBpL1NwYWNlTWVtYmVyUgRuYW1lIq8CCg9TcGFjZUludml0YXRpb24SGAoEbmFtZRgBIAEoCUIE4kEBCFIEbmFtZRIxCgdpbnZpdGVlGAIgASgJQhfiQQEC+kEQCg5tZW1vcy5hcGkvVXNlclIHaW52aXRlZRI1CgRyb2xlGAMgASgOMhsubWVtb3MuYXBpLlNwYWNlTWVtYmVyLlJvbGVCBOJBAQJSBHJvbGUSLAoFc3BhY2UYBCABKAsyEC5tZW1vcy5hcGkuU3BhY2VCBOJBAQNSBXNwYWNlOmrqQWcKGW1lbW9zLmFwaS9TcGFjZUludml0YXRpb24SJ3NwYWNlcy97c3BhY2V9L2ludml0YXRpb25zL3tpbnZpdGF0aW9ufSoQc3BhY2VJbnZpdGF0aW9uczIPc3BhY2VJbnZpdGF0aW9uIqEBChtMaXN0U3BhY2VJbnZpdGF0aW9uc1JlcXVlc3QSOgoGcGFyZW50GAEgASgJQiLiQQEC+kEbEhltZW1vcy5hcGkvU3BhY2VJbnZpdGF0aW9uUgZwYXJlbnQSIQoJcGFnZV9zaXplGAIgASgFQgTiQQEBUghwYWdlU2l6ZRIjCgpwYWdlX3Rva2VuGAMgASgJQgTiQQEBUglwYWdlVG9rZW4ijwEKHExpc3RTcGFjZUludml0YXRpb25zUmVzcG9uc2USRwoRc3BhY2VfaW52aXRhdGlvbnMYASADKAsyGi5tZW1vcy5hcGkuU3BhY2VJbnZpdGF0aW9uUhBzcGFjZUludml0YXRpb25zEiYKD25leHRfcGFnZV90b2tlbhgCIAEoCVINbmV4dFBhZ2VUb2tlbiKaAQofTGlzdFVzZXJTcGFjZUludml0YXRpb25zUmVxdWVzdBIvCgZwYXJlbnQYASABKAlCF+JBAQL6QRAKDm1lbW9zLmFwaS9Vc2VyUgZwYXJlbnQSIQoJcGFnZV9zaXplGAIgASgFQgTiQQEBUghwYWdlU2l6ZRIjCgpwYWdlX3Rva2VuGAMgASgJQgTiQQEBUglwYWdlVG9rZW4ikwEKIExpc3RVc2VyU3BhY2VJbnZpdGF0aW9uc1Jlc3BvbnNlEkcKEXNwYWNlX2ludml0YXRpb25zGAEgAygLMhoubWVtb3MuYXBpLlNwYWNlSW52aXRhdGlvblIQc3BhY2VJbnZpdGF0aW9ucxImCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAlSDW5leHRQYWdlVG9rZW4iUwoZR2V0U3BhY2VJbnZpdGF0aW9uUmVxdWVzdBI2CgRuYW1lGAEgASgJQiLiQQEC+kEbChltZW1vcy5hcGkvU3BhY2VJbnZpdGF0aW9uUgRuYW1lIqcBChxDcmVhdGVTcGFjZUludml0YXRpb25SZXF1ZXN0EjoKBnBhcmVudBgBIAEoCUIi4kEBAvpBGxIZbWVtb3MuYXBpL1NwYWNlSW52aXRhdGlvblIGcGFyZW50EksKEHNwYWNlX2ludml0YXRpb24YAiABKAsyGi5tZW1vcy5hcGkuU3BhY2VJbnZpdGF0aW9uQgTiQQECUg9zcGFjZUludml0YXRpb24iVgocRGVsZXRlU3BhY2VJbnZpdGF0aW9uUmVxdWVzdBI2CgRuYW1lGAEgASgJQiLiQQEC+kEbChltZW1vcy5hcGkvU3BhY2VJbnZpdGF0aW9uUgRuYW1lIlYKHEFjY2VwdFNwYWNlSW52aXRhdGlvblJlcXVlc3QSNgoEbmFtZRgBIAEoCUIi4kEBAvpBGwoZbWVtb3MuYXBpL1NwYWNlSW52aXRhdGlvblIEbmFtZSJXCh1EZWNsaW5lU3BhY2VJbnZpdGF0aW9uUmVxdWVzdBI2CgRuYW1lGAEgASgJQiLiQQEC+kEbChltZW1vcy5hcGkvU3BhY2VJbnZpdGF0aW9uUgRuYW1lIv8ECg1TcGFjZUhhbmRvdmVyEhgKBG5hbWUYASABKAlCBOJBAQhSBG5hbWUSLgoFc3BhY2UYAiABKAlCGOJBAQP6QREKD21lbW9zLmFwaS9TcGFjZVIFc3BhY2USNAoJZnJvbV91c2VyGAMgASgJQhfiQQED+kEQCg5tZW1vcy5hcGkvVXNlclIIZnJvbVVzZXISMAoHdG9fdXNlchgEIAEoCUIX4kEBAvpBEAoObWVtb3MuYXBpL1VzZXJSBnRvVXNlchI9CgZzdGF0dXMYBSABKA4yHy5tZW1vcy5hcGkuU3BhY2VIYW5kb3Zlci5TdGF0dXNCBOJBAQNSBnN0YXR1cxI5CgxzcGFjZV9kZXRhaWwYBiABKAsyEC5tZW1vcy5hcGkuU3BhY2VCBOJBAQNSC3NwYWNlRGV0YWlsEkEKC2NyZWF0ZV90aW1lGAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIE4kEBA1IKY3JlYXRlVGltZRJDCgxyZXNvbHZlX3RpbWUYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgTiQQEDUgtyZXNvbHZlVGltZSJYCgZTdGF0dXMSFgoSU1RBVFVTX1VOU1BFQ0lGSUVEEAASCwoHUEVORElORxABEgwKCEFDQ0VQVEVEEAISDAoIUkVKRUNURUQQAxINCglDQU5DRUxMRUQQBDpg6kFdChdtZW1vcy5hcGkvU3BhY2VIYW5kb3ZlchIjc3BhY2VzL3tzcGFjZX0vaGFuZG92ZXJzL3toYW5kb3Zlcn0qDnNwYWNlSGFuZG92ZXJzMg1zcGFjZUhhbmRvdmVyIp0BChpDcmVhdGVTcGFjZUhhbmRvdmVyUmVxdWVzdBI4CgZwYXJlbnQYASABKAlCIOJBAQL6QRkSF21lbW9zLmFwaS9TcGFjZUhhbmRvdmVyUgZwYXJlbnQSRQoOc3BhY2VfaGFuZG92ZXIYAiABKAsyGC5tZW1vcy5hcGkuU3BhY2VIYW5kb3ZlckIE4kEBAlINc3BhY2VIYW5kb3ZlciJPChdHZXRTcGFjZUhhbmRvdmVyUmVxdWVzdBI0CgRuYW1lGAEgASgJQiDiQQEC+kEZChdtZW1vcy5hcGkvU3BhY2VIYW5kb3ZlclIEbmFtZSKdAQoZTGlzdFNwYWNlSGFuZG92ZXJzUmVxdWVzdBI4CgZwYXJlbnQYASABKAlCIOJBAQL6QRkSF21lbW9zLmFwaS9TcGFjZUhhbmRvdmVyUgZwYXJlbnQSIQoJcGFnZV9zaXplGAIgASgFQgTiQQEBUghwYWdlU2l6ZRIjCgpwYWdlX3Rva2VuGAMgASgJQgTiQQEBUglwYWdlVG9rZW4ihwEKGkxpc3RTcGFjZUhhbmRvdmVyc1Jlc3BvbnNlEkEKD3NwYWNlX2hhbmRvdmVycxgBIAMoCzIYLm1lbW9zLmFwaS5TcGFjZUhhbmRvdmVyUg5zcGFjZUhhbmRvdmVycxImCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAlSDW5leHRQYWdlVG9rZW4imAEKHUxpc3RVc2VyU3BhY2VIYW5kb3ZlcnNSZXF1ZXN0Ei8KBnBhcmVudBgBIAEoCUIX4kEBAvpBEAoObWVtb3MuYXBpL1VzZXJSBnBhcmVudBIhCglwYWdlX3NpemUYAiABKAVCBOJBAQFSCHBhZ2VTaXplEiMKCnBhZ2VfdG9rZW4YAyABKAlCBOJBAQFSCXBhZ2VUb2tlbiKLAQoeTGlzdFVzZXJTcGFjZUhhbmRvdmVyc1Jlc3BvbnNlEkEKD3NwYWNlX2hhbmRvdmVycxgBIAMoCzIYLm1lbW9zLmFwaS5TcGFjZUhhbmRvdmVyUg5zcGFjZUhhbmRvdmVycxImCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAlSDW5leHRQYWdlVG9rZW4iUgoaQWNjZXB0U3BhY2VIYW5kb3ZlclJlcXVlc3QSNAoEbmFtZRgBIAEoCUIg4kEBAvpBGQoXbWVtb3MuYXBpL1NwYWNlSGFuZG92ZXJSBG5hbWUiUgoaUmVqZWN0U3BhY2VIYW5kb3ZlclJlcXVlc3QSNAoEbmFtZRgBIAEoCUIg4kEBAvpBGQoXbWVtb3MuYXBpL1NwYWNlSGFuZG92ZXJSBG5hbWUiUgoaQ2FuY2VsU3BhY2VIYW5kb3ZlclJlcXVlc3QSNAoEbmFtZRgBIAEoCUIg4kEBAvpBGQoXbWVtb3MuYXBpL1NwYWNlSGFuZG92ZXJSBG5hbWUy0RkKDFNwYWNlU2VydmljZRJhCgpMaXN0U3BhY2VzEhwubWVtb3MuYXBpLkxpc3RTcGFjZXNSZXF1ZXN0Gh0ubWVtb3MuYXBpLkxpc3RTcGFjZXNSZXNwb25zZSIW2kEAgtPkkwINEgsvYXBpL3NwYWNlcxJdCghHZXRTcGFjZRIaLm1lbW9zLmFwaS5HZXRTcGFjZVJlcXVlc3QaEC5tZW1vcy5hcGkuU3BhY2UiI9pBBG5hbWWC0+STAhYSFC9hcGkve25hbWU9c3BhY2VzLyp9EmIKC0NyZWF0ZVNwYWNlEh0ubWVtb3MuYXBpLkNyZWF0ZVNwYWNlUmVxdWVzdBoQLm1lbW9zLmFwaS5TcGFjZSIi2kEFc3BhY2WC0+STAhQ6BXNwYWNlIgsvYXBpL3NwYWNlcxJ9CgtVcGRhdGVTcGFjZRIdLm1lbW9zLmFwaS5VcGRhdGVTcGFjZVJlcXVlc3QaEC5tZW1vcy5hcGkuU3BhY2UiPdpBEXNwYWNlLHVwZGF0ZV9tYXNrgtPkkwIjOgVzcGFjZTIaL2FwaS97c3BhY2UubmFtZT1zcGFjZXMvKn0SaQoLRGVsZXRlU3BhY2USHS5tZW1vcy5hcGkuRGVsZXRlU3BhY2VSZXF1ZXN0GhYuZ29vZ2xlLnByb3RvYnVmLkVtcHR5IiPaQQRuYW1lgtPkkwIWKhQvYXBpL3tuYW1lPXNwYWNlcy8qfRKMAQoQTGlzdFNwYWNlTWVtYmVycxIiLm1lbW9zLmFwaS5MaXN0U3BhY2VNZW1iZXJzUmVxdWVzdBojLm1lbW9zLmFwaS5MaXN0U3BhY2VNZW1iZXJzUmVzcG9uc2UiL9pBBnBhcmVudILT5JMCIBIeL2FwaS97cGFyZW50PXNwYWNlcy8qfS9tZW1iZXJzEnkKDkdldFNwYWNlTWVtYmVyEiAubWVtb3MuYXBpLkdldFNwYWNlTWVtYmVyUmVxdWVzdBoWLm1lbW9zLmFwaS5TcGFjZU1lbWJlciIt2kEEbmFtZYLT5JMCIBIeL2FwaS97bmFtZT1zcGFjZXMvKi9tZW1iZXJzLyp9Eq4BChFVcGRhdGVTcGFjZU1lbWJlchIjLm1lbW9zLmFwaS5VcGRhdGVTcGFjZU1lbWJlclJlcXVlc3QaFi5tZW1vcy5hcGkuU3BhY2VNZW1iZXIiXNpBGHNwYWNlX21lbWJlcix1cGRhdGVfbWFza4LT5JMCOzoMc3BhY2VfbWVtYmVyMisvYXBpL3tzcGFjZV9tZW1iZXIubmFtZT1zcGFjZXMvKi9tZW1iZXJzLyp9En8KEURlbGV0ZVNwYWNlTWVtYmVyEiMubWVtb3MuYXBpLkRlbGV0ZVNwYWNlTWVtYmVyUmVxdWVzdBoWLmdvb2dsZS5wcm90b2J1Zi5FbXB0eSIt2kEEbmFtZYLT5JMCICoeL2FwaS97bmFtZT1zcGFjZXMvKi9tZW1iZXJzLyp9EpwBChRMaXN0U3BhY2VJbnZpdGF0aW9ucxImLm1lbW9zLmFwaS5MaXN0U3BhY2VJbnZpdGF0aW9uc1JlcXVlc3QaJy5tZW1vcy5hcGkuTGlzdFNwYWNlSW52aXRhdGlvbnNSZXNwb25zZSIz2kEGcGFyZW50gtPkkwIkEiIvYXBpL3twYXJlbnQ9c3BhY2VzLyp9L2ludml0YXRpb25zEqwBChhMaXN0VXNlclNwYWNlSW52aXRhdGlvbnMSKi5tZW1vcy5hcGkuTGlzdFVzZXJTcGFjZUludml0YXRpb25zUmVxdWVzdBorLm1lbW9zLmFwaS5MaXN0VXNlclNwYWNlSW52aXRhdGlvbnNSZXNwb25zZSI32kEGcGFyZW50gtPkkwIoEiYvYXBpL3twYXJlbnQ9dXNlcnMvKn0vc3BhY2VJbnZpdGF0aW9ucxKJAQoSR2V0U3BhY2VJbnZpdGF0aW9uEiQubWVtb3MuYXBpLkdldFNwYWNlSW52aXRhdGlvblJlcXVlc3QaGi5tZW1vcy5hcGkuU3BhY2VJbnZpdGF0aW9uIjHaQQRuYW1lgtPkkwIkEiIvYXBpL3tuYW1lPXNwYWNlcy8qL2ludml0YXRpb25zLyp9ErQBChVDcmVhdGVTcGFjZUludml0YXRpb24SJy5tZW1vcy5hcGkuQ3JlYXRlU3BhY2VJbnZpdGF0aW9uUmVxdWVzdBoaLm1lbW9zLmFwaS5TcGFjZUludml0YXRpb24iVtpBF3BhcmVudCxzcGFjZV9pbnZpdGF0aW9ugtPkkwI2OhBzcGFjZV9pbnZpdGF0aW9uIiIvYXBpL3twYXJlbnQ9c3BhY2VzLyp9L2ludml0YXRpb25zEosBChVEZWxldGVTcGFjZUludml0YXRpb24SJy5tZW1vcy5hcGkuRGVsZXRlU3BhY2VJbnZpdGF0aW9uUmVxdWVzdBoWLmdvb2dsZS5wcm90b2J1Zi5FbXB0eSIx2kEEbmFtZYLT5JMCJCoiL2FwaS97bmFtZT1zcGFjZXMvKi9pbnZpdGF0aW9ucy8qfRKVAQoVQWNjZXB0U3BhY2VJbnZpdGF0aW9uEicubWVtb3MuYXBpLkFjY2VwdFNwYWNlSW52aXRhdGlvblJlcXVlc3QaFi5tZW1vcy5hcGkuU3BhY2VNZW1iZXIiO9pBBG5hbWWC0+STAi46ASoiKS9hcGkve25hbWU9c3BhY2VzLyovaW52aXRhdGlvbnMvKn06YWNjZXB0EpgBChZEZWNsaW5lU3BhY2VJbnZpdGF0aW9uEigubWVtb3MuYXBpLkRlY2xpbmVTcGFjZUludml0YXRpb25SZXF1ZXN0GhYuZ29vZ2xlLnByb3RvYnVmLkVtcHR5IjzaQQRuYW1lgtPkkwIvOgEqIiovYXBpL3tuYW1lPXNwYWNlcy8qL2ludml0YXRpb25zLyp9OmRlY2xpbmUSqAEKE0NyZWF0ZVNwYWNlSGFuZG92ZXISJS5tZW1vcy5hcGkuQ3JlYXRlU3BhY2VIYW5kb3ZlclJlcXVlc3QaGC5tZW1vcy5hcGkuU3BhY2VIYW5kb3ZlciJQ2kEVcGFyZW50LHNwYWNlX2hhbmRvdmVygtPkkwIyOg5zcGFjZV9oYW5kb3ZlciIgL2FwaS97cGFyZW50PXNwYWNlcy8qfS9oYW5kb3ZlcnMSgQEKEEdldFNwYWNlSGFuZG92ZXISIi5tZW1vcy5hcGkuR2V0U3BhY2VIYW5kb3ZlclJlcXVlc3QaGC5tZW1vcy5hcGkuU3BhY2VIYW5kb3ZlciIv2kEEbmFtZYLT5JMCIhIgL2FwaS97bmFtZT1zcGFjZXMvKi9oYW5kb3ZlcnMvKn0SlAEKEkxpc3RTcGFjZUhhbmRvdmVycxIkLm1lbW9zLmFwaS5MaXN0U3BhY2VIYW5kb3ZlcnNSZXF1ZXN0GiUubWVtb3MuYXBpLkxpc3RTcGFjZUhhbmRvdmVyc1Jlc3BvbnNlIjHaQQZwYXJlbnSC0+STAiISIC9hcGkve3BhcmVudD1zcGFjZXMvKn0vaGFuZG92ZXJzEqQBChZMaXN0VXNlclNwYWNlSGFuZG92ZXJzEigubWVtb3MuYXBpLkxpc3RVc2VyU3BhY2VIYW5kb3ZlcnNSZXF1ZXN0GikubWVtb3MuYXBpLkxpc3RVc2VyU3BhY2VIYW5kb3ZlcnNSZXNwb25zZSI12kEGcGFyZW50gtPkkwImEiQvYXBpL3twYXJlbnQ9dXNlcnMvKn0vc3BhY2VIYW5kb3ZlcnMSjwEKE0FjY2VwdFNwYWNlSGFuZG92ZXISJS5tZW1vcy5hcGkuQWNjZXB0U3BhY2VIYW5kb3ZlclJlcXVlc3QaFi5tZW1vcy5hcGkuU3BhY2VNZW1iZXIiOdpBBG5hbWWC0+STAiw6ASoiJy9hcGkve25hbWU9c3BhY2VzLyovaGFuZG92ZXJzLyp9OmFjY2VwdBKPAQoTUmVqZWN0U3BhY2VIYW5kb3ZlchIlLm1lbW9zLmFwaS5SZWplY3RTcGFjZUhhbmRvdmVyUmVxdWVzdBoWLmdvb2dsZS5wcm90b2J1Zi5FbXB0eSI52kEEbmFtZYLT5JMCLDoBKiInL2FwaS97bmFtZT1zcGFjZXMvKi9oYW5kb3ZlcnMvKn06cmVqZWN0EpEBChNDYW5jZWxTcGFjZUhhbmRvdmVyEiUubWVtb3MuYXBpLkNhbmNlbFNwYWNlSGFuZG92ZXJSZXF1ZXN0GhgubWVtb3MuYXBpLlNwYWNlSGFuZG92ZXIiOdpBBG5hbWWC0+STAiw6ASoiJy9hcGkve25hbWU9c3BhY2VzLyovaGFuZG92ZXJzLyp9OmNhbmNlbEKQAQoNY29tLm1lbW9zLmFwaUIRU3BhY2VTZXJ2aWNlUHJvdG9QAVonZ2l0aHViLmNvbS91c2VtZW1vcy9tZW1vcy9wcm90by9nZW4vYXBpogIDTUFYqgIJTWVtb3MuQXBpygIJTWVtb3NcQXBp4gIVTWVtb3NcQXBpXEdQQk1ldGFkYXRh6gIKTWVtb3M6OkFwaWIGcHJvdG8z", [file_google_api_annotations, file_google_api_client, file_google_api_field_behavior, file_google_api_resource, file_google_protobuf_empty, file_google_protobuf_field_mask, file_google_protobuf_timestamp]);
 
 /**
  * Space is a collaboration boundary for placed memos.
@@ -775,6 +775,219 @@ export type DeclineSpaceInvitationRequest = Message<"memos.api.DeclineSpaceInvit
 export const DeclineSpaceInvitationRequestSchema: GenMessage<DeclineSpaceInvitationRequest> = /*@__PURE__*/
   messageDesc(file_api_space_service, 22);
 
+
+/**
+ * SpaceHandover is a tracked, consent-based transfer of Space administration
+ * from one administrator to an active regular member of the same Space.
+ *
+ * @generated from message memos.api.SpaceHandover
+ */
+export type SpaceHandover = Message<"memos.api.SpaceHandover"> & {
+  /**
+   * Identifier. The resource name of the handover.
+   * Format: spaces/{space}/handovers/{handover}
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * Output only. The Space whose administration is being transferred.
+   * Format: spaces/{space}
+   *
+   * @generated from field: string space = 2;
+   */
+  space: string;
+
+  /**
+   * Output only. The administrator who opened the handover.
+   * Format: users/{user}
+   *
+   * @generated from field: string from_user = 3;
+   */
+  fromUser: string;
+
+  /**
+   * Required on create. The intended successor, an active regular member of
+   * the same Space.
+   *
+   * @generated from field: string to_user = 4;
+   */
+  toUser: string;
+
+  /**
+   * Output only. The current lifecycle state of the handover.
+   *
+   * @generated from field: memos.api.SpaceHandover.Status status = 5;
+   */
+  status: SpaceHandover_Status;
+
+  /**
+   * Output only. The Space metadata carried for the successor.
+   *
+   * @generated from field: memos.api.Space space_detail = 6;
+   */
+  spaceDetail?: Space | undefined;
+
+  /**
+   * Output only. Creation timestamp.
+   *
+   * @generated from field: google.protobuf.Timestamp create_time = 7;
+   */
+  createTime?: Timestamp | undefined;
+
+  /**
+   * Output only. Timestamp at which the handover reached a terminal state.
+   *
+   * @generated from field: google.protobuf.Timestamp resolve_time = 8;
+   */
+  resolveTime?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message memos.api.SpaceHandover.
+ * Use `create(SpaceHandoverSchema)` to create a new message.
+ */
+export const SpaceHandoverSchema: GenMessage<SpaceHandover> = /*@__PURE__*/
+  messageDesc(file_api_space_service, 23);
+
+/**
+ * Status is the lifecycle state of a SpaceHandover.
+ *
+ * @generated from enum memos.api.SpaceHandover.Status
+ */
+export enum SpaceHandover_Status {
+  /** @generated from enum value: STATUS_UNSPECIFIED = 0; */
+  STATUS_UNSPECIFIED = 0,
+  /** The handover is waiting for the successor to act. */
+  PENDING = 1,
+  /** The successor accepted and the atomic role swap completed. */
+  ACCEPTED = 2,
+  /** The successor rejected; no role changed. */
+  REJECTED = 3,
+  /** A Space administrator cancelled the pending handover. */
+  CANCELLED = 4,
+}
+
+/**
+ * Describes the enum memos.api.SpaceHandover.Status.
+ */
+export const SpaceHandover_StatusSchema: GenEnum<SpaceHandover_Status> = /*@__PURE__*/
+  enumDesc(file_api_space_service, 23, 0);
+
+/**
+ * @generated from message memos.api.CreateSpaceHandoverRequest
+ */
+export type CreateSpaceHandoverRequest = Message<"memos.api.CreateSpaceHandoverRequest"> & {
+  /** @generated from field: string parent = 1; */
+  parent: string;
+  /** @generated from field: memos.api.SpaceHandover space_handover = 2; */
+  spaceHandover?: SpaceHandover | undefined;
+};
+
+export const CreateSpaceHandoverRequestSchema: GenMessage<CreateSpaceHandoverRequest> = /*@__PURE__*/
+  messageDesc(file_api_space_service, 24);
+
+/**
+ * @generated from message memos.api.GetSpaceHandoverRequest
+ */
+export type GetSpaceHandoverRequest = Message<"memos.api.GetSpaceHandoverRequest"> & {
+  /** @generated from field: string name = 1; */
+  name: string;
+};
+
+export const GetSpaceHandoverRequestSchema: GenMessage<GetSpaceHandoverRequest> = /*@__PURE__*/
+  messageDesc(file_api_space_service, 25);
+
+/**
+ * @generated from message memos.api.ListSpaceHandoversRequest
+ */
+export type ListSpaceHandoversRequest = Message<"memos.api.ListSpaceHandoversRequest"> & {
+  /** @generated from field: string parent = 1; */
+  parent: string;
+  /** @generated from field: int32 page_size = 2; */
+  pageSize: number;
+  /** @generated from field: string page_token = 3; */
+  pageToken: string;
+};
+
+export const ListSpaceHandoversRequestSchema: GenMessage<ListSpaceHandoversRequest> = /*@__PURE__*/
+  messageDesc(file_api_space_service, 26);
+
+/**
+ * @generated from message memos.api.ListSpaceHandoversResponse
+ */
+export type ListSpaceHandoversResponse = Message<"memos.api.ListSpaceHandoversResponse"> & {
+  /** @generated from field: repeated memos.api.SpaceHandover space_handovers = 1; */
+  spaceHandovers: SpaceHandover[];
+  /** @generated from field: string next_page_token = 2; */
+  nextPageToken: string;
+};
+
+export const ListSpaceHandoversResponseSchema: GenMessage<ListSpaceHandoversResponse> = /*@__PURE__*/
+  messageDesc(file_api_space_service, 27);
+
+/**
+ * @generated from message memos.api.ListUserSpaceHandoversRequest
+ */
+export type ListUserSpaceHandoversRequest = Message<"memos.api.ListUserSpaceHandoversRequest"> & {
+  /** @generated from field: string parent = 1; */
+  parent: string;
+  /** @generated from field: int32 page_size = 2; */
+  pageSize: number;
+  /** @generated from field: string page_token = 3; */
+  pageToken: string;
+};
+
+export const ListUserSpaceHandoversRequestSchema: GenMessage<ListUserSpaceHandoversRequest> = /*@__PURE__*/
+  messageDesc(file_api_space_service, 28);
+
+/**
+ * @generated from message memos.api.ListUserSpaceHandoversResponse
+ */
+export type ListUserSpaceHandoversResponse = Message<"memos.api.ListUserSpaceHandoversResponse"> & {
+  /** @generated from field: repeated memos.api.SpaceHandover space_handovers = 1; */
+  spaceHandovers: SpaceHandover[];
+  /** @generated from field: string next_page_token = 2; */
+  nextPageToken: string;
+};
+
+export const ListUserSpaceHandoversResponseSchema: GenMessage<ListUserSpaceHandoversResponse> = /*@__PURE__*/
+  messageDesc(file_api_space_service, 29);
+
+/**
+ * @generated from message memos.api.AcceptSpaceHandoverRequest
+ */
+export type AcceptSpaceHandoverRequest = Message<"memos.api.AcceptSpaceHandoverRequest"> & {
+  /** @generated from field: string name = 1; */
+  name: string;
+};
+
+export const AcceptSpaceHandoverRequestSchema: GenMessage<AcceptSpaceHandoverRequest> = /*@__PURE__*/
+  messageDesc(file_api_space_service, 30);
+
+/**
+ * @generated from message memos.api.RejectSpaceHandoverRequest
+ */
+export type RejectSpaceHandoverRequest = Message<"memos.api.RejectSpaceHandoverRequest"> & {
+  /** @generated from field: string name = 1; */
+  name: string;
+};
+
+export const RejectSpaceHandoverRequestSchema: GenMessage<RejectSpaceHandoverRequest> = /*@__PURE__*/
+  messageDesc(file_api_space_service, 31);
+
+/**
+ * @generated from message memos.api.CancelSpaceHandoverRequest
+ */
+export type CancelSpaceHandoverRequest = Message<"memos.api.CancelSpaceHandoverRequest"> & {
+  /** @generated from field: string name = 1; */
+  name: string;
+};
+
+export const CancelSpaceHandoverRequestSchema: GenMessage<CancelSpaceHandoverRequest> = /*@__PURE__*/
+  messageDesc(file_api_space_service, 32);
+
 /**
  * SpaceService manages collaborative spaces, their members and their invitations.
  *
@@ -958,6 +1171,76 @@ export const SpaceService: GenService<{
     methodKind: "unary";
     input: typeof DeclineSpaceInvitationRequestSchema;
     output: typeof EmptySchema;
+  },
+  /**
+   * CreateSpaceHandover opens a tracked admin transfer to an active member.
+   *
+   * @generated from rpc memos.api.SpaceService.CreateSpaceHandover
+   */
+  createSpaceHandover: {
+    methodKind: "unary";
+    input: typeof CreateSpaceHandoverRequestSchema;
+    output: typeof SpaceHandoverSchema;
+  },
+  /**
+   * GetSpaceHandover gets one handover for a party or Space administrator.
+   *
+   * @generated from rpc memos.api.SpaceService.GetSpaceHandover
+   */
+  getSpaceHandover: {
+    methodKind: "unary";
+    input: typeof GetSpaceHandoverRequestSchema;
+    output: typeof SpaceHandoverSchema;
+  },
+  /**
+   * ListSpaceHandovers lists a Space's handovers for its administrators.
+   *
+   * @generated from rpc memos.api.SpaceService.ListSpaceHandovers
+   */
+  listSpaceHandovers: {
+    methodKind: "unary";
+    input: typeof ListSpaceHandoversRequestSchema;
+    output: typeof ListSpaceHandoversResponseSchema;
+  },
+  /**
+   * ListUserSpaceHandovers lists the authenticated user's received handovers.
+   *
+   * @generated from rpc memos.api.SpaceService.ListUserSpaceHandovers
+   */
+  listUserSpaceHandovers: {
+    methodKind: "unary";
+    input: typeof ListUserSpaceHandoversRequestSchema;
+    output: typeof ListUserSpaceHandoversResponseSchema;
+  },
+  /**
+   * AcceptSpaceHandover completes the atomic role swap for the named successor.
+   *
+   * @generated from rpc memos.api.SpaceService.AcceptSpaceHandover
+   */
+  acceptSpaceHandover: {
+    methodKind: "unary";
+    input: typeof AcceptSpaceHandoverRequestSchema;
+    output: typeof SpaceMemberSchema;
+  },
+  /**
+   * RejectSpaceHandover declines a pending handover without changing roles.
+   *
+   * @generated from rpc memos.api.SpaceService.RejectSpaceHandover
+   */
+  rejectSpaceHandover: {
+    methodKind: "unary";
+    input: typeof RejectSpaceHandoverRequestSchema;
+    output: typeof EmptySchema;
+  },
+  /**
+   * CancelSpaceHandover cancels a pending handover by a Space administrator.
+   *
+   * @generated from rpc memos.api.SpaceService.CancelSpaceHandover
+   */
+  cancelSpaceHandover: {
+    methodKind: "unary";
+    input: typeof CancelSpaceHandoverRequestSchema;
+    output: typeof SpaceHandoverSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_api_space_service, 0);
