@@ -20,13 +20,28 @@ import (
 
 type apiAdapter struct {
 	handler http.Handler
+
+	// confirmations gates destructive curated operations. Tests that construct
+	// an adapter directly get an in-memory ledger; production NewMCPService
+	// replaces it with the durable data-dir ledger.
+	confirmations *confirmationService
 }
 
 func newAPIAdapter(handler http.Handler) *apiAdapter {
-	return &apiAdapter{handler: handler}
+	return &apiAdapter{
+		handler:       handler,
+		confirmations: newConfirmationService(newMemoryConfirmationLedger(), defaultConfirmationTTL),
+	}
 }
 
 func (a *apiAdapter) execute(ctx context.Context, operation *openAPIOperation, arguments map[string]any, authorization string) (*sdkmcp.CallToolResult, error) {
+	if gate, ok := confirmationGateForOperation(operation, arguments); ok {
+		return a.executeGated(ctx, gate, operation, arguments, authorization)
+	}
+	return a.executeForward(ctx, operation, arguments, authorization)
+}
+
+func (a *apiAdapter) executeForward(ctx context.Context, operation *openAPIOperation, arguments map[string]any, authorization string) (*sdkmcp.CallToolResult, error) {
 	req, err := buildAPIRequest(ctx, operation, arguments, authorization)
 	if err != nil {
 		return newToolErrorResult(err.Error()), nil

@@ -49,6 +49,7 @@ type Server struct {
 	handler    http.Handler
 	httpServer *http.Server
 	apiService *api.APIService
+	mcpService *mcp.MCPService
 
 	// backgroundCancel stops the background jobs, and backgroundJobs waits for
 	// them, before the store closes.
@@ -124,6 +125,7 @@ func NewServer(ctx context.Context, profile *profile.Profile, store *store.Store
 		return nil, errors.Wrap(err, "failed to create MCP service")
 	}
 	mcpService.RegisterRoutes(mux)
+	s.mcpService = mcpService
 
 	return s, nil
 }
@@ -198,6 +200,11 @@ func (s *Server) Shutdown(ctx context.Context) {
 	s.shutdownHTTPServer(ctx)
 	s.apiService.CloseUploads()
 	s.stopBackgroundJobs()
+	if s.mcpService != nil {
+		if err := s.mcpService.Close(); err != nil {
+			slog.Error("failed to close MCP confirmation ledger", "error", err.Error())
+		}
+	}
 
 	// Close database connection.
 	if err := s.Store.Close(); err != nil {

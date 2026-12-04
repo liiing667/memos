@@ -33,6 +33,7 @@ type MCPService struct {
 
 	operationsByTool map[string]*registeredOperation
 	handler          http.Handler
+	confirmations    *confirmationService
 }
 
 // NewMCPService creates an MCP service backed by the in-process API routes.
@@ -68,11 +69,21 @@ func NewMCPService(profile *profile.Profile, handler http.Handler) (*MCPService,
 	})
 	server.AddReceivingMiddleware(catalogCacheMiddleware)
 
+	dataDir := ""
+	if profile != nil {
+		dataDir = profile.Data
+	}
+	confirmationService, err := newProductionConfirmationService(dataDir)
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to create MCP confirmation ledger")
+	}
 	adapter := newAPIAdapter(handler)
+	adapter.confirmations = confirmationService
 	for _, tool := range tools {
 		operation := operationsByTool[tool.Name]
 		server.AddTool(tool, newMCPToolHandler(adapter, operation))
 	}
+	server.AddTool(newBatchMembersTool(), newBatchMembersToolHandler(adapter))
 
 	streamableHandler := sdkmcp.NewStreamableHTTPHandler(func(*http.Request) *sdkmcp.Server {
 		return server
@@ -94,7 +105,16 @@ func NewMCPService(profile *profile.Profile, handler http.Handler) (*MCPService,
 		profile:          profile,
 		operationsByTool: operationsByTool,
 		handler:          streamableHandler,
+		confirmations:    confirmationService,
 	}, nil
+}
+
+// Close releases durable confirmation-ledger resources.
+func (s *MCPService) Close() error {
+	if s == nil || s.confirmations == nil {
+		return nil
+	}
+	return s.confirmations.ledger.Close()
 }
 
 // catalogCacheMiddleware stamps the static-catalog TTL onto results the SDK

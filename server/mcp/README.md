@@ -207,6 +207,7 @@ matches words:
 | `SpaceService_AcceptSpaceInvitation` | `space_accept_space_invitation` |
 | `SpaceService_DeclineSpaceInvitation` | `space_decline_space_invitation` |
 | `SpaceService_DeleteSpaceInvitation` | `space_delete_space_invitation` |
+| MCP-native batch contract | `space_batch_update_members` |
 
 **Naming rule** (`toolNameFromOperationID`): drop the `Service` suffix from the
 subject and convert both subject and method from camelCase to snake_case, joined
@@ -252,6 +253,64 @@ nullable — `RegisterGateway` therefore installs a marshaler that omits them
 [#6139](https://github.com/usememos/memos/issues/6139), where `"motionMedia": null`
 failed every tool call returning an attachment.
 
+## Destructive confirmation protocol
+
+The curated MCP surface is an execution adapter, not a prompt-only warning.
+The following operations are gated in `confirmation_flow.go`:
+
+- `memo_delete_memo` (`MemoService_DeleteMemo`), including the memo comment
+  subtree and linked attachments;
+- `memo_update_memo` only when the call changes Space placement through
+  `body.space` or `updateMask=space` (the move-memo-to-Space case);
+- `space_update_space_member` (single role change);
+- `space_delete_space` and `attachment_delete_attachment`;
+- the MCP-native `space_batch_update_members` tool, which previews and executes
+  an ordered list of Space role changes through the existing API.
+
+The first call to a gated tool without `confirmationToken` performs read-only
+inspection through the same in-process API and returns a deterministic
+preview: target resource identity, stable title/summary, current placement or
+role, affected counts (comments, attachments, members/memos), concrete effects,
+a SHA-256 state fingerprint, an expiry time, and a one-time token. No
+mutation handler is called. The client then repeats the **same tool and the
+same arguments**, adding `confirmationToken`.
+
+Confirmation is a state machine (`pending → executing → executed/failed`,
+with `expired`/`rejected` terminal states). The token is generated with
+`crypto/rand`; only its SHA-256 digest is stored. The production ledger is a
+small SQLite database at `<profile.Data>/mcp-confirmations.db`
+(`confirmation.go`); tests with an empty data directory use the in-memory
+ledger. The TTL defaults to 10 minutes and can be overridden with
+`MEMOS_MCP_CONFIRMATION_TTL` (Go duration, mainly for tests/short-lived
+demonstrations).
+
+Before execution the adapter re-reads the previewed resources and caller
+identity and compares the current fingerprint with the preview fingerprint.
+A changed memo/content/timestamp, changed Space membership role, removed
+membership, or revoked caller role rejects the old token without calling the
+mutation. The pending token is then claimed atomically with a conditional
+`UPDATE`; only one client can win the claim. A later duplicate confirmation
+receives the stored idempotent result (or waits briefly for an in-flight
+claim), so two MCP clients cannot produce two external effects. Expiry is
+persisted in the ledger, so restarting the process does not make an expired
+token valid again.
+
+The confirmation envelope is merged into the normal successful tool result as
+`confirmation`; the underlying REST/MCP payload remains available unchanged.
+For batch member updates, the result contains per-item `succeeded`/`failed`
+results and the batch token is consumed once even if individual items fail.
+
+The focused contract tests are:
+
+```bash
+go test ./server/mcp -run 'TestMCPConfirmationContractE2E|TestDestructiveDeletePreview|TestConfirmation|TestBatchMembers|TestSQLiteConfirmation' -count=1 -v
+go test -race ./server/mcp -count=1
+```
+
+`evals/mcp_confirmation_contract.py` is a stdlib-only JSON-RPC harness for a
+running server; it covers the same preview → confirm → second-client terminal
+state and restart-expiry sequence over HTTP.
+
 ## Error handling
 
 Failures are returned as MCP tool errors (`CallToolResult` with `IsError: true`
@@ -279,6 +338,10 @@ validate an error payload against the tool's success-only output schema:
 | `validation.go` | Validates tool-call arguments against the tool's input schema. |
 | `origin.go` | `Origin`-header check for browser DNS-rebinding safety. |
 | `result.go` | Normalizes API responses into object-shaped `structuredContent` and builds error results. |
+| `confirmation.go` | One-time token generation, canonical argument hashing, and durable/in-memory confirmation ledger. |
+| `confirmation_flow.go` | Gate classification, deterministic preview/fingerprinting, atomic claim, replay, and confirmation envelope. |
+| `confirmation_inspect.go` | Read-only target inspection for memo deletion/move, member roles, space deletion, and attachment deletion. |
+| `confirmation_batch.go` | MCP-native batch member-role preview/confirm tool and per-item execution. |
 
 ## Adding a tool
 

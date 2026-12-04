@@ -234,20 +234,6 @@ func TestMCPToolCallBindsSpaceResourcesFromPath(t *testing.T) {
 			structured: map[string]any{},
 		},
 		{
-			name:     "update member role without update mask",
-			toolName: "space_update_space_member",
-			arguments: map[string]any{
-				"space":  "spaces/team",
-				"member": "spaces/team/members/sam",
-				"body":   map[string]any{"role": "ADMIN"},
-			},
-			method:     http.MethodPatch,
-			path:       "/api/spaces/team/members/sam",
-			body:       map[string]any{"role": "ADMIN"},
-			response:   map[string]any{"name": "spaces/team/members/sam", "role": "ADMIN"},
-			structured: map[string]any{"name": "spaces/team/members/sam", "role": "ADMIN"},
-		},
-		{
 			name:     "partial space update without update mask",
 			toolName: "space_update_space",
 			arguments: map[string]any{
@@ -332,7 +318,7 @@ func TestMCPToolCallBindsSpaceResourcesFromPath(t *testing.T) {
 	}
 }
 
-func TestMCPProtocolListsCuratedToolsOnly(t *testing.T) {
+func TestMCPProtocolListsCuratedToolsAndBatchConfirmationTool(t *testing.T) {
 	mux := http.NewServeMux()
 
 	service, err := NewMCPService(&profile.Profile{Version: "test-version"}, mux)
@@ -350,7 +336,7 @@ func TestMCPProtocolListsCuratedToolsOnly(t *testing.T) {
 	require.True(t, ok)
 	tools, ok := result["tools"].([]any)
 	require.True(t, ok)
-	require.Len(t, tools, len(curatedOperationIDs))
+	require.Len(t, tools, len(curatedOperationIDs)+1)
 
 	names := map[string]struct{}{}
 	for _, rawTool := range tools {
@@ -364,6 +350,7 @@ func TestMCPProtocolListsCuratedToolsOnly(t *testing.T) {
 	}
 	require.Contains(t, names, "memo_list_memos")
 	require.Contains(t, names, "memo_create_memo")
+	require.Contains(t, names, "space_batch_update_members")
 	require.NotContains(t, names, "auth_sign_in")
 	require.NotContains(t, names, "user_create_user")
 }
@@ -732,7 +719,7 @@ func TestMCPStatelessProtocol2026(t *testing.T) {
 	}, map[string]string{"Mcp-Method": "tools/list"})
 	listResult, ok := list["result"].(map[string]any)
 	require.True(t, ok, list)
-	require.Len(t, listResult["tools"], len(curatedOperationIDs))
+	require.Len(t, listResult["tools"], len(curatedOperationIDs)+1)
 	require.Equal(t, float64(toolCatalogTTL.Milliseconds()), listResult["ttlMs"])
 	require.Equal(t, "public", listResult["cacheScope"])
 

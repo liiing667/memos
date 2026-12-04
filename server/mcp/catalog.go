@@ -213,6 +213,13 @@ func buildToolFromOperation(operation *openAPIOperation) (*sdkmcp.Tool, *registe
 	name := toolNameFromOperationID(operation.OperationID)
 	title := titleFromToolName(name)
 	inputSchema := inputSchemaForOperation(operation)
+	if confirmationSchemaSupported(operation.OperationID) {
+		addConfirmationTokenSchema(inputSchema)
+	}
+	outputSchema := outputSchemaForOperation(operation)
+	if confirmationSchemaSupported(operation.OperationID) {
+		outputSchema = confirmationOutputSchema()
+	}
 	tool := &sdkmcp.Tool{
 		Meta: sdkmcp.Meta{
 			"operationId": operation.OperationID,
@@ -221,9 +228,9 @@ func buildToolFromOperation(operation *openAPIOperation) (*sdkmcp.Tool, *registe
 		},
 		Name:         name,
 		Title:        title,
-		Description:  operation.Description,
+		Description:  confirmationToolDescription(operation),
 		InputSchema:  inputSchema,
-		OutputSchema: outputSchemaForOperation(operation),
+		OutputSchema: outputSchema,
 		Annotations:  annotationsForOperation(operation, title),
 	}
 

@@ -124,3 +124,14 @@ content to the declared `steven` instead of creating a second one.
   `memo_list_memo_attachments` on `memos/goldenhour0001`. `user_list_memo_views`
   returns an empty set against a fresh seed. Add seed rows before writing
   questions that depend on them.
+
+## Destructive confirmation contract
+
+The destructive-confirmation contract has a separate stdlib-only JSON-RPC
+harness, [`mcp_confirmation_contract.py`](mcp_confirmation_contract.py). It
+creates isolated memos, attachments, spaces, invitations, and members; verifies
+that the first gated call is a preview without mutation; confirms with the
+returned token; replays the token from a second client; exercises target-change
+and permission-revocation rejections; and checks expiry after a server restart.
+The in-process Go version used by `go test ./server/mcp` is
+`TestMCPConfirmationContractE2E` in `../confirmation_contract_e2e_test.go`.
