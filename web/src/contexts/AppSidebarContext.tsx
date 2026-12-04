@@ -1,10 +1,12 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import type { MemoParentStatus } from "@/components/MemoParentPlaceholder";
+import { type InboxFilter, parseInboxFilter, withInboxFilter } from "@/lib/inbox-filter";
+import { ROUTES } from "@/router/routes";
 import type { Memo } from "@/types/proto/api/memo_service_pb";
 
 export type AttachmentSection = "all" | "media" | "audio" | "documents" | "unused";
-export type InboxFilter = "all" | "unread" | "archived";
+export type { InboxFilter };
 
 export interface MemoDetailSidebarDescriptor {
   memo: Memo;
@@ -41,8 +43,9 @@ const AppSidebarContext = createContext<AppSidebarContextValue | null>(null);
 
 export const AppSidebarProvider = ({ children }: { children: ReactNode }) => {
   const location = useLocation();
+  const navigate = useNavigate();
   const [attachmentSection, setAttachmentSection] = useState<AttachmentSection>("all");
-  const [inboxFilter, setInboxFilter] = useState<InboxFilter>("all");
+  const [inboxFilter, setInboxFilterState] = useState<InboxFilter>(() => parseInboxFilter(location.search));
   const [memoDetail, setMemoDetailState] = useState<MemoDetailSidebarDescriptor>();
   const [mobileOpen, setMobileOpen] = useState(false);
   const pendingMobileCloseActionRef = useRef<(() => void) | undefined>(undefined);
@@ -57,7 +60,7 @@ export const AppSidebarProvider = ({ children }: { children: ReactNode }) => {
     }
     setMobileOpen(false);
     setAttachmentSection("all");
-    setInboxFilter("all");
+    setInboxFilterState(location.pathname === ROUTES.INBOX ? parseInboxFilter(location.search) : "all");
 
     return () => {
       pendingMobileCloseActionRef.current = undefined;
@@ -67,6 +70,23 @@ export const AppSidebarProvider = ({ children }: { children: ReactNode }) => {
       }
     };
   }, [location.pathname]);
+
+  // Browser back/forward and a refreshed filter URL must restore the same tab.
+  useEffect(() => {
+    if (location.pathname === ROUTES.INBOX) {
+      setInboxFilterState(parseInboxFilter(location.search));
+    }
+  }, [location.pathname, location.search]);
+
+  const setInboxFilter = useCallback(
+    (filter: InboxFilter) => {
+      setInboxFilterState(filter);
+      if (location.pathname !== ROUTES.INBOX) return;
+      const search = withInboxFilter(location.search, filter).replace(/^\?/, "");
+      navigate({ pathname: ROUTES.INBOX, search, hash: location.hash }, { replace: false });
+    },
+    [location.hash, location.pathname, location.search, navigate],
+  );
 
   const setMemoDetail = useCallback((descriptor?: MemoDetailSidebarDescriptor) => {
     setMemoDetailState(descriptor);
@@ -114,7 +134,17 @@ export const AppSidebarProvider = ({ children }: { children: ReactNode }) => {
       quickFindOpen,
       setQuickFindOpen,
     }),
-    [attachmentSection, inboxFilter, memoDetail, setMemoDetail, mobileOpen, closeMobileThen, completeMobileClose, quickFindOpen],
+    [
+      attachmentSection,
+      inboxFilter,
+      setInboxFilter,
+      memoDetail,
+      setMemoDetail,
+      mobileOpen,
+      closeMobileThen,
+      completeMobileClose,
+      quickFindOpen,
+    ],
   );
 
   return <AppSidebarContext.Provider value={value}>{children}</AppSidebarContext.Provider>;

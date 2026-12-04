@@ -1,5 +1,6 @@
 import { timestampDate } from "@bufbuild/protobuf/wkt";
 import { AtSignIcon, CheckIcon, MessageSquareIcon, TrashIcon, XIcon } from "lucide-react";
+import NotificationRowCheckbox, { type NotificationRowSelectionProps } from "@/components/Inbox/NotificationRowCheckbox";
 import UserAvatar from "@/components/UserAvatar";
 import useNavigateTo from "@/hooks/useNavigateTo";
 import { useArchiveNotification, useDeleteNotification } from "@/hooks/useUserQueries";
@@ -11,9 +12,10 @@ import { useTranslate } from "@/utils/i18n";
 
 interface Props {
   notification: UserNotification;
+  selection?: NotificationRowSelectionProps;
 }
 
-function MemoMentionMessage({ notification }: Props) {
+function MemoMentionMessage({ notification, selection }: Props) {
   const t = useTranslate();
   const archiveNotification = useArchiveNotification();
   const deleteNotification = useDeleteNotification();
@@ -43,20 +45,21 @@ function MemoMentionMessage({ notification }: Props) {
 
   if (!mentionPayload) {
     return (
-      <div className="w-full px-5 py-4 border-b border-mu-line/60 last:border-b-0 group">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-mu-danger-soft flex items-center justify-center shrink-0">
+      <div className="flex w-full items-start gap-3 border-b border-mu-line/60 px-5 py-4 last:border-b-0 group">
+        {selection && <NotificationRowCheckbox {...selection} />}
+        <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-mu-danger-soft">
               <XIcon className="mu-icon w-5 h-5 text-mu-danger" />
             </div>
             <span className="mu-label text-mu-danger/80">{t("inbox.failed-to-load")}</span>
           </div>
           <button
             onClick={handleDeleteMessage}
-            className="p-1.5 hover:bg-mu-danger-soft rounded-mu-lg transition-all duration-150 opacity-0 group-hover:opacity-100"
+            className="rounded-mu-lg p-1.5 transition-all duration-150 opacity-0 hover:bg-mu-danger-soft group-hover:opacity-100"
             title={t("common.delete")}
           >
-            <TrashIcon className="mu-icon text-mu-danger/70 hover:text-mu-danger transition-colors" />
+            <TrashIcon className="mu-icon text-mu-danger/70 transition-colors hover:text-mu-danger" />
           </button>
         </div>
       </div>
@@ -84,6 +87,7 @@ function MemoMentionMessage({ notification }: Props) {
       {isUnread && <div className="absolute left-0 top-0 bottom-0 w-0.5 bg-gradient-to-b from-mu-primary to-mu-primary/60" />}
 
       <div className="flex items-start gap-3">
+        {selection && <NotificationRowCheckbox {...selection} />}
         <div className="relative shrink-0">
           <UserAvatar className="w-10 h-10" avatarUrl={sender?.avatarUrl} name={sender?.displayName || sender?.username} />
           <div

@@ -3,6 +3,7 @@ import { FieldMaskSchema } from "@bufbuild/protobuf/wkt";
 import { type QueryClient, queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { userServiceClient } from "@/connect";
 import useCurrentUser from "@/hooks/useCurrentUser";
+import { publishNotificationChanged } from "@/lib/notification-sync";
 import { buildUserSettingName, userNamePrefix } from "@/lib/resource-names";
 import { mergeTagCounts } from "@/lib/tag";
 import {
@@ -155,6 +156,7 @@ export function useArchiveNotification() {
       updateCachedNotifications(queryClient, (notifications) =>
         notifications.map((notification) => (notification.name === updated.name ? updated : notification)),
       );
+      publishNotificationChanged();
       void queryClient.invalidateQueries({ queryKey: userKeys.notifications() });
     },
   });
@@ -170,6 +172,7 @@ export function useDeleteNotification() {
     },
     onSuccess: (name) => {
       updateCachedNotifications(queryClient, (notifications) => notifications.filter((notification) => notification.name !== name));
+      publishNotificationChanged();
       void queryClient.invalidateQueries({ queryKey: userKeys.notifications() });
     },
   });

@@ -258,6 +258,8 @@ func (s *APIService) NewHandler(ctx context.Context) (http.Handler, error) {
 		case strings.HasPrefix(requestPath, "/memos.api."):
 			r.Body = http.MaxBytesReader(w, r.Body, requestBodyLimit(r.URL.Path))
 			connectMux.ServeHTTP(w, r)
+		case isUserNotificationBatchUpdatePath(requestPath):
+			s.serveUserNotificationBatchUpdateHTTP(w, r)
 		case strings.HasPrefix(requestPath, "/api/") || strings.HasPrefix(requestPath, "/file/"):
 			gwMux.ServeHTTP(w, r)
 		default:
