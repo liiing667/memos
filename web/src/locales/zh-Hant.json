@@ -1557,5 +1557,44 @@
     "back": "倒退 {{seconds}} 秒",
     "forward": "快轉 {{seconds}} 秒",
     "speed": "播放速度 {{rate}}x"
+  },
+  "attachment-cleanup": {
+    "title": "附件清理記錄",
+    "sidebar-label": "清理記錄",
+    "description": "附件刪除已提交但物件儲存清理失敗時，會在此保留可重試的清理記錄。只能重試失敗檔案；已成功刪除或已有新附件引用的物件不會再次刪除。",
+    "back-to-library": "返回附件庫",
+    "refresh": "重新整理",
+    "refreshing": "重新整理中…",
+    "retry": "重試檔案",
+    "retrying": "重試中…",
+    "retry-success": "儲存檔案已清理",
+    "retry-failed": "附件清理重試失敗",
+    "blocked-toast": "該物件已有新的附件引用，已保留",
+    "view-failed": "查看失敗項",
+    "filter-label": "篩選清理記錄",
+    "filter": {
+      "all": "全部",
+      "failed": "失敗",
+      "blocked": "已引用",
+      "succeeded": "已成功"
+    },
+    "status": {
+      "pending": "待清理",
+      "running": "清理中",
+      "failed": "失敗",
+      "succeeded": "已刪除",
+      "blocked": "引用保護"
+    },
+    "storage-local": "本機儲存",
+    "storage-s3": "物件儲存",
+    "created-at": "刪除於 {{time}}",
+    "attempts": "嘗試 {{count}} 次",
+    "new-reference": "較新的附件引用了此物件，重試不會刪除它。",
+    "reference-protected": "新引用",
+    "done": "已清理",
+    "empty-title": "暫無清理記錄",
+    "empty-description": "當附件已移除但儲存清理失敗時，可重試的記錄會顯示在這裡。",
+    "failed-summary": "{{count}} 條清理記錄需要處理。請逐個重試失敗檔案；已成功和已有新引用的物件會受到保護。",
+    "total-count": "共 {{count}} 條 · 成功 {{succeeded}} · 受保護 {{blocked}}"
   }
 }

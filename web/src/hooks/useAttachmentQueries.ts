@@ -65,6 +65,7 @@ export function useBatchDeleteAttachments() {
     // failure, so lists and storage usage refresh regardless of outcome.
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: attachmentKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: ["attachment-cleanup-tasks"] });
       queryClient.invalidateQueries({ queryKey: userKeys.stats() });
     },
   });

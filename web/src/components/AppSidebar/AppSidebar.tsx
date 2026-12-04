@@ -7,6 +7,7 @@ import {
   FileTextIcon,
   ImageIcon,
   LibraryIcon,
+  ListChecksIcon,
   ListIcon,
   type LucideIcon,
   MapIcon,
@@ -28,6 +29,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useGlobalMemoEditor } from "@/contexts/GlobalMemoEditorContext";
 import { useInstance } from "@/contexts/InstanceContext";
 import { useSpaceContext } from "@/contexts/SpaceContext";
+import { useAttachmentCleanupTasks } from "@/hooks/useAttachmentCleanupQueries";
 import { useAttachmentLibraryStats } from "@/hooks/useAttachmentLibrary";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import { useFilteredMemoStats } from "@/hooks/useFilteredMemoStats";
@@ -42,7 +44,13 @@ import { useTranslate } from "@/utils/i18n";
 import CommonSidebarContent from "./CommonSidebarContent";
 import { getSidebarRouteKind } from "./routes";
 import SidebarAccount from "./SidebarAccount";
-import SidebarRow, { SIDEBAR_ROW_CLASSES, SidebarRowIconSlot, sidebarRowStateAttributes, sidebarRowStateClasses } from "./SidebarRow";
+import SidebarRow, {
+  SIDEBAR_ROW_CLASSES,
+  SIDEBAR_ROW_COUNT_RAIL_CLASSES,
+  SidebarRowIconSlot,
+  sidebarRowStateAttributes,
+  sidebarRowStateClasses,
+} from "./SidebarRow";
 import SidebarSection, { SIDEBAR_SECTION_STACK_CLASSES } from "./SidebarSection";
 import SpaceSwitcher from "./SpaceSwitcher";
 import { HeaderSyncStatus } from "./SyncStatus";
@@ -113,9 +121,15 @@ const CollectionSidebarContent = ({
 const AttachmentsSidebarContent = () => {
   const t = useTranslate();
   const currentUser = useCurrentUser();
+  const location = useLocation();
   const { memoFilter, selectedSpaceName, creatorUsername } = useSpaceContext();
   const { attachmentSection, setAttachmentSection, setMobileOpen } = useAppSidebar();
   const { isComplete, stats } = useAttachmentLibraryStats(memoFilter);
+  const { data: cleanupTasks } = useAttachmentCleanupTasks();
+  const failedCleanupCount = (cleanupTasks?.tasks ?? []).filter(
+    (task) => task.status === "FAILED" || task.status === "PENDING" || task.status === "RUNNING",
+  ).length;
+  const cleanupActive = location.pathname === ROUTES.ATTACHMENT_CLEANUPS;
   const total = stats.media + stats.documents + stats.audio;
   const rows: Array<{ value: AttachmentSection; icon: LucideIcon; label: string; count?: number }> = [
     { value: "all", icon: ListIcon, label: t("common.all"), count: isComplete ? total : undefined },
@@ -152,6 +166,18 @@ const AttachmentsSidebarContent = () => {
           }}
         />
       ))}
+      <Link
+        to={ROUTES.ATTACHMENT_CLEANUPS}
+        onClick={() => setMobileOpen(false)}
+        {...sidebarRowStateAttributes(cleanupActive ? "current" : "idle")}
+        className={cn(SIDEBAR_ROW_CLASSES, sidebarRowStateClasses(cleanupActive ? "current" : "idle"))}
+      >
+        <SidebarRowIconSlot icon={ListChecksIcon} />
+        <span data-sidebar-label className="min-w-0 flex-1 truncate text-start">
+          {t("attachment-cleanup.sidebar-label")}
+        </span>
+        {failedCleanupCount > 0 && <span className={SIDEBAR_ROW_COUNT_RAIL_CLASSES}>{failedCleanupCount}</span>}
+      </Link>
     </SidebarSection>
   );
 };

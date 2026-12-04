@@ -94,6 +94,10 @@ type APIService struct {
 	// instanceStatsCache memoizes GetInstanceStats results for instanceStatsCacheTTL.
 	instanceStatsCache instanceStatsCache
 
+	// attachmentCleanupLocks serializes retries of one durable cleanup task so
+	// two tabs cannot run the same object deletion concurrently.
+	attachmentCleanupLocks attachmentCleanupTaskLocks
+
 	linkMetadataFetcher linkMetadataFetcher
 	attachmentUploads   attachmentUploads
 	attachmentReplaces  attachmentReplaceLocks
@@ -258,6 +262,8 @@ func (s *APIService) NewHandler(ctx context.Context) (http.Handler, error) {
 		case strings.HasPrefix(requestPath, "/memos.api."):
 			r.Body = http.MaxBytesReader(w, r.Body, requestBodyLimit(r.URL.Path))
 			connectMux.ServeHTTP(w, r)
+		case strings.HasPrefix(requestPath, attachmentCleanupTasksPath):
+			s.serveAttachmentCleanupHTTP(w, r)
 		case strings.HasPrefix(requestPath, "/api/") || strings.HasPrefix(requestPath, "/file/"):
 			gwMux.ServeHTTP(w, r)
 		default:

@@ -1557,5 +1557,44 @@
     "back": "{{seconds}} सेकंद मागे",
     "forward": "{{seconds}} सेकंद पुढे",
     "speed": "प्लेबॅक वेग {{rate}}x"
+  },
+  "attachment-cleanup": {
+    "title": "Attachment cleanup records",
+    "sidebar-label": "Cleanup records",
+    "description": "Durable records for files left behind when attachment deletion removes the attachment row before object storage cleanup succeeds. Retry only failed files; already successful objects and objects with a new attachment reference are protected.",
+    "back-to-library": "Back to attachment library",
+    "refresh": "Refresh",
+    "refreshing": "Refreshing…",
+    "retry": "Retry file",
+    "retrying": "Retrying…",
+    "retry-success": "Storage file cleaned up",
+    "retry-failed": "Attachment cleanup retry failed",
+    "blocked-toast": "This object has a new attachment reference and was preserved",
+    "view-failed": "Show failed",
+    "filter-label": "Filter cleanup records",
+    "filter": {
+      "all": "All",
+      "failed": "Failed",
+      "blocked": "Referenced",
+      "succeeded": "Succeeded"
+    },
+    "status": {
+      "pending": "Pending",
+      "running": "Cleaning",
+      "failed": "Failed",
+      "succeeded": "Deleted",
+      "blocked": "Reference protected"
+    },
+    "storage-local": "Local storage",
+    "storage-s3": "Object storage",
+    "created-at": "Deleted {{time}}",
+    "attempts": "Attempts {{count}}",
+    "new-reference": "A newer attachment references this object. Retry will not delete it.",
+    "reference-protected": "New reference",
+    "done": "Cleaned",
+    "empty-title": "No cleanup records",
+    "empty-description": "When storage cleanup fails after an attachment is removed, a retryable record appears here.",
+    "failed-summary": "{{count}} cleanup record(s) need attention. Retry each failed file; successful and newly referenced objects stay protected.",
+    "total-count": "{{count}} records · {{succeeded}} succeeded · {{blocked}} protected"
   }
 }

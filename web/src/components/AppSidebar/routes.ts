@@ -18,6 +18,7 @@ export const getSidebarRouteKind = (path: string): SidebarRouteKind => {
   if (matchPath(ROUTES.VIEWS, normalizedPath)) return "views";
   if (isCalendarRoute(normalizedPath)) return "calendar";
   if (matchPath(ROUTES.MAP, normalizedPath)) return "map";
+  if (matchPath(ROUTES.ATTACHMENT_CLEANUPS, normalizedPath)) return "attachments";
   if (matchPath(ROUTES.ATTACHMENTS, normalizedPath)) return "attachments";
   if (matchPath(ROUTES.INBOX, normalizedPath)) return "inbox";
   if (matchPath(ROUTES.SETTING, normalizedPath)) return "settings";

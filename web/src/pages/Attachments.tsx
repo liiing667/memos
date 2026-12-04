@@ -1,7 +1,8 @@
 import { create } from "@bufbuild/protobuf";
-import { Button } from "@usememos/ui";
-import { Trash2Icon } from "lucide-react";
+import { Button, buttonClasses } from "@usememos/ui";
+import { ListChecksIcon, Trash2Icon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   AttachmentAudioRows,
   AttachmentDocumentRows,
@@ -25,6 +26,7 @@ import i18n from "@/i18n";
 import { combineCELFilters } from "@/lib/cel-filter";
 import { handleError } from "@/lib/error";
 import { showErrorToast, toast } from "@/lib/toast";
+import { ROUTES } from "@/router/routes";
 import { ListAttachmentsRequestSchema } from "@/types/proto/api/attachment_service_pb";
 import { useTranslate } from "@/utils/i18n";
 
@@ -240,6 +242,16 @@ const Attachments = () => {
   return (
     <section className="@container min-h-full w-full pb-10 pt-3 md:pt-6">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 sm:gap-6 sm:px-6">
+        <div className="flex justify-end">
+          <Link
+            to={ROUTES.ATTACHMENT_CLEANUPS}
+            className={buttonClasses({ variant: "ghost", size: "sm" })}
+            data-testid="open-attachment-cleanups"
+          >
+            <ListChecksIcon className="mu-icon-sm" aria-hidden="true" />
+            {t("attachment-cleanup.sidebar-label")}
+          </Link>
+        </div>
         <div className="min-h-[16rem] pt-1">
           {renderContent()}
 

@@ -179,6 +179,11 @@ func (s *Server) startBackgroundJobs() {
 			slog.Error("failed to rebuild memo payloads; retrying on next start", slog.String("error", err.Error()))
 		}
 	})
+	s.backgroundJobs.Go(func() {
+		if err := s.apiService.ReconcileInterruptedAttachmentCleanupTasks(ctx); err != nil && ctx.Err() == nil {
+			slog.Error("failed to reconcile interrupted attachment cleanup tasks", slog.Any("error", err))
+		}
+	})
 }
 
 func (s *Server) stopBackgroundJobs() {

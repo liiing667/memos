@@ -234,7 +234,20 @@ func hasSameManagedStorageObject(left, right *store.Attachment) bool {
 	}
 }
 
+// cleanupDeletedAttachmentStorage records a durable cleanup task for every
+// managed object captured by a committed attachment deletion and runs the first
+// cleanup attempt. Task state is updated per object so a batch can leave the
+// failed files retryable while successful files are not retried.
 func (s *APIService) cleanupDeletedAttachmentStorage(ctx context.Context, attachments []*store.Attachment) error {
+	actor, err := s.fetchCurrentUser(ctx)
+	if err != nil {
+		return errors.Wrap(err, "failed to resolve attachment cleanup actor")
+	}
+	var actorUserID int32
+	if actor != nil {
+		actorUserID = actor.ID
+	}
+
 	var instanceStorageSetting *storepb.InstanceStorageSetting
 	var instanceStorageSettingErr error
 	if slices.ContainsFunc(attachments, store.AttachmentNeedsInstanceStorageSetting) {
@@ -243,17 +256,32 @@ func (s *APIService) cleanupDeletedAttachmentStorage(ctx context.Context, attach
 
 	var firstErr error
 	for _, attachment := range attachments {
-		if attachment == nil {
+		if !attachmentCleanupTaskSupported(attachment) {
+			// Database blobs and external links have no retryable object, but the
+			// storage cleanup helper still removes UID-keyed derived caches.
+			if err := s.Store.DeleteAttachmentStorageWithInstanceSetting(ctx, attachment, instanceStorageSetting); err != nil && firstErr == nil {
+				firstErr = errors.Wrapf(err, "attachment %s", attachment.UID)
+			}
 			continue
 		}
-		var err error
-		if instanceStorageSettingErr != nil && store.AttachmentNeedsInstanceStorageSetting(attachment) {
-			err = errors.Wrap(instanceStorageSettingErr, "failed to get instance storage setting")
-		} else {
-			err = s.Store.DeleteAttachmentStorageWithInstanceSetting(ctx, attachment, instanceStorageSetting)
+		task := store.NewAttachmentCleanupTask(attachment, actorUserID)
+		createdTask, err := s.Store.CreateAttachmentCleanupTask(ctx, task)
+		if err != nil {
+			if firstErr == nil {
+				firstErr = errors.Wrapf(err, "attachment %s", attachment.UID)
+			}
+			continue
 		}
-		if err != nil && firstErr == nil {
-			firstErr = errors.Wrapf(err, "attachment %d", attachment.ID)
+		if instanceStorageSettingErr != nil && store.AttachmentNeedsInstanceStorageSetting(attachment) {
+			settingErr := errors.Wrap(instanceStorageSettingErr, "failed to get instance storage setting")
+			_, _ = s.recordAttachmentCleanupFailure(ctx, createdTask, settingErr)
+			if firstErr == nil {
+				firstErr = errors.Wrapf(instanceStorageSettingErr, "attachment %s", attachment.UID)
+			}
+			continue
+		}
+		if _, err := s.processAttachmentCleanupTask(ctx, createdTask, instanceStorageSetting); err != nil && firstErr == nil {
+			firstErr = errors.Wrapf(err, "attachment %s", attachment.UID)
 		}
 	}
 	return firstErr
