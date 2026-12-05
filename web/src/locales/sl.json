@@ -1364,6 +1364,7 @@
     "access-error": "Nimate dostopa do teh zapiskov.",
     "clear-query": "Počisti poizvedbo",
     "edit-query": "Uredi poizvedbo",
+    "filter-too-many-conditions": "Ta filter vsebuje {{count}} pogojev, kar presega omejitev {{limit}}. Odstranite ponavljajoče se pogoje ali združite združljive vrednosti v en seznam.",
     "expression": "Iskalni izraz",
     "expression-mode": "Izraz",
     "invalid-expression": "Iskalnega izraza ni bilo mogoče uporabiti",

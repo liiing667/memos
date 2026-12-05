@@ -1364,6 +1364,7 @@
     "access-error": "Nemáte přístup k těmto poznámkám.",
     "clear-query": "Vymazat dotaz",
     "edit-query": "Upravit dotaz",
+    "filter-too-many-conditions": "Tento filtr obsahuje {{count}} podmínek, což překračuje limit {{limit}}. Odstraňte opakující se podmínky nebo spojte kompatibilní hodnoty do jednoho seznamu.",
     "expression": "Vyhledávací výraz",
     "expression-mode": "Výraz",
     "invalid-expression": "Vyhledávací výraz se nepodařilo použít",

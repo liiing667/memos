@@ -646,6 +646,7 @@
     "access-error": "You don’t have access to these memos.",
     "clear-query": "Clear query",
     "edit-query": "Edit query",
+    "filter-too-many-conditions": "This filter contains {{count}} conditions, which exceeds the limit of {{limit}}. Remove repeated conditions or combine compatible values into one list.",
     "expression": "Search expression",
     "expression-mode": "Expression",
     "invalid-expression": "Search expression couldn’t be applied",

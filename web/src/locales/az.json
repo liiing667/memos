@@ -646,6 +646,7 @@
     "access-error": "Bu qeydlərə girişiniz yoxdur.",
     "clear-query": "Sorğunu təmizlə",
     "edit-query": "Sorğunu redaktə et",
+    "filter-too-many-conditions": "Bu filtrdə {{count}} şərt var və bu, {{limit}} limitini aşır. Təkrarlanan şərtləri silin və ya uyğun dəyərləri bir siyahıda birləşdirin.",
     "expression": "Axtarış ifadəsi",
     "expression-mode": "İfadə",
     "invalid-expression": "Axtarış ifadəsi tətbiq edilə bilmədi",

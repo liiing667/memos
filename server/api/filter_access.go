@@ -2,15 +2,43 @@ package api
 
 import (
 	"context"
+	stderrors "errors"
+	"fmt"
 	"slices"
 
 	"github.com/pkg/errors"
+	"google.golang.org/genproto/googleapis/rpc/errdetails"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
 	filterpkg "github.com/usememos/memos/filter"
 	"github.com/usememos/memos/store"
 )
+
+const reasonFilterConditionLimitExceeded = "FILTER_CONDITION_LIMIT_EXCEEDED"
+
+// invalidFilterStatus maps filter compilation/rendering failures to the API's
+// InvalidArgument code. The condition-limit refusal carries stable ErrorInfo
+// metadata so web clients can explain the exact count and the tunable ceiling.
+func invalidFilterStatus(err error) error {
+	var limitErr *filterpkg.ConditionLimitError
+	if stderrors.As(err, &limitErr) {
+		st := status.New(codes.InvalidArgument, fmt.Sprintf("invalid filter: %s", limitErr.Error()))
+		detailed, detailErr := st.WithDetails(&errdetails.ErrorInfo{
+			Reason: reasonFilterConditionLimitExceeded,
+			Domain: errorInfoDomain,
+			Metadata: map[string]string{
+				"count": fmt.Sprintf("%d", limitErr.Count),
+				"limit": fmt.Sprintf("%d", limitErr.Limit),
+			},
+		})
+		if detailErr == nil {
+			return detailed.Err()
+		}
+		return st.Err()
+	}
+	return status.Errorf(codes.InvalidArgument, "invalid filter: %v", err)
+}
 
 func (s *APIService) validateMemoFilterForUser(ctx context.Context, filterText string, user *store.User) error {
 	engine, err := filterpkg.DefaultEngine()
@@ -31,10 +59,10 @@ func (s *APIService) validateAttachmentFilterForUser(ctx context.Context, filter
 func (s *APIService) validateFilterSpaceAccess(ctx context.Context, filterText string, engine *filterpkg.Engine, user *store.User) error {
 	program, err := engine.Compile(ctx, filterText)
 	if err != nil {
-		return status.Errorf(codes.InvalidArgument, "invalid filter: %v", err)
+		return invalidFilterStatus(err)
 	}
 	if _, err := program.Render(filterpkg.RenderOptions{Dialect: s.filterDialect()}); err != nil {
-		return status.Errorf(codes.InvalidArgument, "invalid filter: %v", err)
+		return invalidFilterStatus(err)
 	}
 
 	spaceNames := map[string]struct{}{}

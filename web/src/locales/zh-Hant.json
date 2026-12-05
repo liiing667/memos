@@ -1400,6 +1400,7 @@
     "access-error": "您無權存取這些備忘錄。",
     "clear-query": "清除查詢",
     "edit-query": "編輯查詢",
+    "filter-too-many-conditions": "此篩選包含 {{count}} 個條件，已超過 {{limit}} 個的上限。請刪除重複條件，或將相容的值合併到同一個清單中。",
     "expression": "搜尋表達式",
     "expression-mode": "表達式",
     "invalid-expression": "搜尋表達式無法套用",

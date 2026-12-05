@@ -1360,6 +1360,7 @@
     "access-error": "Non hai accesso a questi promemoria.",
     "clear-query": "Cancella query",
     "edit-query": "Modifica query",
+    "filter-too-many-conditions": "Questo filtro contiene {{count}} condizioni, che superano il limite di {{limit}}. Rimuovi le condizioni ripetute o combina i valori compatibili in un unico elenco.",
     "expression": "Espressione di ricerca",
     "expression-mode": "Espressione",
     "invalid-expression": "Impossibile applicare l'espressione di ricerca",

@@ -1358,6 +1358,7 @@
     "access-error": "Du har ikke adgang til disse notater.",
     "clear-query": "Ryd forespørgsel",
     "edit-query": "Rediger forespørgsel",
+    "filter-too-many-conditions": "Dette filter indeholder {{count}} betingelser, hvilket overskrider grænsen på {{limit}}. Fjern gentagne betingelser, eller kombiner kompatible værdier i én liste.",
     "expression": "Søgeudtryk",
     "expression-mode": "Udtryk",
     "invalid-expression": "Søgeudtrykket kunne ikke anvendes",

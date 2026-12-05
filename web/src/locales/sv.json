@@ -1358,6 +1358,7 @@
     "access-error": "Du har inte åtkomst till dessa PM.",
     "clear-query": "Rensa fråga",
     "edit-query": "Redigera fråga",
+    "filter-too-many-conditions": "Det här filtret innehåller {{count}} villkor, vilket överstiger gränsen på {{limit}}. Ta bort upprepade villkor eller kombinera kompatibla värden i en lista.",
     "expression": "Sökuttryck",
     "expression-mode": "Uttryck",
     "invalid-expression": "Sökuttrycket kunde inte tillämpas",

@@ -1361,6 +1361,7 @@
     "access-error": "Jums nav piekļuves šīm piezīmēm.",
     "clear-query": "Notīrīt vaicājumu",
     "edit-query": "Rediģēt vaicājumu",
+    "filter-too-many-conditions": "Šajā filtrā ir {{count}} nosacījumu, kas pārsniedz {{limit}} ierobežojumu. Noņemiet atkārtotus nosacījumus vai apvienojiet saderīgas vērtības vienā sarakstā.",
     "expression": "Meklēšanas izteiksme",
     "expression-mode": "Izteiksme",
     "invalid-expression": "Meklēšanas izteiksmi nevarēja lietot",

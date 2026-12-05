@@ -1361,6 +1361,7 @@
     "access-error": "Nemate pristup ovim dopisima.",
     "clear-query": "Obriši upit",
     "edit-query": "Uredi upit",
+    "filter-too-many-conditions": "Ovaj filter sadrži {{count}} uvjeta, što premašuje ograničenje od {{limit}}. Uklonite ponavljajuće uvjete ili kombinirajte kompatibilne vrijednosti u jedan popis.",
     "expression": "Izraz za pretraživanje",
     "expression-mode": "Izraz",
     "invalid-expression": "Izraz za pretraživanje nije moguće primijeniti",

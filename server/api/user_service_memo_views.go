@@ -150,7 +150,7 @@ func (s *APIService) CreateMemoView(ctx context.Context, request *apipb.CreateMe
 		return nil, status.Errorf(codes.InvalidArgument, "title is required")
 	}
 	if err := s.validateFilter(ctx, newMemoView.Filter); err != nil {
-		return nil, status.Errorf(codes.InvalidArgument, "invalid filter: %v", err)
+		return nil, err
 	}
 	if err := store.ValidateMemoViewIcon(newMemoView.Icon); err != nil {
 		return nil, status.Errorf(codes.InvalidArgument, "invalid icon: %v", err)
@@ -191,7 +191,7 @@ func (s *APIService) UpdateMemoView(ctx context.Context, request *apipb.UpdateMe
 			title = &value
 		case "filter":
 			if err := s.validateFilter(ctx, request.GetMemoView().GetFilter()); err != nil {
-				return nil, status.Errorf(codes.InvalidArgument, "invalid filter: %v", err)
+				return nil, err
 			}
 			value := request.GetMemoView().GetFilter()
 			filterValue = &value
@@ -290,7 +290,7 @@ func (s *APIService) validateFilter(ctx context.Context, filterStr string) error
 	}
 
 	if _, err := engine.CompileToStatement(ctx, filterStr, filter.RenderOptions{Dialect: s.filterDialect()}); err != nil {
-		return errors.Wrap(err, "failed to compile filter")
+		return invalidFilterStatus(err)
 	}
 	return nil
 }

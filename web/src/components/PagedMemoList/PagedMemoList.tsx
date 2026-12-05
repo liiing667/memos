@@ -379,6 +379,7 @@ const PagedMemoList = (props: Props) => {
         onRetry={isFetchNextPageError ? fetchNextPage : refetch}
         onEditQuery={hasSearch ? () => setQuickFindOpen(true) : undefined}
         onClearQuery={hasSearch ? () => removeFilter(isSearchFilter) : undefined}
+        onClearFilters={clearFilters}
       />
     ) : null;
   const initialError = isInitialError ? errorNotice : null;

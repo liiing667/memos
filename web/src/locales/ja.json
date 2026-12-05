@@ -1358,6 +1358,7 @@
     "access-error": "これらのメモへのアクセス権がありません。",
     "clear-query": "クエリのクリア",
     "edit-query": "クエリの編集",
+    "filter-too-many-conditions": "このフィルターには {{count}} 件の条件があり、上限 {{limit}} 件を超えています。重複する条件を削除するか、互換性のある値を1つのリストにまとめてください。",
     "expression": "検索式",
     "expression-mode": "式",
     "invalid-expression": "検索式を適用できませんでした",

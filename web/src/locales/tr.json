@@ -575,6 +575,7 @@
     "access-error": "Bu notlara erişim yetkin yok.",
     "clear-query": "Aramayı temizle",
     "edit-query": "Aramayı düzenle",
+    "filter-too-many-conditions": "Bu filtre {{count}} koşul içeriyor ve bu, {{limit}} sınırını aşıyor. Tekrarlanan koşulları kaldırın veya uyumlu değerleri tek bir listede birleştirin.",
     "expression": "Arama ifadesi",
     "expression-mode": "İfade",
     "invalid-expression": "Arama ifadesi uygulanamadı",

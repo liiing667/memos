@@ -1358,6 +1358,7 @@
     "access-error": "Sie haben keinen Zugriff auf diese Memos.",
     "clear-query": "Suchanfrage löschen",
     "edit-query": "Suchanfrage bearbeiten",
+    "filter-too-many-conditions": "Dieser Filter enthält {{count}} Bedingungen und überschreitet damit das Limit von {{limit}}. Entferne wiederholte Bedingungen oder fasse kompatible Werte in einer Liste zusammen.",
     "expression": "Suchausdruck",
     "expression-mode": "Ausdruck",
     "invalid-expression": "Suchausdruck konnte nicht angewendet werden",

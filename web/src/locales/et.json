@@ -1358,6 +1358,7 @@
     "access-error": "Teil pole juurdepääsu nendele memodele.",
     "clear-query": "Tühjenda päring",
     "edit-query": "Muuda päringut",
+    "filter-too-many-conditions": "See filter sisaldab {{count}} tingimust, mis ületab {{limit}} piiri. Eemalda korduvad tingimused või ühenda ühilduvad väärtused ühte loendisse.",
     "expression": "Otsinguavaldis",
     "expression-mode": "Avaldis",
     "invalid-expression": "Otsinguavaldist ei saanud rakendada",

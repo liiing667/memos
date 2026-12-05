@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import { getErrorMessage, hasConnectCode } from "@/lib/error";
+import { getFilterConditionLimit } from "@/lib/filter-limits";
 import { ROUTES } from "@/router/routes";
 import { useTranslate } from "@/utils/i18n";
 import { isSuperUser } from "@/utils/user";
@@ -14,6 +15,8 @@ interface Props {
   /** Present when the failing list carries a user query that can be edited or cleared. */
   onEditQuery?: () => void;
   onClearQuery?: () => void;
+  /** Clears URL facets and the selected saved view when a complex filter has no single query chip. */
+  onClearFilters?: () => void;
   /** The phrase of an AI search, when the failing list is one. Its failures are worded by cause. */
   aboutQuery?: string;
 }
@@ -41,12 +44,16 @@ const classifyAboutSearch = (error: unknown): "limit" | "setup" | "unavailable" 
   return "unavailable";
 };
 
-const MemoListError = ({ error, onRetry, onEditQuery, onClearQuery, aboutQuery }: Props) => {
+const MemoListError = ({ error, onRetry, onEditQuery, onClearQuery, onClearFilters, aboutQuery }: Props) => {
   const t = useTranslate();
   const navigate = useNavigate();
   const currentUser = useCurrentUser();
   const [retrying, setRetrying] = useState(false);
   const kind = classify(error);
+  const conditionLimit = getFilterConditionLimit(error);
+  const invalidDetail = conditionLimit
+    ? t("search.filter-too-many-conditions", { count: conditionLimit.count, limit: conditionLimit.limit })
+    : getErrorMessage(error);
 
   const handleRetry = async () => {
     setRetrying(true);
@@ -93,11 +100,14 @@ const MemoListError = ({ error, onRetry, onEditQuery, onClearQuery, aboutQuery }
   return (
     <div role="alert" className="w-full min-w-0 space-y-3 rounded-mu-lg border border-mu-line px-4 py-4">
       <p className="mu-label">{t(MESSAGE_KEYS[kind])}</p>
-      {kind === "invalid" && (
-        <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words font-mono mu-caption text-mu-text-secondary">
-          {getErrorMessage(error)}
-        </pre>
-      )}
+      {kind === "invalid" &&
+        (conditionLimit ? (
+          <p className="mu-caption text-mu-text-secondary">{invalidDetail}</p>
+        ) : (
+          <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words font-mono mu-caption text-mu-text-secondary">
+            {invalidDetail}
+          </pre>
+        ))}
       <div className="flex flex-wrap items-center gap-2">
         {kind === "load" && (
           <Button variant="neutral" size="sm" disabled={retrying} onClick={handleRetry}>
@@ -112,6 +122,11 @@ const MemoListError = ({ error, onRetry, onEditQuery, onClearQuery, aboutQuery }
         {kind !== "load" && onClearQuery && (
           <Button variant="ghost" size="sm" onClick={onClearQuery}>
             {t("search.clear-query")}
+          </Button>
+        )}
+        {kind === "invalid" && conditionLimit && onClearFilters && (
+          <Button variant="ghost" size="sm" onClick={onClearFilters}>
+            {t("memo.clear-filters")}
           </Button>
         )}
       </div>

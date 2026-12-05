@@ -1423,6 +1423,7 @@
     "access-error": "您无权访问这些备忘录。",
     "clear-query": "清除查询",
     "edit-query": "编辑查询",
+    "filter-too-many-conditions": "该筛选包含 {{count}} 个条件，已超过 {{limit}} 个的上限。请删除重复条件，或将兼容的值合并到同一个列表中。",
     "expression": "搜索表达式",
     "expression-mode": "表达式",
     "invalid-expression": "搜索表达式无法应用",

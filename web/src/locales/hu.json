@@ -1358,6 +1358,7 @@
     "access-error": "Nincs hozzáférésed ezekhez a feljegyzésekhez.",
     "clear-query": "Lekérdezés törlése",
     "edit-query": "Lekérdezés szerkesztése",
+    "filter-too-many-conditions": "Ez a szűrő {{count}} feltételt tartalmaz, ami meghaladja a {{limit}} korlátot. Távolítsa el az ismétlődő feltételeket, vagy vonja össze a kompatibilis értékeket egy listába.",
     "expression": "Keresési kifejezés",
     "expression-mode": "Kifejezés",
     "invalid-expression": "A keresési kifejezés nem alkalmazható",

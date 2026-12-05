@@ -1358,6 +1358,7 @@
     "access-error": "U hebt geen toegang tot deze memo's.",
     "clear-query": "Zoekopdracht wissen",
     "edit-query": "Zoekopdracht bewerken",
+    "filter-too-many-conditions": "Dit filter bevat {{count}} voorwaarden, wat de limiet van {{limit}} overschrijdt. Verwijder herhaalde voorwaarden of combineer compatibele waarden in één lijst.",
     "expression": "Zoekuitdrukking",
     "expression-mode": "Uitdrukking",
     "invalid-expression": "Zoekuitdrukking kon niet worden toegepast",

@@ -1388,6 +1388,7 @@
     "access-error": "Bạn không có quyền truy cập vào các bản ghi nhớ này.",
     "clear-query": "Xóa truy vấn",
     "edit-query": "Chỉnh sửa truy vấn",
+    "filter-too-many-conditions": "Bộ lọc này chứa {{count}} điều kiện, vượt quá giới hạn {{limit}}. Hãy xóa các điều kiện trùng lặp hoặc kết hợp các giá trị tương thích vào một danh sách.",
     "expression": "Biểu thức tìm kiếm",
     "expression-mode": "Biểu thức",
     "invalid-expression": "Không thể áp dụng biểu thức tìm kiếm",

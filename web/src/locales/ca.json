@@ -1359,6 +1359,7 @@
     "access-error": "No teniu accés a aquests memoràndums.",
     "clear-query": "Esborra la consulta",
     "edit-query": "Edita la consulta",
+    "filter-too-many-conditions": "Aquest filtre conté {{count}} condicions, que superen el límit de {{limit}}. Elimina les condicions repetides o combina els valors compatibles en una sola llista.",
     "expression": "Expressió de cerca",
     "expression-mode": "Expressió",
     "invalid-expression": "No s'ha pogut aplicar l'expressió de cerca",

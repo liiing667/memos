@@ -1358,6 +1358,7 @@
     "access-error": "Non tes acceso a estas notas.",
     "clear-query": "Borrar consulta",
     "edit-query": "Editar consulta",
+    "filter-too-many-conditions": "Este filtro contén {{count}} condicións, o que supera o límite de {{limit}}. Elimina as condicións repetidas ou combina os valores compatibles nunha única lista.",
     "expression": "Expresión de busca",
     "expression-mode": "Expresión",
     "invalid-expression": "Non se puido aplicar a expresión de busca",

@@ -22,8 +22,10 @@ type Engine struct {
 
 // NewEngine builds a new Engine for the provided schema.
 // maxFilterExpressionSize bounds a filter expression in code points. Every
-// term compiles to its own SQL predicate, so the expression length is what
-// bounds the query the database has to run.
+// term compiles to its own SQL predicate, so the expression length is one
+// bound on the query the database has to run. MaxFilterConditions separately
+// bounds the number of predicate nodes even when short repeated terms keep the
+// source below this size.
 const maxFilterExpressionSize = 8 << 10
 
 func NewEngine(schema Schema) (*Engine, error) {
@@ -67,6 +69,9 @@ func (e *Engine) Compile(_ context.Context, filter string) (*Program, error) {
 
 	cond, err := buildCondition(parsed.GetExpr(), parseContext{schema: e.schema, now: e.nowFunc()})
 	if err != nil {
+		return nil, err
+	}
+	if err := validateConditionLimit(cond, MaxFilterConditions); err != nil {
 		return nil, err
 	}
 

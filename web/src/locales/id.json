@@ -1388,6 +1388,7 @@
     "access-error": "Anda tidak memiliki akses ke memo ini.",
     "clear-query": "Hapus kueri",
     "edit-query": "Edit kueri",
+    "filter-too-many-conditions": "Filter ini berisi {{count}} kondisi, yang melebihi batas {{limit}}. Hapus kondisi yang berulang atau gabungkan nilai yang kompatibel ke dalam satu daftar.",
     "expression": "Ekspresi pencarian",
     "expression-mode": "Ekspresi",
     "invalid-expression": "Ekspresi pencarian tidak dapat diterapkan",

@@ -12,7 +12,8 @@ such as Calcite or Prisma:
 2. **Normalization** – the raw CEL AST is converted into an intermediate
    representation (IR) defined in `ir.go`. The IR is a dialect-agnostic tree of
    conditions (logical operators, comparisons, list membership, etc.). This
-   step enforces schema rules (e.g. operator compatibility, type checks).
+   step enforces schema rules (e.g. operator compatibility, type checks) and
+   the `MaxFilterConditions` predicate-count limit in `limits.go`.
 3. **Rendering** – the renderer in `render.go` walks the IR and produces a SQL
    fragment plus placeholder arguments tailored to a target dialect
    (`sqlite`, `mysql`, or `postgres`). Dialect differences such as JSON access,
@@ -44,6 +45,15 @@ stmt, _ := engine.CompileToStatement(ctx, `has_task_list && visibility == "PUBLI
 
 ## SQL Generation Notes
 
+- **Condition count cap** — `Compile` rejects a filter with more than
+  `MaxFilterConditions` terminal predicate nodes before `Render` or any store
+  query runs. The limit is the single `MaxFilterConditions` constant in
+  `limits.go`; change that constant to tune the ceiling for a deployment. The
+  web filter editor mirrors the value in `web/src/lib/filter-limits.ts` and
+  explains refusals through the stable `FILTER_CONDITION_LIMIT_EXCEEDED`
+  ErrorInfo metadata. Logical `&&`/`||` and `!` nodes compose predicates and
+  do not add to the count; the elements of one CEL `IN` list belong to one
+  condition. The existing 8 KiB source-size limit remains a separate bound.
 - **Placeholders** — `?` is used for SQLite/MySQL, `$n` for Postgres. The renderer
   tracks offsets to compose queries with pre-existing arguments.
 - **JSON Fields** — Memo metadata lives in `memo.payload`. The renderer handles

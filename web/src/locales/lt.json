@@ -1364,6 +1364,7 @@
     "access-error": "Jūs neturite prieigos prie šių atmintinių.",
     "clear-query": "Išvalyti užklausą",
     "edit-query": "Redaguoti užklausą",
+    "filter-too-many-conditions": "Šis filtras turi {{count}} sąlygų, o tai viršija {{limit}} ribą. Pašalinkite pasikartojančias sąlygas arba sujunkite suderinamas reikšmes į vieną sąrašą.",
     "expression": "Paieškos išraiška",
     "expression-mode": "Išraiška",
     "invalid-expression": "Paieškos išraiškos pritaikyti nepavyko",

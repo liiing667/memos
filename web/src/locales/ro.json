@@ -1361,6 +1361,7 @@
     "access-error": "Nu aveți acces la aceste note.",
     "clear-query": "Ștergeți interogarea",
     "edit-query": "Editați interogarea",
+    "filter-too-many-conditions": "Acest filtru conține {{count}} condiții, ceea ce depășește limita de {{limit}}. Eliminați condițiile repetate sau combinați valorile compatibile într-o singură listă.",
     "expression": "Expresie de căutare",
     "expression-mode": "Expresie",
     "invalid-expression": "Expresia de căutare nu a putut fi aplicată",

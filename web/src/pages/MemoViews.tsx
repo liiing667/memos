@@ -27,7 +27,7 @@ import {
   Trash2Icon,
   XIcon,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { type ChangeEvent, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import CustomIconPicker from "@/components/CustomIconPicker";
@@ -35,9 +35,11 @@ import MemoViewIcon from "@/components/MemoViewIcon";
 import { userServiceClient } from "@/connect";
 import { useMemoFilterContext } from "@/contexts/MemoFilterContext";
 import useCurrentUser from "@/hooks/useCurrentUser";
+import { useFieldErrors } from "@/hooks/useFieldErrors";
 import useLoading from "@/hooks/useLoading";
 import { useMemoViews, userKeys } from "@/hooks/useUserQueries";
-import { handleError } from "@/lib/error";
+import { getErrorMessage, handleError } from "@/lib/error";
+import { countCelConditions, getFilterConditionLimit, MAX_FILTER_CONDITIONS } from "@/lib/filter-limits";
 import { getMemoViewId } from "@/lib/memo-views";
 import { showErrorToast, toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -324,8 +326,11 @@ const MemoViews = () => {
   const validateState = useLoading(false);
   const updateState = useLoading(false);
   const [isReordering, setIsReordering] = useState(false);
+  const filterFieldErrors = useFieldErrors<"filter">();
   const isEditing = draft.name !== "";
   const isSaving = createState.isLoading || updateState.isLoading;
+  const conditionCount = countCelConditions(draft.filter);
+  const clientFilterLimit = conditionCount > MAX_FILTER_CONDITIONS ? { count: conditionCount, limit: MAX_FILTER_CONDITIONS } : undefined;
 
   useEffect(() => {
     const state = location.state as MemoViewsRouteState | null;
@@ -345,12 +350,25 @@ const MemoViews = () => {
       setDraft(createEmptyMemoView());
       setIsCreateFormOpen(true);
     }
+    filterFieldErrors.clear("filter");
 
     navigate(location.pathname, { replace: true, state: null });
   }, [location.key, location.pathname, location.state, navigate]);
 
   const setDraftState = (state: Partial<MemoView>) => {
     setDraft((current) => ({ ...current, ...state }));
+  };
+
+  const handleFilterChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setDraftState({ filter: event.target.value });
+    filterFieldErrors.clear("filter");
+  };
+
+  const setFilterLimitError = (error: unknown): boolean => {
+    const limit = getFilterConditionLimit(error);
+    if (!limit) return false;
+    filterFieldErrors.set("filter", t("search.filter-too-many-conditions", { count: limit.count, limit: limit.limit }));
+    return true;
   };
 
   const handleUseExample = (example: (typeof memoViewExamples)[number]) => {
@@ -373,6 +391,7 @@ const MemoViews = () => {
   const handleCloseForm = () => {
     setDraft(createEmptyMemoView());
     setIsCreateFormOpen(false);
+    filterFieldErrors.clear("filter");
   };
 
   const handleEditMemoView = (memoView: MemoView) => {
@@ -396,6 +415,10 @@ const MemoViews = () => {
       showErrorToast(t("message.not-signed-in"));
       return false;
     }
+    if (clientFilterLimit) {
+      filterFieldErrors.set("filter", t("search.filter-too-many-conditions", clientFilterLimit));
+      return false;
+    }
 
     try {
       validateState.setLoading();
@@ -408,10 +431,10 @@ const MemoViews = () => {
       toast.add({ title: t("setting.memo-view.filter-valid"), type: "success" });
       return true;
     } catch (error: unknown) {
-      await handleError(error, showErrorToast, {
-        context: "Validate memo view filter",
-        onError: () => validateState.setError(),
-      });
+      validateState.setError();
+      if (!setFilterLimitError(error)) {
+        filterFieldErrors.set("filter", getErrorMessage(error));
+      }
       return false;
     }
   };
@@ -423,6 +446,10 @@ const MemoViews = () => {
     }
     if (!user?.name) {
       showErrorToast(t("message.not-signed-in"));
+      return;
+    }
+    if (clientFilterLimit) {
+      filterFieldErrors.set("filter", t("search.filter-too-many-conditions", clientFilterLimit));
       return;
     }
 
@@ -438,16 +465,23 @@ const MemoViews = () => {
       setIsCreateFormOpen(false);
       toast.add({ title: t("setting.memo-view.create-success"), type: "success" });
     } catch (error: unknown) {
-      await handleError(error, showErrorToast, {
-        context: "Create memo view",
-        onError: () => createState.setError(),
-      });
+      createState.setError();
+      if (!setFilterLimitError(error)) {
+        await handleError(error, showErrorToast, {
+          context: "Create memo view",
+          onError: () => createState.setError(),
+        });
+      }
     }
   };
 
   const handleUpdateMemoView = async () => {
     if (!draft.title || !draft.filter) {
       showErrorToast(t("setting.memo-view.title-filter-required"));
+      return;
+    }
+    if (clientFilterLimit) {
+      filterFieldErrors.set("filter", t("search.filter-too-many-conditions", clientFilterLimit));
       return;
     }
 
@@ -463,10 +497,13 @@ const MemoViews = () => {
       setIsCreateFormOpen(false);
       toast.add({ title: t("setting.memo-view.update-success"), type: "success" });
     } catch (error: unknown) {
-      await handleError(error, showErrorToast, {
-        context: "Update memo view",
-        onError: () => updateState.setError(),
-      });
+      updateState.setError();
+      if (!setFilterLimitError(error)) {
+        await handleError(error, showErrorToast, {
+          context: "Update memo view",
+          onError: () => updateState.setError(),
+        });
+      }
     }
   };
 
@@ -586,7 +623,7 @@ const MemoViews = () => {
                     />
                   </div>
                 </div>
-                <Field.Root>
+                <Field.Root invalid={Boolean(filterFieldErrors.errors.filter || clientFilterLimit)}>
                   <Field.Label>{t("common.filter")}</Field.Label>
                   <Textarea
                     id="view-filter"
@@ -594,11 +631,22 @@ const MemoViews = () => {
                     className="font-mono"
                     value={draft.filter}
                     placeholder='pinned && tag in ["work"]'
-                    onChange={(event) => setDraftState({ filter: event.target.value })}
+                    onChange={handleFilterChange}
                   />
                   <Field.Description>
                     <FilterHelp />
                   </Field.Description>
+                  <p
+                    id="view-filter-condition-count"
+                    className={cn("mu-caption", clientFilterLimit ? "text-mu-danger" : "text-mu-text-secondary")}
+                  >
+                    {t("common.filter")}: {conditionCount} / {MAX_FILTER_CONDITIONS}
+                  </p>
+                  {filterFieldErrors.errors.filter ? (
+                    <Field.Error match role="alert">
+                      {filterFieldErrors.errors.filter}
+                    </Field.Error>
+                  ) : null}
                 </Field.Root>
               </div>
 

@@ -1390,6 +1390,7 @@
     "access-error": "Você não tem acesso a esses memorandos.",
     "clear-query": "Limpar consulta",
     "edit-query": "Editar consulta",
+    "filter-too-many-conditions": "Este filtro contém {{count}} condições, o que excede o limite de {{limit}}. Remova as condições repetidas ou combine os valores compatíveis em uma única lista.",
     "expression": "Expressão de pesquisa",
     "expression-mode": "Expressão",
     "invalid-expression": "A expressão de pesquisa não pôde ser aplicada",

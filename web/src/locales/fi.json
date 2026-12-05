@@ -1358,6 +1358,7 @@
     "access-error": "Sinulla ei ole pääsyä näihin muistioihin.",
     "clear-query": "Tyhjennä kysely",
     "edit-query": "Muokkaa kyselyä",
+    "filter-too-many-conditions": "Tämä suodatin sisältää {{count}} ehtoa, mikä ylittää {{limit}} ehdon rajan. Poista toistuvat ehdot tai yhdistä yhteensopivat arvot yhdeksi listaksi.",
     "expression": "Hakulauseke",
     "expression-mode": "Lauseke",
     "invalid-expression": "Hakulauseketta ei voitu käyttää",

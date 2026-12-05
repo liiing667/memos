@@ -1364,6 +1364,7 @@
     "access-error": "Nie masz dostępu do tych notatek.",
     "clear-query": "Wyczyść zapytanie",
     "edit-query": "Edytuj zapytanie",
+    "filter-too-many-conditions": "Ten filtr zawiera {{count}} warunków, co przekracza limit {{limit}}. Usuń powtarzające się warunki lub połącz zgodne wartości w jedną listę.",
     "expression": "Wyrażenie wyszukiwania",
     "expression-mode": "Wyrażenie",
     "invalid-expression": "Nie można zastosować wyrażenia wyszukiwania",

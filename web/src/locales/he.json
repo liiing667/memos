@@ -1361,6 +1361,7 @@
     "access-error": "אין לך גישה לתזכירים אלה.",
     "clear-query": "נקה שאילתה",
     "edit-query": "עריכת שאילתה",
+    "filter-too-many-conditions": "מסנן זה מכיל {{count}} תנאים, מה שחורג ממגבלת {{limit}}. הסר תנאים חוזרים או שלב ערכים תואמים ברשימה אחת.",
     "expression": "ביטוי חיפוש",
     "expression-mode": "ביטוי",
     "invalid-expression": "לא ניתן היה להחיל את ביטוי החיפוש",

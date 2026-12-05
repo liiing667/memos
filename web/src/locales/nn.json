@@ -646,6 +646,7 @@
     "access-error": "Du har ikkje åtgang til desse notata.",
     "clear-query": "Tøm søket",
     "edit-query": "Rediger søket",
+    "filter-too-many-conditions": "Dette filteret inneheld {{count}} vilkår, som overskrider grensa på {{limit}}. Fjern gjentakande vilkår eller kombiner kompatible verdiar i éin liste.",
     "expression": "Søkjeuttrykk",
     "expression-mode": "Uttrykk",
     "invalid-expression": "Søkjeuttrykket kunne diverre ikkje nyttast",
