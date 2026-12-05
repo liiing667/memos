@@ -18,6 +18,7 @@ import (
 	"github.com/yuin/goldmark/parser"
 	ghtml "github.com/yuin/goldmark/renderer/html"
 	"github.com/yuin/goldmark/text"
+	"golang.org/x/text/unicode/norm"
 
 	"github.com/usememos/memos/internal/identifier"
 	mast "github.com/usememos/memos/markdown/ast"
@@ -168,6 +169,18 @@ func appendTagHierarchy(tags []string, value string) []string {
 	}
 }
 
+// NormalizeTag returns the canonical identity of an extracted tag: ideographic
+// (full-width) spaces fold to plain spaces and the value composes to Unicode
+// NFC, so spellings that render alike — "café" written with a precomposed é or
+// with a combining accent — are one tag in counts, filters, and navigation.
+// Letter case is preserved: "#Work" and "#work" remain distinct tags.
+func NormalizeTag(tag string) string {
+	if !strings.ContainsRune(tag, '\u3000') && norm.NFC.IsNormalString(tag) {
+		return tag
+	}
+	return norm.NFC.String(strings.ReplaceAll(tag, "\u3000", " "))
+}
+
 // ExtractTags returns all #tags found in content.
 func (s *service) ExtractTags(content []byte) ([]string, error) {
 	root, err := s.parse(content)
@@ -183,7 +196,7 @@ func (s *service) ExtractTags(content []byte) ([]string, error) {
 		}
 
 		if tagNode, ok := asMemoTagNode(n); ok {
-			tags = appendTagHierarchy(tags, string(tagNode.Tag))
+			tags = appendTagHierarchy(tags, NormalizeTag(string(tagNode.Tag)))
 		}
 
 		return gast.WalkContinue, nil
@@ -557,7 +570,7 @@ func (s *service) ExtractAll(content []byte) (*ExtractedData, error) {
 		}
 
 		if tagNode, ok := asMemoTagNode(n); ok {
-			data.Tags = appendTagHierarchy(data.Tags, string(tagNode.Tag))
+			data.Tags = appendTagHierarchy(data.Tags, NormalizeTag(string(tagNode.Tag)))
 		}
 		if mentionNode, ok := n.(*mast.MentionNode); ok {
 			data.Mentions = append(data.Mentions, string(mentionNode.Username))

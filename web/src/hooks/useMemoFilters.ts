@@ -8,6 +8,7 @@ import { buildTimestampRangeFilter, getLocalDayTimestampRange, getTimeBasisField
 import { combineCELFilters, TOP_LEVEL_MEMO_FILTER } from "@/lib/cel-filter";
 import { getMemoViewId } from "@/lib/memo-views";
 import { buildMemoCreatorFilter, getVisibilityName } from "@/lib/resource-names";
+import { normalizeTag } from "@/lib/tag";
 import { Visibility } from "@/types/proto/api/memo_service_pb";
 
 const escapeFilterValue = (value: string): string => JSON.stringify(value);
@@ -63,7 +64,7 @@ export const buildMemoFilter = ({
     } else if (filter.factor === "celSearch") {
       conditions.push(filter.value);
     } else if (filter.factor === "tagSearch") {
-      conditions.push(`tag in [${escapeFilterValue(filter.value)}]`);
+      conditions.push(`tag in [${escapeFilterValue(normalizeTag(filter.value))}]`);
     } else if (filter.factor === "pinned") {
       if (includePinned) {
         conditions.push(`pinned`);

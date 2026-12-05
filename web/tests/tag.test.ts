@@ -1,7 +1,25 @@
 import { create, fromBinary, toBinary } from "@bufbuild/protobuf";
 import { describe, expect, it } from "vitest";
-import { findTagMetadata, mergeTagCounts } from "@/lib/tag";
+import { findTagMetadata, mergeTagCounts, normalizeTag } from "@/lib/tag";
 import { UserSetting_TagMetadataSchema, UserSetting_TagsSettingSchema, UserStatsSchema } from "@/types/proto/api/user_service_pb";
+
+describe("normalizeTag", () => {
+  it("composes combining marks to NFC", () => {
+    expect(normalizeTag("cafe\u0301")).toBe("caf\u00e9");
+    expect(normalizeTag("caf\u00e9")).toBe("caf\u00e9");
+  });
+
+  it("folds full-width spaces to plain spaces", () => {
+    expect(normalizeTag("a\u3000b")).toBe("a b");
+    expect(normalizeTag("cafe\u0301\u3000x")).toBe("caf\u00e9 x");
+  });
+
+  it("preserves case and leaves ASCII and CJK tags unchanged", () => {
+    expect(normalizeTag("WorkNotes")).toBe("WorkNotes");
+    expect(normalizeTag("work-notes")).toBe("work-notes");
+    expect(normalizeTag("日本語")).toBe("日本語");
+  });
+});
 
 describe("exact tag keys", () => {
   it("aggregates names that collide with Object prototype properties", () => {

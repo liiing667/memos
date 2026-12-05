@@ -1,5 +1,13 @@
 import type { UserSetting_TagMetadata, UserSetting_TagsSetting } from "@/types/proto/api/user_service_pb";
 
+/**
+ * Canonical tag identity, mirroring `NormalizeTag` in the server's markdown
+ * package: ideographic (full-width) spaces fold to plain spaces and the value
+ * composes to NFC, so spellings that render alike — "café" written with a
+ * precomposed é or with a combining accent — are one tag. Case is preserved.
+ */
+export const normalizeTag = (tag: string): string => tag.replaceAll("\u3000", " ").normalize("NFC");
+
 // Cache compiled regexes to avoid re-compiling on every tag render.
 const compiledPatternCache = new Map<string, RegExp | null>();
 

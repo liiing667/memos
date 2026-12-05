@@ -961,11 +961,13 @@ func TestExtractTagsMemosTagV1(t *testing.T) {
 		{name: "number sign keycap value", content: "##️⃣", expected: []string{"#️⃣"}},
 		{name: "number sign keycap continuation", content: "#first#️⃣", expected: []string{"first#️⃣"}},
 		{name: "exact identity", content: "#Work #work", expected: []string{"Work", "work"}},
-		{name: "no normalization", content: "#café #cafe\u0301", expected: []string{"café", "cafe\u0301"}},
+		{name: "combining marks compose to NFC", content: "#caf\u00e9 #cafe\u0301", expected: []string{"caf\u00e9"}},
+		{name: "full-width space separates tags that compose to NFC", content: "#caf\u00e9\u3000#cafe\u0301", expected: []string{"caf\u00e9"}},
+		{name: "hierarchy composes to NFC per segment", content: "#cafe\u0301/sub", expected: []string{"caf\u00e9", "caf\u00e9/sub"}},
 		{
 			name:     "word internal apostrophes",
 			content:  "#tag's #сім'я #O'Brien #O’Brien #OʼBrien #cafe\u0301's",
-			expected: []string{"tag's", "сім'я", "O'Brien", "O’Brien", "OʼBrien", "cafe\u0301's"},
+			expected: []string{"tag's", "сім'я", "O'Brien", "O’Brien", "OʼBrien", "caf\u00e9's"},
 		},
 		{
 			name:     "apostrophe boundaries",
@@ -1104,6 +1106,29 @@ func TestExtractAllExpandsTagHierarchy(t *testing.T) {
 	data, err := svc.ExtractAll([]byte("#book/fiction/history #book"))
 	require.NoError(t, err)
 	assert.Equal(t, []string{"book", "book/fiction", "book/fiction/history"}, data.Tags)
+}
+
+func TestNormalizeTag(t *testing.T) {
+	tests := []struct {
+		name     string
+		tag      string
+		expected string
+	}{
+		{name: "ASCII unchanged", tag: "work-notes", expected: "work-notes"},
+		{name: "case preserved", tag: "WorkNotes", expected: "WorkNotes"},
+		{name: "precomposed unchanged", tag: "caf\u00e9", expected: "caf\u00e9"},
+		{name: "combining mark composes", tag: "cafe\u0301", expected: "caf\u00e9"},
+		{name: "full-width space folds to plain space", tag: "a\u3000b", expected: "a b"},
+		{name: "full-width space and combining mark", tag: "cafe\u0301\u3000x", expected: "caf\u00e9 x"},
+		{name: "CJK unchanged", tag: "日本語", expected: "日本語"},
+		{name: "empty", tag: "", expected: ""},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assert.Equal(t, tt.expected, NormalizeTag(tt.tag))
+		})
+	}
 }
 
 func TestExtractAllResolvesGFMEmailBeforeMention(t *testing.T) {

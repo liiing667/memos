@@ -41,6 +41,11 @@ describe("comment scope", () => {
     expect(buildMemoFilter({ filters, includePinned: false, topLevelOnly: true })).toBe('(parent == null) && (tag in ["work"])');
     expect(buildMemoFilter({ filters: [], includePinned: false, topLevelOnly: true })).toBe("(parent == null)");
   });
+
+  it("normalizes a tag filter to the canonical tag identity", () => {
+    const filters = [{ factor: "tagSearch" as const, value: "cafe\u0301" }];
+    expect(buildMemoFilter({ filters, includePinned: false })).toBe('(tag in ["caf\u00e9"])');
+  });
 });
 
 describe("memo views", () => {

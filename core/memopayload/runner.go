@@ -22,7 +22,8 @@ import (
 // 1: Property.has_inline_image.
 // 2: Property.title decodes backslash escapes and entity references.
 // 3: Property.title shows a line ending inside a code span as a space.
-const Version = 3
+// 4: Tags fold full-width spaces to plain spaces and compose to NFC.
+const Version = 4
 
 // batchSize is how many memos the rebuild loads at a time.
 const batchSize = 100
