@@ -30,17 +30,65 @@ func (d *DB) CreateAttachment(ctx context.Context, create *store.Attachment) (*s
 		return nil, err
 	}
 	defer func() { _ = tx.Rollback() }()
-	if _, err := validateMySQLMemoWritePolicy(ctx, tx, *create.MemoID, create.Policy, nil); err != nil {
-		return nil, err
-	}
-	id, err := insertMySQLAttachment(ctx, tx, create)
+	attachment, err := d.CreateAttachmentTx(ctx, tx, create)
 	if err != nil {
 		return nil, err
 	}
 	if err := tx.Commit(); err != nil {
 		return nil, err
 	}
-	return d.GetAttachment(ctx, &store.FindAttachment{ID: &id})
+	return attachment, nil
+}
+
+// CreateAttachmentTx inserts the attachment within tx, validating a transport
+// write policy in the same transaction. The caller owns tx and its commit.
+func (d *DB) CreateAttachmentTx(ctx context.Context, tx *sql.Tx, create *store.Attachment) (*store.Attachment, error) {
+	if create.Policy == nil {
+		return d.insertAttachmentTx(ctx, tx, create)
+	}
+	if create.MemoID == nil || create.CreatorID != create.Policy.ActorUserID {
+		return nil, store.ErrMemoPermissionDenied
+	}
+	if _, err := validateMySQLMemoWritePolicy(ctx, tx, *create.MemoID, create.Policy, nil); err != nil {
+		return nil, err
+	}
+	return d.insertAttachmentTx(ctx, tx, create)
+}
+
+// insertAttachmentTx inserts the attachment within tx and reads the stored row
+// back through the same transaction, so timestamps defaulted by the database
+// are returned without leaving the caller's commit boundary.
+func (d *DB) insertAttachmentTx(ctx context.Context, tx *sql.Tx, create *store.Attachment) (*store.Attachment, error) {
+	id, err := insertMySQLAttachment(ctx, tx, create)
+	if err != nil {
+		return nil, err
+	}
+	attachment := &store.Attachment{}
+	var memoID sql.NullInt32
+	var storageType string
+	var payloadBytes []byte
+	err = tx.QueryRowContext(ctx, `
+		SELECT id, uid, filename, type, size, creator_id,
+			UNIX_TIMESTAMP(created_ts), UNIX_TIMESTAMP(updated_ts),
+			memo_id, storage_type, reference, payload
+		FROM attachment WHERE id = ?`, id).Scan(
+		&attachment.ID, &attachment.UID, &attachment.Filename, &attachment.Type, &attachment.Size, &attachment.CreatorID,
+		&attachment.CreatedTs, &attachment.UpdatedTs, &memoID, &storageType, &attachment.Reference, &payloadBytes,
+	)
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to read inserted attachment")
+	}
+	if memoID.Valid {
+		attachment.MemoID = &memoID.Int32
+	}
+	payload := &storepb.AttachmentPayload{}
+	if err := protojsonUnmarshaler.Unmarshal(payloadBytes, payload); err != nil {
+		return nil, errors.Wrap(err, "failed to unmarshal attachment payload")
+	}
+	attachment.Payload = payload
+	attachment.StorageType = storepb.AttachmentStorageType(storepb.AttachmentStorageType_value[storageType])
+	attachment.Blob = create.Blob
+	return attachment, nil
 }
 
 func insertMySQLAttachment(ctx context.Context, executor memoUpdateExecer, create *store.Attachment) (int32, error) {
@@ -351,6 +399,15 @@ func listMySQLAttachmentsByIDs(ctx context.Context, tx *sql.Tx, attachmentIDs []
 func (d *DB) GetAttachmentStorageUsage(ctx context.Context, creatorID int32) (int64, error) {
 	var size int64
 	if err := d.db.QueryRowContext(ctx, "SELECT COALESCE(SUM(size), 0) FROM attachment WHERE creator_id = ? AND storage_type <> 'EXTERNAL'", creatorID).Scan(&size); err != nil {
+		return 0, errors.Wrap(err, "failed to sum attachment sizes")
+	}
+	return size, nil
+}
+
+// GetAttachmentStorageUsageTx is GetAttachmentStorageUsage within tx.
+func (d *DB) GetAttachmentStorageUsageTx(ctx context.Context, tx *sql.Tx, creatorID int32) (int64, error) {
+	var size int64
+	if err := tx.QueryRowContext(ctx, "SELECT COALESCE(SUM(size), 0) FROM attachment WHERE creator_id = ? AND storage_type <> 'EXTERNAL'", creatorID).Scan(&size); err != nil {
 		return 0, errors.Wrap(err, "failed to sum attachment sizes")
 	}
 	return size, nil

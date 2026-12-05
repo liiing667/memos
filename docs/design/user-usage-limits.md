@@ -132,3 +132,18 @@ Migration `26.10/00` adds an index on `attachment.creator_id` on every driver, a
 
 `CreateMemoComment` is removed; a comment is a memo created by `CreateMemo` with `memo.parent` set. `memo_count` and `memo_content_bytes`
 are enforced there for comments, unchanged.
+
+### 2026-12-06 (Unreleased) — storage uploads check and book in one serializable transaction
+
+The storage check previously ran as a read-only query before the attachment
+row was inserted, so two uploads in flight could each pass against the old
+usage and overshoot `storage_bytes` together. `CreateAttachment` and the
+finish step of `UploadAttachment` now recheck the storage limit and insert the
+attachment row in one serializable transaction
+(`usagelimit.CheckStorageInTx` plus the driver's `CreateAttachmentTx`). The
+snapshot the check sums is the snapshot the insert commits, so when a
+concurrent upload changes the usage, one transaction is aborted by the
+database and retried through the existing `runSerializable` boundary; a
+refusal still commits no row, and its already-written blob is compensated.
+The per-file `upload_bytes` check, the memo checks, and the admin's ability to
+widen a limit keep their original read-only form and rules.

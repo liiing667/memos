@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"database/sql"
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -9,6 +10,15 @@ import (
 	"github.com/usememos/memos/core/usagelimit"
 	"github.com/usememos/memos/store"
 )
+
+// storageQuotaInTx returns the storage-limit check to run inside the
+// attachment's serializable create transaction, so the quota judgment and the
+// row that records the usage commit as one recoverable unit.
+func (s *APIService) storageQuotaInTx(userID int32, size int64) func(ctx context.Context, tx *sql.Tx) error {
+	return func(ctx context.Context, tx *sql.Tx) error {
+		return usagelimit.CheckStorageInTx(ctx, s.Store, tx, userID, size)
+	}
+}
 
 // checkMemoQuota refuses a new memo when the user has reached the memo limit.
 func (s *APIService) checkMemoQuota(ctx context.Context, userID int32) error {

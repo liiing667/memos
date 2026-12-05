@@ -1,9 +1,12 @@
 package test
 
 import (
+	"bytes"
 	"context"
+	"fmt"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -443,6 +446,114 @@ func TestUploadLimitEnforcement(t *testing.T) {
 	// Without any per-file limit, a file of any size is accepted.
 	setUsageLimits(adminCtx, t, ts, &usageLimitEntry{AllUsers: true})
 	require.NoError(t, create(33<<20))
+}
+
+// TestConcurrentUploadsShareOneQuotaCommitBoundary reproduces two editors
+// uploading at month end when each quota card still shows a little headroom.
+// Two files whose sizes each fit on their own would together cross the hard
+// storage limit. The in-transaction quota check and the attachment insert
+// share one serializable commit boundary, so exactly one upload commits and
+// the other is refused; the stored usage never exceeds the limit.
+func TestConcurrentUploadsShareOneQuotaCommitBoundary(t *testing.T) {
+	ctx := context.Background()
+	ts := NewTestService(t)
+	defer ts.Cleanup()
+	admin, err := ts.CreateHostUser(ctx, "race-upload-admin")
+	require.NoError(t, err)
+	user, err := ts.CreateRegularUser(ctx, "race-upload-user")
+	require.NoError(t, err)
+	adminCtx := ts.CreateUserContext(ctx, admin.ID)
+	userCtx := ts.CreateUserContext(ctx, user.ID)
+	subject := api.BuildUserName(user.Username)
+
+	// Each 60-byte file fits alone (the card would show 40 bytes left), but
+	// the two together would reach 120 against a hard limit of 100.
+	setUsageLimits(adminCtx, t, ts, &usageLimitEntry{AllUsers: true, StorageBytes: new(int64(100)), UploadBytes: new(int64(60))})
+
+	// Run the pair repeatedly: a missing transaction boundary would let both
+	// uploads pass their checks often enough to flake this test.
+	for round := range 10 {
+		start := make(chan struct{})
+		results := make(chan error, 2)
+		var wg sync.WaitGroup
+		for i := range 2 {
+			wg.Go(func() {
+				<-start
+				_, err := ts.Service.CreateAttachment(ctx, userCtx, &apipb.CreateAttachmentRequest{
+					AttachmentId: fmt.Sprintf("race-upload-%d-%d", round, i),
+					Attachment: &apipb.Attachment{
+						Filename: "race.bin", Type: "application/octet-stream", Content: bytes.Repeat([]byte{byte('a' + i)}, 60),
+					},
+				})
+				results <- err
+			})
+		}
+		close(start)
+		wg.Wait()
+		close(results)
+
+		var accepted, refused int
+		for err := range results {
+			switch {
+			case err == nil:
+				accepted++
+			case status.Code(err) == codes.ResourceExhausted:
+				metadata := requireQuotaExceeded(t, err, "STORAGE_BYTES", subject)
+				require.Equal(t, "100", metadata["limit"])
+				refused++
+			default:
+				t.Fatalf("unexpected upload error: %v", err)
+			}
+		}
+		require.Equal(t, 1, accepted, "round %d: exactly one of the racing uploads commits", round)
+		require.Equal(t, 1, refused, "round %d: the other upload is refused at the shared boundary", round)
+
+		// The quota card reflects the committed usage, which stays at the limit.
+		usage, err := ts.Service.GetUserUsage(userCtx, &apipb.GetUserUsageRequest{Name: subject + "/usage"})
+		require.NoError(t, err)
+		require.Equal(t, int64(100), usage.StorageBytes, "round %d: usage never overshoots the hard limit", round)
+		require.Equal(t, int64(100), usage.Limits.GetStorageBytes())
+
+		// The material list agrees with the card: one row per round, 60 bytes each.
+		attachments, err := ts.Store.ListAttachments(ctx, &store.FindAttachment{CreatorID: &user.ID, SkipDefaultLimit: true})
+		require.NoError(t, err)
+		require.Len(t, attachments, round+1, "round %d: only the accepted upload stored a row", round)
+		var storedBytes int64
+		for _, attachment := range attachments {
+			require.Equal(t, int64(60), attachment.Size)
+			storedBytes += attachment.Size
+		}
+		require.Equal(t, usage.StorageBytes, storedBytes, "round %d: card and material list report the same usage", round)
+
+		// A refused upload leaves no orphaned blob behind.
+		require.NoError(t, ts.Store.DeleteAttachment(ctx, &store.DeleteAttachment{ID: attachments[round].ID}),
+			"free the limit again for the next round")
+	}
+
+	// Admin widening the limit restores the original rules: both files now fit
+	// together and ordinary sequential uploads keep working.
+	setUsageLimits(adminCtx, t, ts, &usageLimitEntry{AllUsers: true, StorageBytes: new(int64(200)), UploadBytes: new(int64(60))})
+	for i := range 2 {
+		_, err := ts.Service.CreateAttachment(userCtx, &apipb.CreateAttachmentRequest{
+			AttachmentId: fmt.Sprintf("widened-upload-%d", i),
+			Attachment: &apipb.Attachment{
+				Filename: "ok.bin", Type: "application/octet-stream", Content: make([]byte, 60),
+			},
+		})
+		require.NoError(t, err, "a relaxed admin limit accepts normal uploads by the old rules")
+	}
+	usage, err := ts.Service.GetUserUsage(userCtx, &apipb.GetUserUsageRequest{Name: subject + "/usage"})
+	require.NoError(t, err)
+	require.Equal(t, int64(120), usage.StorageBytes)
+	attachments, err := ts.Store.ListAttachments(ctx, &store.FindAttachment{CreatorID: &user.ID, SkipDefaultLimit: true})
+	require.NoError(t, err)
+	require.Len(t, attachments, 2)
+
+	// And the per-file limit still refuses an oversized file before any write.
+	_, err = ts.Service.CreateAttachment(userCtx, &apipb.CreateAttachmentRequest{
+		Attachment: &apipb.Attachment{Filename: "big.bin", Type: "application/octet-stream", Content: make([]byte, 61)},
+	})
+	requireQuotaExceeded(t, err, "UPLOAD_BYTES", subject)
 }
 
 func TestGetUserUsagePermissions(t *testing.T) {

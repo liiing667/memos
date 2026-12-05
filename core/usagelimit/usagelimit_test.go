@@ -2,6 +2,7 @@ package usagelimit
 
 import (
 	"context"
+	"database/sql"
 	"testing"
 
 	"github.com/pkg/errors"
@@ -38,6 +39,50 @@ func (f *fakeStore) CountUserMemos(context.Context, int32) (int64, error) {
 func (f *fakeStore) GetAttachmentStorageUsage(context.Context, int32) (int64, error) {
 	f.sumCalls++
 	return f.storage, f.countingErr
+}
+
+// fakeTxStore records that the check reads through the caller's transaction.
+type fakeTxStore struct {
+	setting     *storepb.InstanceUsageLimitsSetting
+	storage     int64
+	sumInTx     int
+	settingInTx int
+}
+
+func (f *fakeTxStore) GetInstanceUsageLimitsSettingTx(context.Context, *sql.Tx) (*storepb.InstanceUsageLimitsSetting, error) {
+	f.settingInTx++
+	if f.setting == nil {
+		return &storepb.InstanceUsageLimitsSetting{}, nil
+	}
+	return f.setting, nil
+}
+
+func (f *fakeTxStore) GetAttachmentStorageUsageTx(context.Context, *sql.Tx, int32) (int64, error) {
+	f.sumInTx++
+	return f.storage, nil
+}
+
+func TestCheckStorageInTx(t *testing.T) {
+	ctx := context.Background()
+	var tx sql.Tx
+
+	// No storage limit: the transaction runs no sum query and allows any size.
+	unlimited := &fakeTxStore{storage: 1 << 40}
+	require.NoError(t, CheckStorageInTx(ctx, unlimited, &tx, 1, 1<<40))
+	require.Zero(t, unlimited.sumInTx)
+	require.Equal(t, 1, unlimited.settingInTx, "the limit is still resolved through the transaction")
+
+	limited := &fakeTxStore{storage: 900, setting: setting(
+		&entry{UserIds: []int32{2}, StorageBytes: new(int64(5000))},
+		&entry{AllUsers: true, StorageBytes: new(int64(1000))},
+	)}
+	require.NoError(t, CheckStorageInTx(ctx, limited, &tx, 1, 100), "exactly reaching the limit is allowed")
+	require.Equal(t, &Refusal{Metric: MetricStorageBytes, Limit: 1000, Usage: 900, Index: 1}, AsRefusal(CheckStorageInTx(ctx, limited, &tx, 1, 101)))
+
+	// The user's own entry wins and carries a different limit, as with the
+	// read-only checks.
+	require.NoError(t, CheckStorageInTx(ctx, limited, &tx, 2, 4000))
+	require.Equal(t, &Refusal{Metric: MetricStorageBytes, Limit: 5000, Usage: 900, Index: 0}, AsRefusal(CheckStorageInTx(ctx, limited, &tx, 2, 4101)))
 }
 
 type entry = storepb.InstanceUsageLimitsSetting_UsageLimit

@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"database/sql"
 	"slices"
 
 	"github.com/pkg/errors"
@@ -119,6 +120,23 @@ func ValidateInstanceUsageLimitsSetting(setting *storepb.InstanceUsageLimitsSett
 // setting is DefaultInstanceUsageLimitsSetting.
 func (s *Store) GetInstanceUsageLimitsSetting(ctx context.Context) (*storepb.InstanceUsageLimitsSetting, error) {
 	instanceSetting, err := s.GetUncachedInstanceSetting(ctx, &FindInstanceSetting{Name: storepb.InstanceSettingKey_USAGE_LIMITS.String()})
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to get usage limits setting")
+	}
+	if setting := instanceSetting.GetUsageLimitsSetting(); setting != nil {
+		if err := ValidateInstanceUsageLimitsSetting(setting); err != nil {
+			return nil, errors.Wrap(err, "invalid usage limits setting")
+		}
+		return setting, nil
+	}
+	return DefaultInstanceUsageLimitsSetting(), nil
+}
+
+// GetInstanceUsageLimitsSettingTx is GetInstanceUsageLimitsSetting within tx.
+// The row is read through the transaction, so a quota check and the write it
+// guards share one snapshot and one commit boundary.
+func (s *Store) GetInstanceUsageLimitsSettingTx(ctx context.Context, tx *sql.Tx) (*storepb.InstanceUsageLimitsSetting, error) {
+	instanceSetting, err := s.driver.GetInstanceSettingTx(ctx, tx, storepb.InstanceSettingKey_USAGE_LIMITS.String())
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to get usage limits setting")
 	}

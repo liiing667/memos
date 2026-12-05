@@ -20,8 +20,13 @@ type Driver interface {
 
 	// Attachment model related methods.
 	CreateAttachment(ctx context.Context, create *Attachment) (*Attachment, error)
+	// CreateAttachmentTx is CreateAttachment within tx. When create.Policy is
+	// set, the memo write policy is validated in the same transaction.
+	CreateAttachmentTx(ctx context.Context, tx *sql.Tx, create *Attachment) (*Attachment, error)
 	ListAttachments(ctx context.Context, find *FindAttachment) ([]*Attachment, error)
 	GetAttachmentStorageUsage(ctx context.Context, creatorID int32) (int64, error)
+	// GetAttachmentStorageUsageTx is GetAttachmentStorageUsage within tx.
+	GetAttachmentStorageUsageTx(ctx context.Context, tx *sql.Tx, creatorID int32) (int64, error)
 	UpdateAttachment(ctx context.Context, update *UpdateAttachment) error
 	DeleteAttachment(ctx context.Context, delete *DeleteAttachment) error
 	DeleteAttachments(ctx context.Context, deletes []*DeleteAttachment) error

@@ -16,6 +16,7 @@ import (
 	"google.golang.org/protobuf/types/known/emptypb"
 
 	"github.com/usememos/memos/core/access"
+	"github.com/usememos/memos/core/usagelimit"
 	"github.com/usememos/memos/internal/motionphoto"
 	"github.com/usememos/memos/internal/ratelimit"
 	apipb "github.com/usememos/memos/proto/gen/api"
@@ -257,8 +258,32 @@ func (s *APIService) processAndStoreContent(ctx context.Context, create *store.A
 }
 
 func (s *APIService) persistAttachment(ctx context.Context, create *store.Attachment, instanceStorageSetting *storepb.InstanceStorageSetting) (*apipb.Attachment, error) {
-	attachment, err := s.Store.CreateAttachment(ctx, create)
+	// The storage limit is rechecked inside this serializable transaction with
+	// the same snapshot the insert uses, so concurrent uploads cannot each pass
+	// against the old usage and overshoot the hard limit together. A refused or
+	// failed transaction commits no row, which tells the compensation below to
+	// remove the already-written blob.
+	attachment, err := s.Store.CreateAttachmentWithinQuota(ctx, create, s.storageQuotaInTx(create.CreatorID, create.Size))
 	if err != nil {
+		if refusal := usagelimit.AsRefusal(err); refusal != nil {
+			// The in-transaction recheck refused the upload: remove the blob
+			// first, then surface the same quota error contract as the
+			// pre-request check.
+			persistedObject, cleanupErr := cleanupSavedAttachmentBlob(ctx, s.Store, create, instanceStorageSetting)
+			if cleanupErr != nil {
+				slog.Error("failed to compensate attachment storage after a quota refusal",
+					slog.String("attachment_uid", create.UID),
+					slog.String("storage_type", create.StorageType.String()),
+					slog.Any("error", cleanupErr),
+				)
+			} else if persistedObject {
+				slog.Warn("attachment quota refusal after its storage object was persisted in the database; skipping compensation",
+					slog.String("attachment_uid", create.UID),
+					slog.String("storage_type", create.StorageType.String()),
+				)
+			}
+			return nil, s.quotaError(ctx, create.CreatorID, err)
+		}
 		createErr := mapMemoWriteError(err, "failed to create attachment")
 		persistedObject, cleanupErr := cleanupSavedAttachmentBlob(ctx, s.Store, create, instanceStorageSetting)
 		if cleanupErr != nil {

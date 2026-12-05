@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"database/sql"
 	"log/slog"
 	"os"
 	"path/filepath"
@@ -151,6 +152,59 @@ func (s *Store) CreateAttachment(ctx context.Context, create *Attachment) (*Atta
 	} else {
 		attachment, err = s.driver.CreateAttachment(ctx, create)
 	}
+	if err != nil {
+		return nil, err
+	}
+	if shouldFailCreateAttachmentPostCommit(ctx) {
+		return nil, ErrCreateAttachmentPostCommitFailpoint
+	}
+	return attachment, nil
+}
+
+// CreateAttachmentWithinQuota creates the attachment in one serializable
+// transaction that first runs checkQuota against the same snapshot it writes.
+// The check and the row insert therefore share a single recoverable commit
+// boundary: when a concurrent upload changes the summed usage, the database
+// aborts one transaction and it runs again, so two uploads cannot each pass a
+// check against the old usage and overshoot the hard limit together. The
+// caller has already written the attachment's bytes; a non-nil error means no
+// row was committed and those bytes must be compensated by the caller.
+//
+// checkQuota receives the transaction to read through and returns a
+// *usagelimit.Refusal to stop the upload without a retry.
+func (s *Store) CreateAttachmentWithinQuota(
+	ctx context.Context,
+	create *Attachment,
+	checkQuota func(ctx context.Context, tx *sql.Tx) error,
+) (*Attachment, error) {
+	if !identifier.UIDMatcher.MatchString(create.UID) {
+		return nil, errors.New("invalid uid")
+	}
+	if err := validateMemoWritePolicy(create.Policy); err != nil {
+		return nil, err
+	}
+	if create.Policy != nil {
+		if create.MemoID == nil {
+			return nil, errors.New("attachment write policy requires a memo")
+		}
+		if create.CreatorID != create.Policy.ActorUserID {
+			return nil, ErrMemoPermissionDenied
+		}
+		if shouldFailCreateAttachmentPolicy(ctx) {
+			return nil, ErrMemoSpaceMembershipRequired
+		}
+	}
+	var attachment *Attachment
+	err := s.runSerializable(ctx, func(tx *sql.Tx) error {
+		if checkQuota != nil {
+			if err := checkQuota(ctx, tx); err != nil {
+				return err
+			}
+		}
+		var err error
+		attachment, err = s.driver.CreateAttachmentTx(ctx, tx, create)
+		return err
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -432,4 +486,11 @@ func shouldFailCreateAttachmentPostCommit(ctx context.Context) bool {
 // creator in bytes. External links are not counted.
 func (s *Store) GetAttachmentStorageUsage(ctx context.Context, creatorID int32) (int64, error) {
 	return s.driver.GetAttachmentStorageUsage(ctx, creatorID)
+}
+
+// GetAttachmentStorageUsageTx is GetAttachmentStorageUsage within tx, so the
+// sum reflects the same snapshot as the writes the transaction is about to
+// commit.
+func (s *Store) GetAttachmentStorageUsageTx(ctx context.Context, tx *sql.Tx, creatorID int32) (int64, error) {
+	return s.driver.GetAttachmentStorageUsageTx(ctx, tx, creatorID)
 }

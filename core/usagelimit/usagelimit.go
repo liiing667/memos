@@ -6,12 +6,16 @@
 // per metric. The first entry that names a user is that user's limit set,
 // whole; the last entry applies to every user and is the default. An unset
 // limit is unlimited, as is 0. Usage is counted live on every check, so there
-// are no stored counters that can drift; concurrent requests can therefore
-// overshoot a limit by the number of requests in flight.
+// are no stored counters that can drift. The read-only checks can still race
+// with another request, so an attachment upload that would consume storage
+// rechecks the storage limit and inserts its row in one serializable
+// transaction (CheckStorageInTx); the memo count checks keep the simpler
+// read-only form.
 package usagelimit
 
 import (
 	"context"
+	"database/sql"
 	"fmt"
 	"slices"
 
@@ -36,6 +40,14 @@ type Store interface {
 	GetInstanceUsageLimitsSetting(ctx context.Context) (*storepb.InstanceUsageLimitsSetting, error)
 	CountUserMemos(ctx context.Context, creatorID int32) (int64, error)
 	GetAttachmentStorageUsage(ctx context.Context, creatorID int32) (int64, error)
+}
+
+// TxStore is the data a check reads inside a caller-owned transaction. The
+// transaction must be serializable, so what it sums stays true when it writes.
+// *store.Store implements it.
+type TxStore interface {
+	GetInstanceUsageLimitsSettingTx(ctx context.Context, tx *sql.Tx) (*storepb.InstanceUsageLimitsSetting, error)
+	GetAttachmentStorageUsageTx(ctx context.Context, tx *sql.Tx, creatorID int32) (int64, error)
 }
 
 // Effective is the limit set in effect for one user.
@@ -148,6 +160,33 @@ func CheckMemoContentSize(ctx context.Context, s Store, userID int32, size int64
 func (e Effective) checkFileSize(size int64) error {
 	if limit := e.Entry.GetUploadBytes(); limit > 0 && size > limit {
 		return e.refuse(MetricUploadBytes, limit, size)
+	}
+	return nil
+}
+
+// CheckStorageInTx returns a *Refusal when storing a file of size bytes would
+// break the storage limit of userID. The limit is resolved and the usage is
+// summed through tx, so the caller can insert the attachment in the same
+// transaction: a serializable isolation level makes the sum and the row insert
+// one recoverable commit boundary, and concurrent uploads can no longer each
+// pass the check and overshoot the limit together. The per-file limit is not
+// rechecked here; callers validate it before touching the database.
+func CheckStorageInTx(ctx context.Context, s TxStore, tx *sql.Tx, userID int32, size int64) error {
+	setting, err := s.GetInstanceUsageLimitsSettingTx(ctx, tx)
+	if err != nil {
+		return err
+	}
+	effective := Resolve(setting, userID)
+	limit := effective.Entry.GetStorageBytes()
+	if limit <= 0 {
+		return nil
+	}
+	used, err := s.GetAttachmentStorageUsageTx(ctx, tx, userID)
+	if err != nil {
+		return errors.Wrap(err, "failed to sum storage usage")
+	}
+	if used+size > limit {
+		return effective.refuse(MetricStorageBytes, limit, used)
 	}
 	return nil
 }
