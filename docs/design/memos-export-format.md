@@ -326,3 +326,35 @@ the reader rejects.
 
 The export route is a plain HTTP route and no longer appears in the generated clients or the OpenAPI document. The
 `Export semantics` and `Transport` sections above describe the RPC as it shipped in 26.10.0-rc.2.
+
+### 2026-12-06 (Unreleased) — durable batch generations and recovery history
+
+The administrator Settings page also exposes a durable nightly batch workflow backed by `core/exportbatch` and the
+`/file/admin/export-batches` file-server routes. The existing one-request streaming export
+(`GET /file/users/{username}/export`) keeps its current full-archive behavior, rate limit, lock, and `memoexport.Writer`
+validation; the batch path reuses the same Memos-to-record conversion and container writer.
+
+A batch run prepares the user's current Memo UIDs once and processes the unacknowledged queue in bounded generations.
+Each generation writes a ZIP to `tmp/<generation-id>.zip.tmp`; after the writer closes, the manager reopens the file
+with `memoexport.Read`, counts the records and local attachment entries actually present, and checks that the reopened
+Memo UID set equals the generation checkpoint. Only then does it hash the file and atomically rename it into
+`archives/<generation-id>.zip` and append a `succeeded` history record. A write, finalize, validation, or publish
+failure marks the generation `interrupted`, moves the partial container to `quarantine/`, and stops the run. The
+failed chunk's keys are not added to the completed queue, so the next run computes the real remaining items from the
+source and the durable checkpoint. A process restart recovers generations left `running`, quarantines orphan temporary
+files, and adopts or quarantines unindexed archives.
+
+The management history is therefore not a directory scan of `.zip` filenames. `history.json` is the index, and every
+history view/inspection reopens published generations and uses `File.ActualCounts` (records and attachment paths read
+from the container). Manifest counts are retained as `manifestCounts`/`plannedCounts`; a mismatch remains a reader
+warning and is shown beside the actual count instead of replacing it. Download and file-list routes resolve only
+`succeeded` records whose `ArchiveFile` is inside `archives/`; temporary and quarantine paths have no download
+route. Same display filename on different attachment UIDs still produces distinct
+`attachments/<attachment-uid>/<filename>` entries; a repeated exact entry path still fails in `memoexport.Writer`.
+
+The recovery drill is reproducible with `scripts/verify_export_recovery.sh`. It injects a capacity-limited writer that
+returns `ENOSPC` after 512 bytes during the second three-memo generation, verifies the interrupted record and
+quarantined invalid ZIP, runs the recovered queue, and reopens all published archives. The checked-in run evidence is
+under `artifacts/export-recovery/`; the HTTP/SQLite regression tests in `server/fileserver/memo_export_batch_test.go`
+exercise the same history, inspection, download, authorization, interruption, and restart-recovery paths through the
+real file-server mux and SQLite store.

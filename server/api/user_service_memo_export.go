@@ -49,6 +49,25 @@ func (s *APIService) WriteMemoExport(ctx context.Context, user *store.User, w io
 
 	exportTime = exportTime.UTC().Truncate(time.Second)
 	writer := memoexport.NewWriter(w, exportTime)
+	if err := s.writeMemoExportGeneration(ctx, user, export, writer, exportTime, export.memos); err != nil {
+		return err
+	}
+	return writer.Close()
+}
+
+// writeMemoExportGeneration writes one complete archive generation through an
+// already-created Writer. The ordinary full export passes every loaded memo;
+// the durable batch runner passes one checkpoint chunk. Both use the same
+// manifest, record conversion, attachment digest, and duplicate-entry rules.
+func (s *APIService) writeMemoExportGeneration(
+	ctx context.Context,
+	user *store.User,
+	export *memoExportData,
+	writer *memoexport.Writer,
+	exportTime time.Time,
+	memos []*store.Memo,
+) error {
+	exportTime = exportTime.UTC().Truncate(time.Second)
 	if err := writer.WriteManifest(&memoexport.Manifest{
 		Generator:  memoexport.Generator{Name: "memos", Version: s.Profile.Version},
 		ExportTime: memoexport.FormatTime(exportTime.Unix()),
@@ -56,12 +75,12 @@ func (s *APIService) WriteMemoExport(ctx context.Context, user *store.User, w io
 			Kind: memoexport.ScopeKindUser,
 			User: &memoexport.ScopeUser{Username: user.Username, DisplayName: user.Nickname},
 		},
-		Counts: &memoexport.Counts{Memos: len(export.memos), Attachments: export.attachmentsCount},
+		Counts: &memoexport.Counts{Memos: len(memos), Attachments: countMemoExportAttachments(export, memos)},
 	}); err != nil {
 		return err
 	}
 
-	for _, memo := range export.memos {
+	for _, memo := range memos {
 		record, err := s.buildMemoExportRecord(ctx, writer, user, export, memo)
 		if err != nil {
 			return err
@@ -70,7 +89,19 @@ func (s *APIService) WriteMemoExport(ctx context.Context, user *store.User, w io
 			return err
 		}
 	}
-	return writer.Close()
+	return nil
+}
+
+func countMemoExportAttachments(export *memoExportData, memos []*store.Memo) int {
+	count := 0
+	for _, memo := range memos {
+		for _, attachment := range export.attachmentsByID[memo.ID] {
+			if attachment.StorageType != storepb.AttachmentStorageType_EXTERNAL {
+				count++
+			}
+		}
+	}
+	return count
 }
 
 func (s *APIService) loadMemoExportData(ctx context.Context, user *store.User) (*memoExportData, error) {

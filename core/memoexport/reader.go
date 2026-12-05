@@ -41,6 +41,10 @@ type File struct {
 	Memos    []*Memo
 	// Warnings lists every soft deviation the reader corrected.
 	Warnings []Warning
+	// ActualCounts is counted from the records and attachment entries the
+	// reader reopened. It is authoritative for history and recovery UI; the
+	// manifest counts are only a planned cross-check.
+	ActualCounts Counts
 
 	entries map[string]*zip.File
 }
@@ -193,6 +197,14 @@ func (a *File) readMemos() error {
 		a.Warnings = append(a.Warnings, Warning{Message: fmt.Sprintf("manifest counts %d memos but the archive holds %d", a.Manifest.Counts.Memos, len(records))})
 	}
 	a.Memos = orderMemos(records)
+	a.ActualCounts.Memos = len(a.Memos)
+	for _, memo := range a.Memos {
+		for _, attachment := range memo.Attachments {
+			if attachment.Path != "" {
+				a.ActualCounts.Attachments++
+			}
+		}
+	}
 	return nil
 }
 

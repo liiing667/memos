@@ -11,6 +11,7 @@ import { showErrorToast, toast } from "@/lib/toast";
 import type { ImportMemosIssue, ImportMemosReport } from "@/types/proto/api/user_service_pb";
 import { ImportMemosRequest_ConflictPolicy, User_Role } from "@/types/proto/api/user_service_pb";
 import { useTranslate } from "@/utils/i18n";
+import MemoExportBatchHistory from "./MemoExportBatchHistory";
 import SettingGroup from "./SettingGroup";
 import { SettingList, SettingListItem, StatRow } from "./SettingList";
 import SettingSection from "./SettingSection";
@@ -104,13 +105,16 @@ const MemoExportSection = () => {
         description={isAdmin ? t("setting.memo-export.export-description") : t("setting.memo-export.export-admin-only")}
       >
         {isAdmin && (
-          <SettingList>
-            <SettingListItem label={t("setting.memo-export.export-label")} description={t("setting.memo-export.export-detail")}>
-              <Button variant="neutral" disabled={exporting} onClick={() => exportMemos(user.username)} icon={<DownloadIcon />}>
-                {exporting ? t("setting.memo-export.exporting") : t("setting.memo-export.export-action")}
-              </Button>
-            </SettingListItem>
-          </SettingList>
+          <>
+            <SettingList>
+              <SettingListItem label={t("setting.memo-export.export-label")} description={t("setting.memo-export.export-detail")}>
+                <Button variant="neutral" disabled={exporting} onClick={() => exportMemos(user.username)} icon={<DownloadIcon />}>
+                  {exporting ? t("setting.memo-export.exporting") : t("setting.memo-export.export-action")}
+                </Button>
+              </SettingListItem>
+            </SettingList>
+            <MemoExportBatchHistory username={user.username} />
+          </>
         )}
       </SettingGroup>
 

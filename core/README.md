@@ -11,6 +11,7 @@ apply the same way.
 | `memopayload/` | rebuilding a memo's derived payload from its markdown |
 | `memoembedding/` | the semantic search index: embedding memos in the background, and ranking memos by closeness to a query |
 | `memoexport/` | the Memos Export Format container and records used for export and import |
+| `exportbatch/` | durable chunked export generations, atomic publication, recovery history, and remaining-item checkpoints |
 | `usagelimit/` | which usage limits apply to a user, and whether memo counts, memo content, and uploads stay within them |
 | `identityprovider/` | the rules an identity provider must meet before it is stored, and its API↔store conversion |
 | `instancesetting/` | the rules each instance setting group must meet before it is stored, and the API↔store conversion |

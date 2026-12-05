@@ -8,12 +8,14 @@ import (
 	"net/http"
 	"os"
 	"path"
+	"path/filepath"
 	"sync"
 	"time"
 	"uuid"
 
 	"github.com/pkg/errors"
 
+	"github.com/usememos/memos/core/exportbatch"
 	"github.com/usememos/memos/core/memopayload"
 	"github.com/usememos/memos/internal/clientip"
 	"github.com/usememos/memos/internal/httphandler"
@@ -105,6 +107,14 @@ func NewServer(ctx context.Context, profile *profile.Profile, store *store.Store
 	fileServerService := fileserver.NewFileServerService(s.Profile, s.Store, s.Secret)
 	fileServerService.MemoExporter = apiService
 	fileServerService.RateLimiter = apiService.RateLimiter
+	exportBatchManager, err := exportbatch.NewManager(
+		filepath.Join(s.Profile.Data, "export-batches"),
+		api.NewMemoExportBatchSource(apiService),
+	)
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to initialize memo export batch manager")
+	}
+	fileServerService.ExportBatch = exportBatchManager
 	fileServerService.RegisterRoutes(mux, apiHandler)
 	// Preserve unclean-path routing without ServeMux's automatic redirects.
 	fallback := frontendService.Handler(apiHandler)

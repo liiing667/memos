@@ -24,6 +24,7 @@ import (
 	"golang.org/x/sync/semaphore"
 
 	"github.com/usememos/memos/core/access"
+	"github.com/usememos/memos/core/exportbatch"
 	"github.com/usememos/memos/internal/httphandler"
 	"github.com/usememos/memos/internal/imagelimit"
 	"github.com/usememos/memos/internal/motionphoto"
@@ -117,6 +118,9 @@ type FileServerService struct {
 
 	// MemoExporter writes memo export archives; nil disables the export route.
 	MemoExporter MemoExporter
+	// ExportBatch owns durable nightly batch generations and history; nil
+	// disables the batch management routes.
+	ExportBatch *exportbatch.Manager
 	// RateLimiter bounds export requests; nil disables the limit.
 	RateLimiter ratelimit.Limiter
 
@@ -145,6 +149,10 @@ func (s *FileServerService) RegisterRoutes(mux *http.ServeMux, fallback http.Han
 	// A method pattern so that HEAD is served too: the web client sends a HEAD
 	// preflight before it hands the download to the browser.
 	mux.Handle("GET "+memoExportRoute, httphandler.Func(s.serveMemoExport))
+	mux.Handle("GET "+memoExportBatchRoute, httphandler.GET(httphandler.Func(s.serveMemoExportBatches), fallback))
+	mux.Handle("POST "+memoExportBatchRoute, httphandler.Func(s.serveMemoExportBatchRun))
+	mux.Handle("GET "+memoExportBatchGenerationRoute, httphandler.GET(httphandler.Func(s.serveMemoExportBatchInspection), fallback))
+	mux.Handle("GET "+memoExportBatchGenerationDownloadRoute, httphandler.GET(httphandler.Func(s.serveMemoExportBatchDownload), fallback))
 }
 
 // =============================================================================

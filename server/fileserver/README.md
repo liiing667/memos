@@ -11,6 +11,12 @@ GET /file/attachments/:uid[/:filename]   # attachment binary
     ?share_token={uid}                   # access via a memo share link
 GET /file/users/:identifier/avatar       # user avatar (by username)
 GET /file/users/:identifier/export       # Memos export file of that user (administrators only; HEAD = preflight)
+GET  /file/admin/export-batches           # durable batch generation history (administrators only)
+POST /file/admin/export-batches          # run the resumable remaining-item batch for one user (administrators only)
+GET  /file/admin/export-batches/generations/:generationID
+                                         # reopen one published generation and list its records/attachments
+GET  /file/admin/export-batches/generations/:generationID/download
+                                         # download only a validated, atomically published generation
 ```
 
 ## Authentication
@@ -33,6 +39,14 @@ The export route requires an instance administrator and may name any user. It st
 writes it, admits one export at a time (a second request gets `429`), and charges the caller's `archive_user` budget.
 `HEAD` runs the same checks and answers with the headers alone. The archive itself is assembled by `server/api`, which
 the server injects as `MemoExporter`; without it the route answers `404`.
+
+The durable batch routes use `core/exportbatch` under `{data_dir}/export-batches`. Each chunk is written to
+`tmp/`, closed, reopened with `memoexport.Read`, and atomically renamed into `archives/` only when its actual file
+list matches the checkpoint items. Failed or interrupted generations are recorded in `history.json` and their partial
+containers are moved to `quarantine/`; their item keys are not acknowledged, so the next run exports the true remaining
+set. The history and inspection responses use counts observed by reopening the ZIP; manifest counts remain a
+cross-check and mismatch is reported as a warning. The ordinary streaming export route and its duplicate-entry
+validation are unchanged.
 
 ## Serving behavior
 

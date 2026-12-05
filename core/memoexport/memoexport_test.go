@@ -248,6 +248,9 @@ func TestReaderAppliesFallbacksAndIgnoresUnknowns(t *testing.T) {
 
 	archive := readArchive(t, buffer.Bytes())
 	require.Len(t, archive.Memos, 1)
+	// The reopened directory is authoritative even when the old manifest's
+	// planned counts describe the original three-memo fixture.
+	require.Equal(t, Counts{Memos: 1}, archive.ActualCounts)
 	got := archive.Memos[0]
 	require.Equal(t, "NORMAL", got.State)
 	require.Equal(t, "PRIVATE", got.Visibility)
